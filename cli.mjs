@@ -6,6 +6,10 @@ import { report } from './report.mjs';
 
 const out = fileURLToPath(new URL('./out/',import.meta.url));
 async function main([command='audit',target='ML-DSA-44',flag,id,...rest]) {
+  if (['demo','verify','suggest'].includes(command)) {
+    const { command: run } = await import('./src/commands.mjs');
+    return run(process.argv.slice(2));
+  }
   if (!targets.includes(target) || !['inspect','audit','stage'].includes(command) ||
       rest.length || (command==='stage' ? flag!=='--approve'||!id : ![undefined,'--json'].includes(flag)||id)) {
     throw Error('Usage: node cli.mjs inspect|audit TARGET [--json] or node cli.mjs stage TARGET --approve REVIEW_ID');
@@ -41,4 +45,9 @@ async function main([command='audit',target='ML-DSA-44',flag,id,...rest]) {
   }
   if(!r.ready) process.exitCode=2;
 }
-main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1;});
+main(process.argv.slice(2)).catch(e=>{
+  const error = e.name==='ZodError' ? 'Unsupported contract or plan fields. See examples/.' :
+    e instanceof SyntaxError ? 'Invalid JSON input.' : e.message;
+  console.error(error);
+  process.exitCode=1;
+});

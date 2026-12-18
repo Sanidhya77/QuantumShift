@@ -8,6 +8,7 @@
   },
   "scripts": {
     "demo": "node cli.mjs audit",
+    "rollback": "node cli.mjs demo rollback",
     "mcp": "node mcp.mjs",
     "test": "node --test test/*.test.mjs"
   },
