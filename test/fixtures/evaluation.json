@@ -1,0 +1,19 @@
+{
+  "contract": {
+    "version": 1,
+    "target": "ML-DSA-44",
+    "lifetimeSeconds": 720,
+    "headerBytes": 4096,
+    "lastAllowedRollback": 55,
+    "intermediarySeconds": 35,
+    "resolverSeconds": 45,
+    "cooldownSeconds": 12,
+    "lastWarmSecond": 38,
+    "deliverySeconds": [0, 2]
+  },
+  "cases": [
+    {"rollbackAt": 47, "expected": "BLOCKED", "misses": [[33, 2]]},
+    {"rollbackAt": 52, "expected": "READY", "misses": []},
+    {"rollbackAt": 56, "expected": "BLOCKED", "misses": []}
+  ]
+}

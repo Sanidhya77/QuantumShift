@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "target": "ML-DSA-44",
+  "lifetimeSeconds": 900,
+  "headerBytes": 4096,
+  "lastAllowedRollback": 120,
+  "intermediarySeconds": 60,
+  "resolverSeconds": 60,
+  "cooldownSeconds": 30,
+  "lastWarmSecond": 74,
+  "deliverySeconds": [0, 3]
+}
