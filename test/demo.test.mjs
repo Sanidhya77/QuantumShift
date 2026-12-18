@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { audit, basePath, inspect, parsePolicy } from '../engine.mjs';
+import { verify } from '../src/review.mjs';
+import { readData } from '../src/contract.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const source = await readFile(basePath,'utf8');
@@ -77,4 +79,16 @@ test('MCP client can inspect and audit, never stage',async t=>{
     assert.equal(r.findings.length,4);
     if(name==='audit_demo_migration') assert.equal(r.ready,true);
   }
+  const compare=target=>client.callTool({name:'audit_demo_migration',arguments:{target,scenario:'rollback'}});
+  assert.equal((await compare('ML-DSA-65')).isError,true);
+  const response=await compare('ML-DSA-44');
+  assert.ok(!response.isError);
+  const {original,candidate}=JSON.parse(response.content[0].text);
+  const owner=await readData(join(root,'examples/campus.json'));
+  const plan=await readData(join(root,'examples/rollback.json'));
+  assert.equal(original.id,(await verify(owner,plan)).id);
+  assert.equal(original.verdict,'BLOCKED');
+  assert.equal(original.firstMismatch.status,401);
+  assert.equal(candidate.verdict,'READY');
+  assert.deepEqual(original.rules,candidate.rules);
 });

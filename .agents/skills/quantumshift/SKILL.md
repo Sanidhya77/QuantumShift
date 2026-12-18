@@ -5,6 +5,10 @@ description: Audit the QuantumShift campus JWT demo for a planned RS256 to ML-DS
 
 Work from the QuantumShift project root. Use only its bundled sample and synthetic credentials. No production keys, remote hosts, third-party scans, or other repositories.
 
+For the bundled rollback comparison, call `audit_demo_migration` with scenario `rollback` and target `ML-DSA-44`, or run `node cli.mjs demo rollback --json`. The comparison supports only that target. Never substitute it for a different requested target. Report the original verdict and the separately retested proposal, their IDs, first key fetch, delivery, status, lookup count, controls and assumptions. Explain that the delay is modeled, the fixture uses real signatures, and a passing result covers only tested histories. This comparison has no staging operation. Stop at the preview.
+
+For the original campus audit, follow these steps.
+
 1. Inspect with `inspect_demo_policy` or `node cli.mjs inspect ML-DSA-44`. For the sample use ML-DSA-44 by default. Keep an explicitly chosen target unchanged.
 2. For an authorized local demo run `audit_demo_migration` or `node cli.mjs audit ML-DSA-44 --json`. Exit 2 means a blocked plan. Exit 1 means the audit itself failed. Never treat missing evidence as a pass.
 3. Report source lines, actual rejection reasons and the diff. Separate direct-switch comparison failures from baseline and candidate failures. Explain measured JOSE and HTTP outcomes separately from modeled cache timing. State the rollback window and its assumptions. No claim of production safety.
