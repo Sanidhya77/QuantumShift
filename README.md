@@ -1,8 +1,51 @@
 # QuantumShift
 
-A local migration audit for a sample campus login service. Review a proposed change to JWT signing, see which requests break, and export tested policy files after approval.
+QuantumShift tests whether valid logins survive a change in JWT signing. Review a proposed schedule, see which verifier missed a key, and retest a suggested correction. This first build uses a synthetic campus service and a fixed Node.js adapter.
 
-## Run the demo
+## Run the rollback comparison
+
+Use Node.js 24.13.0. Its Web Crypto ML-DSA implementation is experimental. From a fresh checkout run
+
+```sh
+npm ci --ignore-scripts
+npm run rollback
+npm test
+```
+
+Open the printed `out/rollback-…/index.html` locally. Select the first fetch at second 50 in the no-delay row. A fresh verifier accepts a new RSA login while the existing verifier still holds keys A and B and has made no new lookup. The second card shows the proposed schedule after a full rerun. The default demonstration exits successfully when it reproduces both the expected block and the successful retest.
+
+| Rollback | Unexpected denials | Result in this fixture |
+|---|---:|---|
+| 75 s | 29 of 147 histories | Blocked |
+| 90 s | 1 of 147 | Blocked when the response is delayed |
+| 93 s | 0 of 147 | Ready for review |
+
+These are deliberately varied histories, not estimates of affected users. Real HTTP requests go to a disposable loopback listener. JOSE verifies real signatures and decides when to refresh. A worker controls time and serves simulated public key responses in memory. The intermediary is primed at −1 s. The backup RSA key C is published at 0 s. Clients first read keys at each integer second, with 0 or 3 s delivery time, completing by 74 s. This gives 75 immediate and 72 delayed histories. Each review runs 600 assertions including continuity, identity, wrong audience, wrong issuer, changed signature and expiry. Results are specific to this model.
+
+### Review your own schedule
+
+Start from the [owner requirements](examples/campus.json) and a separate [proposal](examples/rollback.json). Version 1 accepts a single integer rollback time and the fixed RS256 → ML-DSA-44 → RS256 scenario. No remote endpoints, production keys or application source are accepted.
+
+```sh
+node cli.mjs verify --contract examples/campus.json --plan examples/rollback.json
+node cli.mjs suggest --contract examples/campus.json --plan examples/rollback.json --review REVIEW_ID
+node cli.mjs verify --contract examples/campus.json --plan examples/ready.json
+```
+
+Replace `REVIEW_ID` with the submitted review's printed ID. The first two return 2 because the original plan remains blocked. The third returns 0. Exit 3 means incomplete evidence, and 1 means invalid input or execution failure. Add `--json` for machine output with no report writes. A review identifies the contract, proposal, adapter, engine, runtime, lockfile and outcomes. A changed input invalidates the old ID. A rollback review never stages policies.
+
+- The [schema](src/contract.mjs) bounds time in whole seconds. Missing or null cache/timing bounds produce INCOMPLETE. Unsupported fields and targets are rejected. The example permits a 900-second lifetime and a latest rollback of 120 s.
+- The assistant only considers a timing adjustment for missing backup keys with zero retries. The proposed 93 s comes from the 60 s intermediary lifetime, a 3 s modeled delivery bound and a 30 s cooldown. It is tested under the same contract. It is neither a general waiting rule nor proof of production readiness.
+- Each report folder includes Markdown, JSON and a regression test with frozen requirements. It needs this version of the project runner. From the repository root in PowerShell, use the actual report directory in place of the example below.
+
+```powershell
+$env:QS_PLAN = 'examples/ready.json'
+node --test out/rollback-EXAMPLE/regression.test.mjs
+```
+
+Change `QS_PLAN` to `examples/rollback.json` to see the original failure. No model or network service is needed after installation. With Codex, ask the QuantumShift skill to compare the bundled rollback and explain the first failure. The read-only MCP tool `audit_demo_migration` accepts `scenario: "rollback"` with `target: "ML-DSA-44"` for a compact comparison.
+
+## Original campus migration audit
 
 Use Node.js 24.13.0 (tested on Windows). Its Web Crypto ML-DSA implementation is experimental. The warning on stderr is expected. On a fresh checkout use `npm ci --ignore-scripts`. Dependencies are already installed in the original workspace.
 
@@ -27,7 +70,7 @@ The project [skill](.agents/skills/quantumshift/SKILL.md) tells Codex how to int
 
 The optional MCP server uses stdio. Configure your client with executable `node` and a single argument containing the absolute path to `mcp.mjs`. Run `node mcp.mjs` directly through the client so the protocol stream stays clean. No client configuration is changed by this project. Two tools are available, `inspect_demo_policy` and `audit_demo_migration`, each accepting a `target` of ML-DSA-44, ML-DSA-65 or ML-DSA-87. They have no write or deployment tool.
 
-## What the results mean
+## What the original audit measures
 
 The engine reads one literal JavaScript configuration and generates a rule-based patch. It applies the diff in memory, parses the resulting policy as data and runs the bundled [API adapter](example/course-api.mjs) with ephemeral key pairs and synthetic claims. The [JOSE library](https://github.com/panva/jose) signs and verifies tokens. An HTTP/1.1 listener bound to 127.0.0.1 checks whether the request fits. It does not authenticate the HTTP request. JOSE decisions are tested separately.
 
@@ -37,4 +80,4 @@ The migration assumes an approved overlap with separate keys for each algorithm.
 
 ## Challenge evidence
 
-Run the tests from the root. Archive the original audit JSON with the runtime version, the proposed diff, failed controls and actual human review decision. Keep university PDFs private. The public source tree should contain original notes and links only.
+See the [build plan](BUILD_PLAN.md), [Codex evidence tracker](challenge/EVIDENCE.md) and [rollback research](research/rollback/README.md). The research experiments use separate isolated fixtures. The regression suite does not depend on those external checkouts or private papers.

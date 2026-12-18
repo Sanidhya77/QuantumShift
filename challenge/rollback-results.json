@@ -1,0 +1,167 @@
+{
+  "sourceCommit": "628aed1",
+  "scope": "Synthetic campus reference adapter",
+  "contract": {
+    "version": 1,
+    "target": "ML-DSA-44",
+    "lifetimeSeconds": 900,
+    "headerBytes": 4096,
+    "lastAllowedRollback": 120,
+    "intermediarySeconds": 60,
+    "resolverSeconds": 60,
+    "cooldownSeconds": 30,
+    "lastWarmSecond": 74,
+    "deliverySeconds": [
+      0,
+      3
+    ]
+  },
+  "reviews": [
+    {
+      "version": 1,
+      "node": "v24.13.0",
+      "clock": "controlled",
+      "change": {
+        "version": 1,
+        "rollbackAt": 75
+      },
+      "histories": 147,
+      "verdict": "BLOCKED",
+      "grants": 0,
+      "denials": 29,
+      "failures": 29,
+      "missing": [],
+      "id": "15fa5e39618e781ab4f3",
+      "checks": 600,
+      "freshHTTP": 204,
+      "failuresByDelivery": [
+        {
+          "delay": 0,
+          "firstReadSeconds": [
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58
+          ]
+        },
+        {
+          "delay": 3,
+          "firstReadSeconds": [
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58
+          ]
+        }
+      ],
+      "firstMismatch": {
+        "name": "restored",
+        "cohort": "restored",
+        "at": 75,
+        "firstRead": 46,
+        "delivery": 0,
+        "installedAt": 46,
+        "ids": "AB",
+        "lookups": 0,
+        "status": 401,
+        "layer": "verification",
+        "expected": "accepted",
+        "actual": "ERR_JWKS_NO_MATCHING_KEY"
+      }
+    },
+    {
+      "version": 1,
+      "node": "v24.13.0",
+      "clock": "controlled",
+      "change": {
+        "version": 1,
+        "rollbackAt": 90
+      },
+      "histories": 147,
+      "verdict": "BLOCKED",
+      "grants": 0,
+      "denials": 1,
+      "failures": 1,
+      "missing": [],
+      "id": "2b1507bb5b9aa4a1af41",
+      "checks": 600,
+      "freshHTTP": 204,
+      "failuresByDelivery": [
+        {
+          "delay": 0,
+          "firstReadSeconds": []
+        },
+        {
+          "delay": 3,
+          "firstReadSeconds": [
+            58
+          ]
+        }
+      ],
+      "firstMismatch": {
+        "name": "restored",
+        "cohort": "restored",
+        "at": 90,
+        "firstRead": 58,
+        "delivery": 3,
+        "installedAt": 61,
+        "ids": "AB",
+        "lookups": 0,
+        "status": 401,
+        "layer": "verification",
+        "expected": "accepted",
+        "actual": "ERR_JWKS_NO_MATCHING_KEY"
+      }
+    },
+    {
+      "version": 1,
+      "node": "v24.13.0",
+      "clock": "controlled",
+      "change": {
+        "version": 1,
+        "rollbackAt": 93
+      },
+      "histories": 147,
+      "verdict": "READY",
+      "grants": 0,
+      "denials": 0,
+      "failures": 0,
+      "missing": [],
+      "id": "f9aa961c2c3abd75818a",
+      "checks": 600,
+      "freshHTTP": 204,
+      "failuresByDelivery": [
+        {
+          "delay": 0,
+          "firstReadSeconds": []
+        },
+        {
+          "delay": 3,
+          "firstReadSeconds": []
+        }
+      ],
+      "firstMismatch": null
+    }
+  ]
+}

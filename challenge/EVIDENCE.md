@@ -2,6 +2,8 @@
 
 Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide and a record of work we can substantiate so far. It is not a completed submission.
 
+**First runnable milestone, 18 December 2026** · [Build and test log](MILESTONE-01.md) · [Measured rollback results](rollback-results.json) · [Run locally](../README.md)
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
@@ -11,11 +13,11 @@ The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-acce
 | Understand | Explain the maintainer's problem and separate user policy from observed behavior. | [Research synthesis](../research/full-text-review.md) and [prior art](../research/open-source-opportunities.md) | Public-safe source list with direct links, user story and explicit exclusions. |
 | Plan | Compare approaches and decide what would count as failure. | [Decision note](../research/verification-first.md) and [build plan](../BUILD_PLAN.md) | Freeze the new evaluation labels before optimizing for them. |
 | Design | Specify independent expectations, state changes and review boundaries. | [Rollback plan](../research/rollback/plan.md) | Schema, one data-flow diagram, recorded rationale for a read-only integration. |
-| Build | Implement a small end-to-end change with tests. | Existing [campus CLI](../cli.mjs), [verifier](../engine.mjs) and [adapter](../example/course-api.mjs) predate Git history. | Real commits for a fresh and persistent login comparison, one verified correction and test export. |
+| Build | Implement a small end-to-end change with tests. | The [worker](../src/worker.mjs), [proposal logic](../src/suggest.mjs), [report](../src/report.mjs) and export have separate implementation commits after the original snapshot. | Obtain maintainer feedback on the workflow. |
 | Test | Generate controlled cases and run local, bounded experiments. | [Transport rows](../research/moltworker/evidence.csv), [rollback rows](../research/rollback/evidence.csv) and [existing tests](../test/demo.test.mjs) | CI results, retained controls, reproducibility on a fresh checkout and new evaluation outcomes. |
 | Debug and review | Explain discrepancies and challenge a promising fix. | [Initial timing study](../research/rollback/README.md) and [delayed response follow-up](../research/rollback/in-flight.json) | One actual review finding, human decision, correction and re-test linked to commits. |
 | Ship | Check release packaging and instructions from a clean environment. | [Prototype instructions](../README.md) only | Public repo with authentic history and AGENTS.md, tagged runnable release, tested quick start, redacted report and evidence index. |
-| Automate | Run repeatable regression tests on proposed changes. | [Read-only integration](../mcp.mjs) and [demo skill](../.agents/skills/quantumshift/SKILL.md) exist. | Real CI run with safe permissions. Include a captured expected block and clean control in the test results. |
+| Automate | Run repeatable regression tests on proposed changes. | [Read-only integration](../mcp.mjs) and [demo skill](../.agents/skills/quantumshift/SKILL.md) support rollback. [CI workflow](../.github/workflows/verification.yml) configured. | Verify hosted CI after authorized publication. |
 
 ## Actual work recorded as of 18 December 2026
 
@@ -34,7 +36,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 
 | Date and stage | Task, real prompt excerpt or labeled summary | Model and effort shown at the time | Why this choice | Codex action and artifact | Human decision and reason | Test, result and commit |
 |---|---|---|---|---|---|---|
-| To fill | | | | | | |
+| 18 Dec 2026 · Build, test, debug, automate | User request summarized as starting the build, documenting Codex use and maintaining Git history | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 01](MILESTONE-01.md) | User selected independent verification and assistance. Schedule edits are previews only. | 14 tests passed from a fresh Windows clone at `628aed1` |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 
@@ -43,7 +45,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 ## Final publication checks
 
 - [ ] Confirm the event's exact stage labels, submission fields and cutoff from workshop material or the signed-in form.
-- [ ] Connect each stage to at least one actual action and result. Replace the blank row and mark any remaining unknowns explicitly.
+- [ ] Connect each stage to at least one actual action and result. Mark remaining unknowns explicitly.
 - [ ] Show one verified migration, one blocked plan, and one incomplete case. Include the export and instructions to rerun it.
 - [ ] List tested versions and environment, all material assumptions, a stronger competing check and any known limitation.
 - [ ] Confirm the public source tree and its history contain no credentials, private PDFs, bibliographic exports, personal paths or private transcripts. Check evidence links in a clean public copy.
