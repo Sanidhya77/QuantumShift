@@ -1,0 +1,50 @@
+# QuantumShift | Codex evidence tracker
+
+Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide and a record of work we can substantiate so far. It is not a completed submission.
+
+## Stage map
+
+The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
+
+| Working stage | Useful Codex task | Evidence available now | Still needed for release |
+|---|---|---|---|
+| Understand | Explain the maintainer's problem and separate user policy from observed behavior. | [Research synthesis](../research/full-text-review.md) and [prior art](../research/open-source-opportunities.md) | Public-safe source list with direct links, user story and explicit exclusions. |
+| Plan | Compare approaches and decide what would count as failure. | [Decision note](../research/verification-first.md) and [build plan](../BUILD_PLAN.md) | Freeze the new evaluation labels before optimizing for them. |
+| Design | Specify independent expectations, state changes and review boundaries. | [Rollback plan](../research/rollback/plan.md) | Schema, one data-flow diagram, recorded rationale for a read-only integration. |
+| Build | Implement a small end-to-end change with tests. | Existing [campus CLI](../cli.mjs), [verifier](../engine.mjs) and [adapter](../example/course-api.mjs) predate Git history. | Real commits for a fresh and persistent login comparison, one verified correction and test export. |
+| Test | Generate controlled cases and run local, bounded experiments. | [Transport rows](../research/moltworker/evidence.csv), [rollback rows](../research/rollback/evidence.csv) and [existing tests](../test/demo.test.mjs) | CI results, retained controls, reproducibility on a fresh checkout and new evaluation outcomes. |
+| Debug and review | Explain discrepancies and challenge a promising fix. | [Initial timing study](../research/rollback/README.md) and [delayed response follow-up](../research/rollback/in-flight.json) | One actual review finding, human decision, correction and re-test linked to commits. |
+| Ship | Check release packaging and instructions from a clean environment. | [Prototype instructions](../README.md) only | Public repo with authentic history and AGENTS.md, tagged runnable release, tested quick start, redacted report and evidence index. |
+| Automate | Run repeatable regression tests on proposed changes. | [Read-only integration](../mcp.mjs) and [demo skill](../.agents/skills/quantumshift/SKILL.md) exist. | Real CI run with safe permissions. Include a captured expected block and clean control in the test results. |
+
+## Actual work recorded as of 18 December 2026
+
+These are summaries of Codex-assisted work in this project. Original model settings and reasoning effort were not reliably recorded for the research sessions. Mark both **unknown** for those sessions. The artifacts document outcomes and are not transcripts. Do not invent earlier commit hashes, approvals, dates, settings or prompt quotations.
+
+| Work | What Codex actually did | What was learned or changed | Verification |
+|---|---|---|---|
+| Review the initial idea | Compared open-source approaches with the project's research notes and exercised the campus demo with synthetic timing and key-identity cases. | A correct checklist can already catch the early retirement case. Give that baseline credit. | [Research note and reproduction](../research/verification-first.md) |
+| Test a second application | Ran the pinned upstream tests and local middleware comparison with two library versions. | The earlier assumption that the older library would reject ML-DSA-44 was wrong on this runtime. The header-only estimate missed one long URL case. | [Experiment summary](../research/moltworker/README.md) and [follow-up plan](../research/moltworker/follow-up.md) |
+| Test rollback | Compared actual verifier responses across 75 cache histories, two library versions and three independent key sets per version. Ran separate local wall-clock checks. | The persistent fixture rejected 13 histories in the 75-second experiment. The unmodified app control passed. A conservative 120-second rule would have blocked this schedule. | [Session script](../research/rollback/sessions.mjs), [comparison checks](../research/rollback/verify.mjs) and [wall-clock trace](../research/rollback/wall-clock.json) |
+| Plan this release | Checked the public scoring page, examined implementation and research artifacts, asked for the workshop date, and mapped project work to acceptance tests and evidence. | The user selected verification plus assistance and confirmed a 13 December workshop. Target submission is 10 January 2027. | [Release plan](../BUILD_PLAN.md). Model and effort unrecorded. |
+
+## Record each future work session
+
+Use one row per meaningful decision. Keep links relative until publication, then verify them from GitHub. Preserve only redacted excerpts that describe actual work. The rationale is the user's practical reason for choosing a setting. No hidden reasoning traces are needed.
+
+| Date and stage | Task, real prompt excerpt or labeled summary | Model and effort shown at the time | Why this choice | Codex action and artifact | Human decision and reason | Test, result and commit |
+|---|---|---|---|---|---|---|
+| To fill | | | | | | |
+
+**Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
+
+**Good evidence of judgment.** Preserve a suggestion that the developer declined or revised, the observed result that justified that decision and the follow-up test. For example, the first 90-second study passed without injected delay. A later real-time trace with a delayed response contradicted the broad conclusion. Keep both results.
+
+## Final publication checks
+
+- [ ] Confirm the event's exact stage labels, submission fields and cutoff from workshop material or the signed-in form.
+- [ ] Connect each stage to at least one actual action and result. Replace the blank row and mark any remaining unknowns explicitly.
+- [ ] Show one verified migration, one blocked plan, and one incomplete case. Include the export and instructions to rerun it.
+- [ ] List tested versions and environment, all material assumptions, a stronger competing check and any known limitation.
+- [ ] Confirm the public source tree and its history contain no credentials, private PDFs, bibliographic exports, personal paths or private transcripts. Check evidence links in a clean public copy.
+- [ ] With owner authorization, verify public repository access, the runnable release and the submission receipt.

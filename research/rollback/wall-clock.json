@@ -1,0 +1,50 @@
+[
+  {
+    "name": "prime",
+    "atMs": -1000,
+    "filledMs": -958,
+    "lookups": 1,
+    "ids": "AB",
+    "outcome": "accepted"
+  },
+  {
+    "name": "warm-B",
+    "atMs": 50001,
+    "filledMs": -958,
+    "lookups": 1,
+    "ids": "AB",
+    "outcome": "accepted"
+  },
+  {
+    "name": "fresh-C",
+    "atMs": 75010,
+    "filledMs": 75017,
+    "lookups": 1,
+    "ids": "ABC",
+    "outcome": "accepted"
+  },
+  {
+    "name": "warm-C",
+    "atMs": 75024,
+    "filledMs": 75017,
+    "lookups": 0,
+    "ids": "AB",
+    "outcome": "ERR_JWKS_NO_MATCHING_KEY"
+  },
+  {
+    "name": "warm-B-at-rollback",
+    "atMs": 75025,
+    "filledMs": 75017,
+    "lookups": 0,
+    "ids": "AB",
+    "outcome": "accepted"
+  },
+  {
+    "name": "same-C-retry",
+    "atMs": 81505,
+    "filledMs": 75017,
+    "lookups": 1,
+    "ids": "ABC",
+    "outcome": "accepted"
+  }
+]

@@ -1,0 +1,7 @@
+# Exploratory follow-up defined after the root-path results
+
+The original matrix had two size failures already predicted by the full static count. Test a new hypothesis separately. Could the *same* headers on a valid request be rejected depending on which application URL was requested? This is motivated by the low margin on the 32-character multilingual case. It is a targeted follow-up, not a blind holdout.
+
+Repeat the full matrix with the same tokens and headers at three destinations. Keep the two original checklists unchanged. Test the root, /_admin/ and /_admin/ with synthetic view, workspace and session query parameters containing two standard UUIDs. The query represents a hypothetical deep link, not a claim about parameters required by the app. Forward them to the real authentication middleware and an identity-checking terminal handler. Do not run admin operations or expose any service.
+
+Count a new discrepancy only if static fields and cookie pass, RSA with the same request succeeds, ML-DSA-44 at the root succeeds, the same ML-DSA-44 request at the longer destination fails, and the identical request succeeds on the separate 16 KiB diagnostic listener. Check three new key pairs per version. Compare both middleware entry and JWKS lookup counts. If one credential alone works, record that control too. Compare against a parser-aware estimate as a post-hoc explanation, outside the original baseline.

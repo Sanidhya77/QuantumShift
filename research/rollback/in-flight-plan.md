@@ -1,0 +1,5 @@
+# Exploratory test of the 90 s rule
+
+After observing the initial fixed-clock results, test the zero-latency assumption separately. Use only the isolated project jose resolver, no external app. Use the real clock and two local resolvers. Warm both at 58 s with the same B session. Return the intermediary's existing A+B response to the first resolver immediately and hold the second response body for three seconds, below the resolver's 5 s timeout. Freeze the response before waiting. Its age at dispatch is under 60 s. Record actual request and completion times.
+
+At 90 s, present one new C token to a fresh resolver and both warmed resolvers. Record the exact decision, IDs and number of lookups. Retry the unchanged C token at 94 s. The expectation for a usable rollback is acceptance by all. If only the delayed resolver fails, the 90 s estimate for this fixture needs a term for the time between snapshot selection and resolver installation. A conservative two-lifetime guard of 120 s already rejects this proposed schedule. This is a hypothesis-driven follow-up. No claim about real network frequency or all possible delays.

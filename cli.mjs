@@ -1,0 +1,44 @@
+import { mkdir, writeFile, mkdtemp, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { audit, basePath, inspect, targets } from './engine.mjs';
+import { report } from './report.mjs';
+
+const out = fileURLToPath(new URL('./out/',import.meta.url));
+async function main([command='audit',target='ML-DSA-44',flag,id,...rest]) {
+  if (!targets.includes(target) || !['inspect','audit','stage'].includes(command) ||
+      rest.length || (command==='stage' ? flag!=='--approve'||!id : ![undefined,'--json'].includes(flag)||id)) {
+    throw Error('Usage: node cli.mjs inspect|audit TARGET [--json] or node cli.mjs stage TARGET --approve REVIEW_ID');
+  }
+  if(command==='inspect') {
+    console.log(JSON.stringify(inspect(await readFile(basePath,'utf8'),target),null,2));
+    return;
+  }
+  const r = await audit(target);
+  if (command==='stage') {
+    if(!r.ready) throw Error('Blocked. Resolve failed baseline or candidate checks first.');
+    if(id!==r.digest) throw Error('Review ID mismatch. Rerun the audit and review the new diff.');
+    await mkdir(out,{recursive:true});
+    const path = await mkdtemp(join(out,'reviewed-'+r.digest+'-'));
+    for (const [step,body] of Object.entries(r.source))
+      await writeFile(join(path,step+'.mjs'),body,{flag:'wx'});
+    await writeFile(join(path,'review.md'),report(r),{flag:'wx'});
+    console.log('Saved tested policies to '+path+'\nOriginal policy unchanged.');
+    return;
+  }
+  if(flag==='--json') console.log(JSON.stringify(r,null,2));
+  else {
+    await mkdir(out,{recursive:true});
+    const dir = await mkdtemp(join(out,target+'-'));
+    await writeFile(join(dir,'audit.md'),report(r),{flag:'wx'});
+    await writeFile(join(dir,'audit.json'),JSON.stringify(r,null,2),{flag:'wx'});
+    await writeFile(join(dir,'preview.diff'),r.patch,{flag:'wx'});
+    console.log('\nQuantumShift   RS256 -> '+target+'   '+(r.ready?'REVIEW':'BLOCKED'));
+    console.log('Token bytes    '+r.bytes.rsa+' -> '+r.bytes.target+'    Header limit '+r.current.maxHeaderBytes+' B\n');
+    for (const c of r.checks)
+      console.log((c.pass?' OK  ':'FAIL ')+c.phase.padEnd(15)+c.name+'   '+c.actual);
+    console.log('\nReport: '+join(dir,'audit.md')+'\nReview ID: '+r.digest);
+  }
+  if(!r.ready) process.exitCode=2;
+}
+main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1;});

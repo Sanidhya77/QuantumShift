@@ -1,0 +1,11 @@
+---
+name: quantumshift
+description: Audit the QuantumShift campus JWT demo for a planned RS256 to ML-DSA migration, explain failed controls, and review a proposed policy diff. Use for this demo only.
+---
+
+Work from the QuantumShift project root. Use only its bundled sample and synthetic credentials. No production keys, remote hosts, third-party scans, or other repositories.
+
+1. Inspect with `inspect_demo_policy` or `node cli.mjs inspect ML-DSA-44`. For the sample use ML-DSA-44 by default. Keep an explicitly chosen target unchanged.
+2. For an authorized local demo run `audit_demo_migration` or `node cli.mjs audit ML-DSA-44 --json`. Exit 2 means a blocked plan. Exit 1 means the audit itself failed. Never treat missing evidence as a pass.
+3. Report source lines, actual rejection reasons and the diff. Separate direct-switch comparison failures from baseline and candidate failures. Explain measured JOSE and HTTP outcomes separately from modeled cache timing. State the rollback window and its assumptions. No claim of production safety.
+4. Stop at the preview. Only after explicit user approval of this exact target and review ID, run `node cli.mjs stage TARGET --approve REVIEW_ID` to create separate files. A review ID alone is not user consent. Do not apply the preview diff in one step. Never weaken a target, expand header limits or re-enable an invalidated key to get a pass.
