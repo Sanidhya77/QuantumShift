@@ -9,6 +9,7 @@
   "scripts": {
     "demo": "node cli.mjs audit",
     "rollback": "node cli.mjs demo rollback",
+    "reconfirm": "node research/rollback/reconfirm.mjs",
     "retirement": "node cli.mjs demo retirement",
     "dashboard": "node src/dashboard.mjs",
     "mcp": "node mcp.mjs",

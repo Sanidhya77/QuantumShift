@@ -1,0 +1,187 @@
+{
+  "clock": "elapsed",
+  "node": "v24.13.0",
+  "jose": "6.3.1",
+  "wallDriftMs": 3,
+  "reads": [
+    {
+      "client": "prime",
+      "selectedMs": -976,
+      "filledMs": -976,
+      "ids": "AB",
+      "releasedMs": -973
+    },
+    {
+      "client": "immediate",
+      "selectedMs": 58011,
+      "filledMs": -976,
+      "ids": "AB",
+      "releasedMs": 58011
+    },
+    {
+      "client": "delayed",
+      "selectedMs": 58012,
+      "filledMs": -976,
+      "ids": "AB",
+      "releasedMs": 61017
+    },
+    {
+      "client": "independent",
+      "selectedMs": 58012,
+      "filledMs": -976,
+      "ids": "AB",
+      "releasedMs": 61018
+    },
+    {
+      "client": "fresh",
+      "selectedMs": 90021,
+      "filledMs": 90021,
+      "ids": "ABC",
+      "releasedMs": 90021
+    },
+    {
+      "client": "immediate",
+      "selectedMs": 90027,
+      "filledMs": 90021,
+      "ids": "ABC",
+      "releasedMs": 90027
+    },
+    {
+      "client": "independent",
+      "selectedMs": 93018,
+      "filledMs": 90021,
+      "ids": "ABC",
+      "releasedMs": 93018
+    },
+    {
+      "client": "delayed",
+      "selectedMs": 94004,
+      "filledMs": 90021,
+      "ids": "ABC",
+      "releasedMs": 94004
+    }
+  ],
+  "rows": [
+    {
+      "name": "prime",
+      "client": "prime",
+      "atMs": -1000,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": -951,
+      "installedMs": -956,
+      "lookups": 1,
+      "ids": "AB"
+    },
+    {
+      "name": "warm-immediate",
+      "client": "immediate",
+      "atMs": 58000,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 58017,
+      "installedMs": 58015,
+      "lookups": 1,
+      "ids": "AB"
+    },
+    {
+      "name": "warm-delayed",
+      "client": "delayed",
+      "atMs": 58003,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 61024,
+      "installedMs": 61021,
+      "lookups": 1,
+      "ids": "AB"
+    },
+    {
+      "name": "warm-independent",
+      "client": "independent",
+      "atMs": 58004,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 61024,
+      "installedMs": 61024,
+      "lookups": 1,
+      "ids": "AB"
+    },
+    {
+      "name": "fresh-C",
+      "client": "fresh",
+      "atMs": 90017,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 90026,
+      "installedMs": 90026,
+      "lookups": 1,
+      "ids": "ABC"
+    },
+    {
+      "name": "immediate-C",
+      "client": "immediate",
+      "atMs": 90026,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 90030,
+      "installedMs": 90032,
+      "lookups": 1,
+      "ids": "ABC"
+    },
+    {
+      "name": "delayed-C",
+      "client": "delayed",
+      "atMs": 90030,
+      "coolingBefore": true,
+      "outcome": "ERR_JWKS_NO_MATCHING_KEY",
+      "completedMs": 90031,
+      "installedMs": 61021,
+      "lookups": 0,
+      "ids": "AB"
+    },
+    {
+      "name": "prior-A",
+      "client": "delayed",
+      "atMs": 90031,
+      "coolingBefore": true,
+      "outcome": "accepted",
+      "completedMs": 90032,
+      "installedMs": 61021,
+      "lookups": 0,
+      "ids": "AB"
+    },
+    {
+      "name": "active-B",
+      "client": "delayed",
+      "atMs": 90032,
+      "coolingBefore": true,
+      "outcome": "accepted",
+      "completedMs": 90033,
+      "installedMs": 61021,
+      "lookups": 0,
+      "ids": "AB"
+    },
+    {
+      "name": "independent-C",
+      "client": "independent",
+      "atMs": 93016,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 93020,
+      "installedMs": 93022,
+      "lookups": 1,
+      "ids": "ABC"
+    },
+    {
+      "name": "same-C-retry",
+      "client": "delayed",
+      "atMs": 94003,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 94007,
+      "installedMs": 94009,
+      "lookups": 1,
+      "ids": "ABC"
+    }
+  ]
+}
