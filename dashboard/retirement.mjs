@@ -1,4 +1,4 @@
-export function setupRetirement({$,badge,download}) {
+export function setupRetirement({$,badge,download,downloadPackage}) {
   const dialog=$('retirement'),form=$('retireForm'),result=$('retireResult');
   const number=id=>$(id).value===''?null:$(id).valueAsNumber;
   const last=$('lastIssuedAt');
@@ -50,7 +50,10 @@ export function setupRetirement({$,badge,download}) {
       ${rows?`<table><thead><tr><th>Probe</th><th>Submitted · ${r.change.retireAt}s</th>${c?`<th>Retest · ${c.change.retireAt}s</th>`:''}</tr></thead><tbody>${rows}</tbody></table>`:''}
       <p>${reason}</p>
       ${c?`<div class="row"><strong>${c.rows.length-c.failures} of ${c.rows.length} passed ${badge(c)}</strong>
-        <button id="useRetest" class="link">Load ${c.change.retireAt}s</button></div>`:''}`;
+        <button id="useRetest" class="link">Load ${c.change.retireAt}s</button></div>`:''}
+      <div class="row packageRow"><button id="retirePackage">Offline regression ZIP</button>
+        <span id="retirePackageStatus" role="status">Includes the runner for Node ${r.node}.</span></div>`;
+    $('retirePackage').onclick=()=>downloadPackage(evidence,$('retirePackage'),$('retirePackageStatus'));
     if(c) $('useRetest').onclick=()=>{
       $('retireAt').value=c.change.retireAt;
       reset();

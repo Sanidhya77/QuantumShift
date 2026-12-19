@@ -7,6 +7,7 @@ import { verify } from './review.mjs';
 import { suggest } from './suggest.mjs';
 import { regression } from './commands.mjs';
 import { retirement, retirementInputs } from './retirement.mjs';
+import { portable } from './portable/package.mjs';
 
 const files = new Map([
   ['/', ['index.html','text/html']],
@@ -17,6 +18,10 @@ const files = new Map([
   ['/mark.svg', ['mark.svg','image/svg+xml']]
 ]);
 const packet = z.strictObject({contract:z.unknown(),plan:z.unknown()});
+const reviewId = z.string().regex(/^[a-f0-9]{20}$/);
+const exportRequest = packet.extend({
+  scenario:z.enum(['rollback','retirement']), id:reviewId, retest:reviewId.nullable()
+});
 const limit = 32768;
 
 async function review({contract,plan}) {
@@ -58,8 +63,9 @@ export async function listen(port=0) {
       } catch {return fail(500,'Dashboard assets unavailable.');}
     }
     const initial=req.method==='GET' && req.url==='/api/example';
-    const retire=req.url==='/api/retirement';
-    if(!initial && !(req.method==='POST' && (retire || req.url==='/api/review'))) return fail(404,'Unknown dashboard route.');
+    const exporting=req.url==='/api/package';
+    let retire=req.url==='/api/retirement';
+    if(!initial && !(req.method==='POST' && (retire || exporting || req.url==='/api/review'))) return fail(404,'Unknown dashboard route.');
     if(!initial) {
       if(req.headers.origin!=='http://'+host) return fail(403,'Local requests only.');
       if(req.headers['content-type']?.split(';')[0] !== 'application/json') return fail(415,'Expected JSON.');
@@ -71,7 +77,8 @@ export async function listen(port=0) {
     try {
       let data;
       try {
-        data=initial?{contract,plan}:packet.parse(await body(req));
+        data=initial?{contract,plan}:(exporting?exportRequest:packet).parse(await body(req));
+        if(exporting) retire=data.scenario==='retirement';
         if(retire) retirementInputs(data.contract,data.plan);
         else inputs(data.contract,data.plan);
       } catch(err) {
@@ -79,6 +86,13 @@ export async function listen(port=0) {
         return fail(400,'Check the version 1 contract, schedule and supported fields.');
       }
       const result=retire ? await retirement(data.contract,data.plan) : await review(data);
+      if(exporting){
+        if(data.id!==result.original.id || data.retest!==(result.advice.candidate?.id??null))
+          return fail(409,'The review changed. Run verification again before exporting.');
+        const archive=await portable(result);
+        return res.writeHead(200,{'Content-Type':'application/zip',
+          'Content-Disposition':'attachment; filename="quantumshift-'+data.id+'.zip"'}).end(archive);
+      }
       if(initial) example=result;
       return send(200,result);
     } catch {

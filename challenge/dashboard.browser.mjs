@@ -9,6 +9,12 @@ const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
 const $=q=>page.locator(q)
+async function checkPackage(selector,scenario){
+ const [zip]=await Promise.all([page.waitForEvent('download'),$(selector).click()])
+ assert.match(zip.suggestedFilename(),new RegExp('^quantumshift-'+scenario+'-[a-f0-9]{20}\\.zip$'))
+ const bytes=await (await import('node:fs/promises')).readFile(await zip.path())
+ assert.equal(bytes.readUInt32LE(0),0x04034b50)
+}
 page.setDefaultTimeout(45000)
 try{
  await page.goto(origin)
@@ -25,6 +31,7 @@ try{
  const exported=JSON.parse(await (await import('node:fs/promises')).readFile(await report.path(),'utf8'))
  assert.equal(exported.original.verdict,'BLOCKED')
  assert.equal(exported.advice.candidate.change.retireAt,959)
+ await checkPackage('#retirePackage','retirement')
  await page.setViewportSize({width:360,height:780})
  assert(await $('#retirement').evaluate(el=>el.scrollWidth<=el.clientWidth))
  await page.screenshot({path:'tmp/dashboard-browser/retire-mobile.png'})
@@ -107,6 +114,7 @@ try{
  await $('body:has(#view:not([aria-busy])) #verdict .BLOCKED').waitFor()
  assert.match(await $('#inspect').innerText(),/58s/)
  await $('#export').click()
+ await checkPackage('#portable','rollback')
  const [d]=await Promise.all([page.waitForEvent('download'),$('#evidence').click()])
  assert.match(d.suggestedFilename(),/evidence.json/)
  await $('#close').click()

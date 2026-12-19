@@ -60,12 +60,31 @@ $('run').onclick=()=>{
 };
 $('reset').onclick=()=>load(initial);
 function download(name,data){
-  const text=typeof data==='string'?data:JSON.stringify(data,null,2);
+  const text=typeof data==='string' || data instanceof Blob?data:JSON.stringify(data,null,2);
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));
   link.download='quantumshift-'+name;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+async function downloadPackage(entry,button,message){
+  const {original:r,advice}=entry;
+  const scenario=r.scenario??'rollback';
+  const request={contract:r.rules,plan:r.change,scenario,id:r.id,retest:advice.candidate?.id??null};
+  button.disabled=true;
+  message.textContent='Rechecking the review before export…';
+  try {
+    const response=await fetch('/api/package',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)
+    });
+    if(!response.ok) throw Error((await response.json()).error);
+    const blob=await response.blob();
+    if(!button.isConnected)return;
+    download(scenario+'-'+r.id+'.zip',blob);
+    message.textContent='Extract into an empty folder and run node replay.mjs --compare with Node '+r.node+'.';
+  } catch(error) {
+    message.textContent=error instanceof TypeError?'Cannot reach the local verifier.':error.message;
+  } finally {button.disabled=false;}
 }
 $('save').onclick=()=>{if(form.reportValidity()) download('configuration.json',configuration());};
 function modal(title,body) {
@@ -268,11 +287,14 @@ function show(entry) {
   $('errors').onclick=()=>openChecks('errors');
   $('export').onclick=()=>{
     modal('Export this review',`<p>Files reflect the selected run. Unsaved editor changes are excluded.</p>
+    <button class="entry" id="portable">${icon('download')}Offline regression package · ZIP</button>
+    <p id="packageStatus" role="status">Includes the runner and reviewed plans. Requires Node ${r.node}.</p>
     <button class="entry" id="evidence">${icon('download')}Verification evidence · JSON</button>
     <button class="entry" id="owner">${icon('download')}Owner contract · JSON</button>
     <button class="entry" id="proposal">${icon('download')}Submitted plan · JSON</button>
     <button class="entry" id="regression">${icon('download')}Regression test · MJS</button>
-    <p>The test needs the QuantumShift runner. Set QS_PLAN to a plan file and run it from the project root.</p>`);
+    <p>The MJS test needs the QuantumShift checkout. Set QS_PLAN to a plan file and run it from the project root.</p>`);
+    $('portable').onclick=()=>downloadPackage(entry,$('portable'),$('packageStatus'));
     $('evidence').onclick=()=>download('evidence.json',{original:r,advice:entry.advice});
     $('owner').onclick=()=>download('contract.json',r.rules);
     $('proposal').onclick=()=>download('plan.json',r.change);
@@ -391,5 +413,5 @@ function table(){
   $('prev').onclick=()=>{page--;table();};
   $('next').onclick=()=>{page++;table();};
 }
-setupRetirement({$,badge,download});
+setupRetirement({$,badge,download,downloadPackage});
 run(true);

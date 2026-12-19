@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { listen } from '../src/dashboard.mjs';
 import { readData } from '../src/contract.mjs';
+import { portable } from '../src/portable/package.mjs';
 
 const contract = await readData(new URL('../examples/campus.json',import.meta.url));
 const plan = {version:1, rollbackAt:75};
@@ -42,9 +43,17 @@ test('local console uses submitted constraints, preserves the original verdict a
   assert.equal(advice.candidate.verdict,'READY');
   assert.equal(advice.candidate.change.rollbackAt,90);
   assert.match(regression,/required logins survive rollback/);
+  const request={contract:custom,plan,scenario:'rollback',id:original.id,retest:advice.candidate.id};
+  const download=await fetch(origin+'/api/package',options(origin,request));
+  assert.equal(download.status,200);
+  assert.equal(download.headers.get('content-type'),'application/zip');
+  assert.ok(Buffer.from(await download.arrayBuffer()).equals(await portable({original,advice})));
   const incomplete=await run({contract:{...custom,resolverSeconds:null},plan});
   assert.equal(incomplete.original.verdict,'INCOMPLETE');
   assert.equal(incomplete.advice.candidate,undefined);
+  const stale={...request,contract:incomplete.original.rules,id:incomplete.original.id};
+  assert.equal((await fetch(origin+'/api/package',options(origin,stale))).status,409);
+  assert.equal((await fetch(origin+'/api/package',options(origin,{...stale,id:original.id,retest:null}))).status,409);
 });
 
 test('retirement API enforces the owner schema and returns a distinct proposed review',async t=>{
@@ -59,6 +68,12 @@ test('retirement API enforces the owner schema and returns a distinct proposed r
   assert.equal(original.lost,59);
   assert.equal(advice.candidate.change.retireAt,959);
   assert.equal(advice.candidate.verdict,'READY');
+  const request={...data,scenario:'retirement',id:original.id,retest:advice.candidate.id};
+  const zip=await fetch(origin+'/api/package',options(origin,request));
+  assert.equal(zip.status,200);
+  assert.ok(Buffer.from(await zip.arrayBuffer()).equals(await portable({original,advice})));
+  assert.equal((await fetch(origin+'/api/package',options(origin,{...request,path:'never'}))).status,400);
+  assert.equal((await fetch(origin+'/api/package',options('https://other.invalid',request))).status,403);
 });
 
 test('reject cross-site, unsupported, oversized and malformed requests without reflecting inputs', async t=>{
