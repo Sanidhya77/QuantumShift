@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "target": "ML-DSA-44",
+  "direction": "forward",
+  "mode": "planned",
+  "lastIssuedAt": 59,
+  "lifetimeSeconds": 900,
+  "deadline": 960
+}
