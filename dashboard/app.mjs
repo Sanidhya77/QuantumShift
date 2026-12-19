@@ -1,5 +1,9 @@
 const $=id=>document.getElementById(id);
 const icons={
+  layers:'m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5',
+  menu:'M3 6h18M3 12h18M3 18h18',
+  checks:'M9 4H5v17h14V4h-4M9 2h6v4H9zM8 13l3 3 5-6',
+  server:'M4 3h16v7H4zM4 14h16v7H4zM8 6.5h.5M8 17.5h.5',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l3 2',
   play:'M6 4l13 8-13 8z',download:'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
@@ -47,7 +51,11 @@ function changed(){
 }
 form.addEventListener('input',changed);
 form.addEventListener('invalid',e=>{if($('bounds').contains(e.target)) $('bounds').open=true;},true);
-form.onsubmit=e=>{e.preventDefault();run();};
+form.onsubmit=e=>{e.preventDefault();$('settings').close();run();};
+$('run').onclick=()=>{
+  if(form.checkValidity()) form.requestSubmit();
+  else {edit();form.reportValidity();}
+};
 $('reset').onclick=()=>load(initial);
 function download(name,data){
   const text=typeof data==='string'?data:JSON.stringify(data,null,2);
@@ -64,15 +72,43 @@ function modal(title,body) {
   dialog.showModal();
 }
 $('close').onclick=()=>dialog.close();
-$('work').onclick=()=>window.scrollTo(0,0);
-$('edit').onclick=()=>$('rollbackAt').focus();
+const nav=document.querySelector('aside');
+nav.id='navigation';
+function menu(open){
+  nav.classList.toggle('open',open);
+  $('menu').setAttribute('aria-expanded',open);
+  if(open) $('work').focus();
+  else if(nav.contains(document.activeElement) && matchMedia('(max-width:1060px)').matches) $('menu').focus();
+}
+$('menu').onclick=()=>menu(!nav.classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')) menu(false);});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Tab' && nav.classList.contains('open')){
+    const controls=[...nav.querySelectorAll('button:enabled')];
+    if(document.activeElement===controls.at(e.shiftKey?0:-1)){
+      e.preventDefault();
+      controls.at(e.shiftKey?-1:0).focus();
+    }
+  }
+  if(e.key==='Escape' && nav.classList.contains('open')) {menu(false);$('menu').focus();}
+});
+function edit(){
+  $('settings').showModal();
+  $('rollbackAt').focus();
+}
+$('dismiss').onclick=()=>$('settings').close();
+$('work').onclick=()=>{
+  if(current) {tab='timeline';display();}
+  window.scrollTo(0,0);
+};
+$('edit').onclick=$('settingsLink').onclick=edit;
 function theme(light){
-  document.documentElement.classList.toggle('light',light);
-  $('theme').innerHTML=icon(light?'moon':'sun');
+  document.documentElement.classList.toggle('dark',!light);
+  $('theme').innerHTML=light?icon('moon')+'Dark mode':icon('sun')+'Light mode';
   try{localStorage.setItem('qs-theme',light?'light':'dark');}catch{}
 }
-try{theme(localStorage.getItem('qs-theme')==='light');}catch{}
-$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'));
+try{theme(localStorage.getItem('qs-theme')!=='dark');}catch{theme(true);}
+$('theme').onclick=()=>theme(document.documentElement.classList.contains('dark'));
 $('guide').onclick=()=>modal('Verification guide',`<h3>What’s being tested?</h3>
 <p>Key A signed earlier RSA sessions. B signed ML-DSA-44 sessions. Backup RSA key C is published at second 0. Your rollback time sets when C starts signing.</p>
 <h3>Read the timeline</h3><p>Each cell is the outcome of the same restored login for a verifier with a different first fetch time. Pick a cell or use the arrow keys. A delayed response can leave a verifier unaware of C even after the intermediary refreshes.</p>
@@ -92,9 +128,9 @@ async function run(first=false) {
   if(busy) return;
   busy=true;
   const config=first?initial:configuration();
-  const controls=[...form.elements,$('import'),$('edit'),$('history')];
+  const controls=[...form.elements,$('run'),$('settingsLink'),$('import'),$('edit'),$('history')];
   for(const el of controls) el.disabled=true;
-  if (!first && window.innerWidth<=880) window.scrollTo(0,0);
+  if (!first) window.scrollTo(0,0);
   $('alert').hidden=true;
   $('run').innerHTML='<span class="spin"></span>Verifying…';
   $('view').setAttribute('aria-busy','true');
@@ -109,12 +145,15 @@ async function run(first=false) {
     if(runs.length>10) runs.pop();
     $('count').textContent=runs.length;
     $('online').textContent='Local engine';
+    $('node').textContent='Node '+entry.original.node;
     $('online').classList.add('live');
     show(entry);
     if(first) load(entry.config);
   } catch(error) {
-    $('online').textContent='Check engine';
-    $('online').classList.remove('live');
+    if(!current || error instanceof TypeError){
+      $('online').textContent='Check engine';
+      $('online').classList.remove('live');
+    }
     $('alert').textContent=error instanceof TypeError?'Cannot reach the local engine. Restart npm run dashboard.':error.message;
     $('alert').hidden=false;
     if(!current) $('view').innerHTML='<div class="panel empty">No completed verification. Check the inputs and run again.</div>';
@@ -164,7 +203,7 @@ $('import').onclick=()=>{
   $('load').onclick=()=>{
     try{
       if($('paste').value.length>32768)throw Error('Maximum input is 32 KiB.');
-      load(parseConfig($('paste').value));dialog.close();$('rollbackAt').focus();
+      load(parseConfig($('paste').value));dialog.close();edit();
     }catch(err){$('problem').textContent=err.name==='SyntaxError'?'Invalid JSON. Check quotes, brackets and commas.':err.message;}
   };
 };
@@ -177,13 +216,39 @@ function show(entry) {
   const preferred=misses.find(x=>x.firstRead===50 && x.delivery===0)??misses[0];
   selected=Math.max(0,histories(r).indexOf(preferred));
   tab='timeline'; source='original';filter='all';page=0;
-  const stats=[['Checks',r.rows.length],['Histories',r.histories],['Denials',r.denials],['Grants',r.grants]];
-  $('view').innerHTML=`<p id="stale" hidden>Inputs changed. The results below still belong to the previous configuration.</p>
-    <section class="panel overview">
-      <div class="row"><h2>Verification results ${badge(r)}</h2>
-        <button id="export" class="quiet">${icon('download')}Export${icon('chevron')}</button></div>
-      <div class="stats">${stats.map(([k,v],i)=>`<div><span>${i>1?'Unexpected ':''}${k.toLowerCase()}</span><strong class="${i>1&&v?'bad':''}">${v}</strong></div>`).join('')}</div>
-    </section>
+  const n=histories(r).length, accepted=n-misses.length;
+  const percent=n?Math.round(1000*accepted/n)/10:null;
+  $('verdict').innerHTML=badge(r);
+  $('export').disabled=$('results').disabled=false;
+  $('view').innerHTML=`<p id="stale" hidden>Configuration changed. Run verification to update these results.</p>
+    <div class="overview">
+      <section class="panel outcomes">
+        <div class="row"><h2>Restored logins</h2><span>Rollback at ${r.change.rollbackAt}s</span></div>
+        <div class="distribution">
+          <div class="ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="11">
+              <circle class="${misses.length?'denied':''}" cx="60" cy="60" r="54"/>
+              ${n?`<circle class="accepted" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="${percent} 100" transform="rotate(-90 60 60)"/>`:''}
+            </svg>
+            <strong>${n?percent+'%':'—'}</strong>${n?'Accepted':'No data'}
+          </div>
+          <div class="numbers">
+            <div><span class="dot"></span>Accepted <b>${n?accepted:'—'}</b></div>
+            <div><span class="dot miss"></span>Denied <b>${n?misses.length:'—'}</b></div>
+            <div>Total histories <b>${n}</b></div>
+          </div>
+        </div>
+        <div class="totals">
+          <button id="allRows"><b>${r.rows.length}</b> checks</button>
+          <button id="errors"><b class="${r.failures?'bad':''}">${r.failures}</b> mismatches</button>
+          <span><b>${r.grants}</b> unexpected grants</span>
+        </div>
+      </section>
+      <section class="panel recommendation">
+        <h2>${icon(c?'fix':'info')}${c?'Suggested rollback':'Review notes'}</h2>
+        <div id="advice"></div>
+      </section>
+    </div>
     <section class="panel plot">
       <div class="row plothead"><div class="tabs">
         <button id="timeline">${icon('trace')}Key fetch timeline</button><button id="checks">${icon('list')}Checks</button></div>
@@ -191,11 +256,14 @@ function show(entry) {
       </div>
       <div id="graph"></div>
     </section>
-    <section class="panel recommendation">
-      <div class="row"><h2>${icon('fix')}${c?'Suggested rollback':'Review notes'}</h2>${c?badge(c):''}</div>
-      <div id="advice"></div>
-    </section>
-    <div class="row reviewid"><code>Review ${r.id}</code><span>${r.node} · ${entry.time}</span></div>`;
+    <div class="row reviewid"><span>Review <code>${r.id}</code></span><span>Verified at ${entry.time}</span></div>`;
+  function openChecks(which) {
+    source='original';filter=which;page=0;tab='checks';display();
+    $('checks').focus({preventScroll:true});
+    $('graph').parentElement.scrollIntoView({block:'start'});
+  }
+  $('results').onclick=$('allRows').onclick=()=>openChecks('all');
+  $('errors').onclick=()=>openChecks('errors');
   $('export').onclick=()=>{
     modal('Export this review',`<p>Files reflect the selected run. Unsaved editor changes are excluded.</p>
     <button class="entry" id="evidence">${icon('download')}Verification evidence · JSON</button>
@@ -208,15 +276,19 @@ function show(entry) {
     $('proposal').onclick=()=>download('plan.json',r.change);
     $('regression').onclick=()=>download('regression.test.mjs',entry.regression);
   };
-  $('advice').innerHTML=c?`<div class="row compare"><div><strong>${r.change.rollbackAt}s ${icon('arrow')} <span>${c.change.rollbackAt}s</span></strong>
-    <p>${c.failures} of ${c.rows.length} checks failed on retest. Owner requirements stayed fixed.</p></div>
-    <button id="try">Load retest${icon('arrow')}</button></div>`:`<p></p>`;
-  if(c) $('try').onclick=()=>{
-    if(!busy){load({contract:c.rules,plan:c.change});$('rollbackAt').focus();}
-  };
-  else $('advice').firstChild.textContent=r.change.rollbackAt>r.rules.lastAllowedRollback && r.rules.lastAllowedRollback!==null
-    ? 'The submitted rollback exceeds the owner deadline of '+r.rules.lastAllowedRollback+' s.'
-    :entry.advice.reason;
+  if(c) {
+    $('advice').innerHTML=`<div class="compare">${r.change.rollbackAt}s ${icon('arrow')} <span>${c.change.rollbackAt}s</span></div>
+    <p>Allow ${c.change.rollbackAt-r.change.rollbackAt}s more for verifiers to refresh their cached keys.</p>
+    <div class="retested ${c.failures?'bad':'good'}">${icon(c.failures?'blocked':'check')} ${c.rows.length-c.failures} of ${c.rows.length} checks passed on retest</div>
+    <button id="try">Load retest ${icon('arrow')}</button>`;
+    $('try').onclick=()=>{if(!busy){load({contract:c.rules,plan:c.change});edit();}};
+  } else {
+    $('advice').innerHTML=`<div class="note">${badge(r)}</div><p></p><button id="revise">Review settings ${icon('arrow')}</button>`;
+    $('revise').onclick=()=>{if(!busy)edit();};
+    $('advice').querySelector('p').textContent=r.change.rollbackAt>r.rules.lastAllowedRollback && r.rules.lastAllowedRollback!==null
+      ? 'The submitted rollback exceeds the owner deadline of '+r.rules.lastAllowedRollback+' s.'
+      :entry.advice.reason;
+  }
   $('timeline').onclick=()=>{tab='timeline';display();};
   $('checks').onclick=()=>{tab='checks';display();};
   display();
@@ -224,6 +296,8 @@ function show(entry) {
 }
 function display(){
   for(const k of ['timeline','checks']) $(k).setAttribute('aria-pressed',tab===k);
+  $('work').classList.toggle('on',tab==='timeline');
+  $('results').classList.toggle('on',tab==='checks');
   $('key').hidden=tab!=='timeline';
   if(tab==='checks') return table();
   const {original:r,advice:{candidate:c}}=current;
@@ -237,7 +311,7 @@ function display(){
     const lines=run.rules.deliverySeconds.map(d=>{
       const buttons=histories(run).map((x,i)=>{
         if(x.delivery!==d)return '';
-        const hint=`${title} · Fetch ${x.firstRead}s · Delay ${d}s · HTTP ${x.status}`;
+        const hint=`${title} · Fetch ${x.firstRead}s · Delay ${d}s · HTTP ${x.status} · ${failed(x)?'Mismatch':'Pass'}`;
         return `<button data-event="${i}" tabindex="-1" class="cell ${failed(x)?'miss':''}" aria-label="${hint}" title="${hint}"></button>`;
       }).join('');
       return `<div class="lane"><span>${d===0?'No delay':'+'+d+'s delay'}</span><div class="sequence">${buttons}${'<i></i>'.repeat(d)}</div></div>`;
@@ -246,16 +320,22 @@ function display(){
   }
   const last=r.rules.lastWarmSecond;
   const ticks=Array.from({length:Math.min(last+1,6)},(_,i)=>Math.round(i*last/Math.min(5,last||1)));
-  $('graph').innerHTML=`<div class="map">${lanes(r,'Submitted')}${c?lanes(c,'Retested'):''}
-    <div class="axis">${ticks.map(t=>`<span>${t}s</span>`).join('')}</div></div><div id="inspect"></div>`;
+  $('graph').innerHTML=`<div class="mapscroll"><div class="map">${lanes(r,'Submitted')}${c?lanes(c,'Retested'):''}
+    <div class="axis">${ticks.map(t=>`<span>${t}s</span>`).join('')}</div></div></div><div id="inspect"></div>`;
   const cells=[...$('graph').querySelectorAll('.cell')];
   for(const b of cells){
     b.onclick=()=>select(+b.dataset.event);
     b.onkeydown=e=>{
-      const move={ArrowLeft:-1,ArrowRight:1,ArrowUp:-(last+1),ArrowDown:last+1}[e.key];
+      const move={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key];
       if(!move)return;
       e.preventDefault();
-      const next=cells[cells.indexOf(b)+move];
+      let next=cells[cells.indexOf(b)+move];
+      if(['ArrowUp','ArrowDown'].includes(e.key)){
+        const lanes=[...$('graph').querySelectorAll('.sequence')];
+        const line=lanes[lanes.indexOf(b.parentElement)+move];
+        next=line?.children[list[b.dataset.event].firstRead];
+        if(!next?.matches('button'))return;
+      }
       if(next){next.click();next.focus();}
     };
   }

@@ -11,6 +11,7 @@ const files = new Map([
   ['/', ['index.html','text/html']],
   ['/style.css', ['style.css','text/css']],
   ['/app.mjs', ['app.mjs','text/javascript']],
+  ['/dm-sans.woff2', ['dm-sans.woff2','font/woff2']],
   ['/mark.svg', ['mark.svg','image/svg+xml']]
 ]);
 const packet = z.strictObject({contract:z.unknown(),plan:z.unknown()});
@@ -41,7 +42,7 @@ export async function listen(port=0) {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('X-Content-Type-Options','nosniff');
-    res.setHeader('Content-Security-Policy',"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'");
+    res.setHeader('Content-Security-Policy',"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'");
     const send=(status,data)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify(data));
     const fail=(status,error)=>send(status,{error});
     const host='127.0.0.1:'+server.address().port;
@@ -51,7 +52,7 @@ export async function listen(port=0) {
     if(req.method==='GET' && asset) {
       try {
         const content=await readFile(new URL('../dashboard/'+asset[0],import.meta.url));
-        return res.writeHead(200,{'Content-Type':asset[1]+'; charset=utf-8'}).end(content);
+        return res.writeHead(200,{'Content-Type':asset[1].startsWith('text/') ? asset[1]+'; charset=utf-8' : asset[1]}).end(content);
       } catch {return fail(500,'Dashboard assets unavailable.');}
     }
     const initial=req.method==='GET' && req.url==='/api/example';

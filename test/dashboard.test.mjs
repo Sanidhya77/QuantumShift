@@ -9,6 +9,23 @@ const options = (origin,data) => ({
   method:'POST', headers:{origin,'content-type':'application/json'}, body:JSON.stringify(data)
 });
 
+test('dashboard serves its stylesheet, module, mark and font locally', async t=>{
+  const {server,origin}=await listen();
+  t.after(()=>server.close());
+  const page=await fetch(origin);
+  assert.match(page.headers.get('content-security-policy'), /font-src 'self'/);
+  const html=await page.text();
+  for(const [path,mime] of [['style.css','text/css'],['app.mjs','text/javascript'],
+    ['mark.svg','image/svg+xml'],['dm-sans.woff2','font/woff2']]){
+    const asset=await fetch(origin+'/'+path);
+    assert.equal(asset.status,200);
+    assert.equal(asset.headers.get('content-type').split(';')[0],mime);
+    if(path==='style.css') assert.match(await asset.text(),/url\(\/dm-sans\.woff2\)/);
+    if(path==='dm-sans.woff2') assert.equal(Buffer.from(await asset.arrayBuffer()).toString('ascii',0,4),'wOF2');
+    else assert.ok(html.includes('"/'+path+'"'));
+  }
+});
+
 test('local console uses submitted constraints, preserves the original verdict and exports a retest', async t=>{
   const {server,origin}=await listen();
   t.after(()=>server.close());
