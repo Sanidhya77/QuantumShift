@@ -17,6 +17,7 @@
     <button id="results" disabled><i data-icon="checks"></i>Check results</button>
     <button id="history"><i data-icon="history"></i>Run history <span id="count">0</span></button>
     <small>Migration</small>
+    <button id="retire"><i data-icon="key"></i>Key retirement</button>
     <button id="settingsLink"><i data-icon="sliders"></i>Configuration</button>
     <button id="import"><i data-icon="upload"></i>Import JSON</button>
   </nav>
@@ -49,6 +50,35 @@
     <footer><i data-icon="shield"></i>Local replay with synthetic credentials, controlled time and simulated key delivery</footer>
   </main>
 </div>
+<dialog id="retirement" aria-labelledby="retireTitle">
+  <div class="row title"><h2 id="retireTitle"><i data-icon="key"></i>Key retirement</h2>
+    <button class="plain" id="retireClose" aria-label="Close retirement"><i data-icon="close"></i></button>
+  </div>
+  <form id="retireForm" autocomplete="off">
+    <p>Test every second of outgoing issuance. The new signer takes over one second after the last issuance. All times are in seconds.</p>
+    <fieldset id="retireFields">
+      <label>Direction<select id="direction">
+        <option value="forward">RS256 → ML-DSA-44</option>
+        <option value="rollback">ML-DSA-44 → RS256</option>
+      </select></label>
+      <label>Owner policy<select id="mode">
+        <option value="planned">Preserve valid sessions</option>
+        <option value="revoke">Revoke at switch</option>
+      </select></label>
+      <label>Last issuance<input type="number" id="lastIssuedAt" min="0" max="119" value="59"></label>
+      <label>Token lifetime<input type="number" id="retireLifetime" min="600" max="86400" value="900"></label>
+      <label>Owner deadline<input type="number" id="deadline" min="0" max="87000" value="960"></label>
+      <label>Proposed retirement<input type="number" id="retireAt" min="0" max="87000" required value="900"></label>
+    </fieldset>
+    <div class="row retirementRun"><span id="retireRange"></span>
+      <button class="primary" id="retireRun"><i data-icon="play"></i>Verify retirement</button>
+    </div>
+  </form>
+  <div id="retireResult" aria-live="polite"></div>
+  <div class="foot"><span>Local synthetic logins · Zero leeway · No cache</span>
+    <button id="retireExport" disabled><i data-icon="download"></i>Evidence JSON</button>
+  </div>
+</dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <form id="config" autocomplete="off">
     <div class="row title"><h2 id="settingsTitle">Migration configuration</h2><button class="plain" id="dismiss" type="button" aria-label="Close configuration"><i data-icon="close"></i></button></div>

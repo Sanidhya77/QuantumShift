@@ -234,4 +234,28 @@ details[open] summary svg{transform:rotate(180deg)}
   .foot button{padding-inline:9px}
   #body .row{flex-wrap:wrap}
 }
+#retirement{width:min(95%,780px);max-height:95dvh}
+#retireForm,#retireResult{padding:18px 22px}
+#retireForm p,#retireRange,#retirement .foot,#retireResult p{color:var(--dim);font-size:13px}
+#retireFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#retireFields label{font-weight:600;font-size:13px}
+#retireFields :is(input,select){display:block;width:100%;margin-top:5px;font-size:14px;font-weight:450}
+#retireAt{border-color:var(--blue)}
+#retireResult{background:var(--faint);border-top:1px solid var(--line)}
+#retireResult:empty{display:none}
+#retireResult h3{font-size:16px;letter-spacing:-.3px}
+#retireResult .row,.retirementRun,#retirement .foot{flex-wrap:wrap}
+#retireResult p{margin-top:9px;overflow-wrap:anywhere}
+#retireResult table{white-space:normal;table-layout:fixed}
+#retireResult th,#retireResult td{padding:8px 4px;overflow-wrap:anywhere}
+#retireResult .link{color:var(--blue);font-size:13px;min-height:30px}
+#retireResult code{font-size:12px}
+@media(max-width:700px){
+  #retireFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #retireForm,#retireResult{padding:14px}
+  #retireFields label:nth-child(-n+2){grid-column:1/-1}
+  #retireFields{gap:9px;margin:12px 0}
+  #retireFields :is(input,select){padding:7px}
+  #retireResult table{font-size:12px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

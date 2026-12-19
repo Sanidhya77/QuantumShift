@@ -6,11 +6,13 @@ import { readData, inputs } from './contract.mjs';
 import { verify } from './review.mjs';
 import { suggest } from './suggest.mjs';
 import { regression } from './commands.mjs';
+import { retirement, retirementInputs } from './retirement.mjs';
 
 const files = new Map([
   ['/', ['index.html','text/html']],
   ['/style.css', ['style.css','text/css']],
   ['/app.mjs', ['app.mjs','text/javascript']],
+  ['/retirement.mjs', ['retirement.mjs','text/javascript']],
   ['/dm-sans.woff2', ['dm-sans.woff2','font/woff2']],
   ['/mark.svg', ['mark.svg','image/svg+xml']]
 ]);
@@ -56,7 +58,8 @@ export async function listen(port=0) {
       } catch {return fail(500,'Dashboard assets unavailable.');}
     }
     const initial=req.method==='GET' && req.url==='/api/example';
-    if(!initial && !(req.method==='POST' && req.url==='/api/review')) return fail(404,'Unknown dashboard route.');
+    const retire=req.url==='/api/retirement';
+    if(!initial && !(req.method==='POST' && (retire || req.url==='/api/review'))) return fail(404,'Unknown dashboard route.');
     if(!initial) {
       if(req.headers.origin!=='http://'+host) return fail(403,'Local requests only.');
       if(req.headers['content-type']?.split(';')[0] !== 'application/json') return fail(415,'Expected JSON.');
@@ -69,12 +72,13 @@ export async function listen(port=0) {
       let data;
       try {
         data=initial?{contract,plan}:packet.parse(await body(req));
-        inputs(data.contract,data.plan);
+        if(retire) retirementInputs(data.contract,data.plan);
+        else inputs(data.contract,data.plan);
       } catch(err) {
-        if(err instanceof RangeError) return fail(413,'Maximum configuration size is 32 KiB.');
+        if(err instanceof RangeError && err.message==='body') return fail(413,'Maximum configuration size is 32 KiB.');
         return fail(400,'Check the version 1 contract, schedule and supported fields.');
       }
-      const result=await review(data);
+      const result=retire ? await retirement(data.contract,data.plan) : await review(data);
       if(initial) example=result;
       return send(200,result);
     } catch {

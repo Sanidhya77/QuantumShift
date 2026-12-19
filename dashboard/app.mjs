@@ -1,5 +1,7 @@
+import { setupRetirement } from './retirement.mjs';
 const $=id=>document.getElementById(id);
 const icons={
+  key:'M14 12a5 5 0 1 0-2-2L3 19v2h4v-3h3v-2zM17 7h.1',
   layers:'m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5',
   menu:'M3 6h18M3 12h18M3 18h18',
   checks:'M9 4H5v17h14V4h-4M9 2h6v4H9zM8 13l3 3 5-6',
@@ -128,7 +130,7 @@ async function run(first=false) {
   if(busy) return;
   busy=true;
   const config=first?initial:configuration();
-  const controls=[...form.elements,$('run'),$('settingsLink'),$('import'),$('edit'),$('history')];
+  const controls=[...form.elements,$('run'),$('settingsLink'),$('import'),$('edit'),$('history'),$('retire')];
   for(const el of controls) el.disabled=true;
   if (!first) window.scrollTo(0,0);
   $('alert').hidden=true;
@@ -389,4 +391,5 @@ function table(){
   $('prev').onclick=()=>{page--;table();};
   $('next').onclick=()=>{page++;table();};
 }
+setupRetirement({$,badge,download});
 run(true);

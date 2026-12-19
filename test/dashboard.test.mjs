@@ -47,6 +47,20 @@ test('local console uses submitted constraints, preserves the original verdict a
   assert.equal(incomplete.advice.candidate,undefined);
 });
 
+test('retirement API enforces the owner schema and returns a distinct proposed review',async t=>{
+  const {server,origin}=await listen();
+  t.after(()=>server.close());
+  const path=origin+'/api/retirement';
+  const contract=await readData(new URL('../examples/retirement.json',import.meta.url));
+  const data={contract,plan:{version:1,retireAt:900}};
+  assert.equal((await fetch(path,options('https://other.invalid',data))).status,403);
+  assert.equal((await fetch(path,options(origin,{...data,plan:{...data.plan,deadline:999}}))).status,400);
+  const {original,advice}=await (await fetch(path,options(origin,data))).json();
+  assert.equal(original.lost,59);
+  assert.equal(advice.candidate.change.retireAt,959);
+  assert.equal(advice.candidate.verdict,'READY');
+});
+
 test('reject cross-site, unsupported, oversized and malformed requests without reflecting inputs', async t=>{
   const {server,origin}=await listen();
   t.after(()=>server.close());
