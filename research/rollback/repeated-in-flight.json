@@ -1,0 +1,74 @@
+[
+  {
+    "name": "prime",
+    "atMs": -1000,
+    "completedMs": -951,
+    "filledMs": -975,
+    "lookups": 1,
+    "ids": "AB",
+    "outcome": "accepted"
+  },
+  {
+    "name": "warm-B",
+    "atMs": 58001,
+    "completedMs": 58011,
+    "filledMs": -975,
+    "lookups": 1,
+    "ids": "AB",
+    "outcome": "accepted"
+  },
+  {
+    "name": "slow-B",
+    "atMs": 58011,
+    "completedMs": 61020,
+    "filledMs": -975,
+    "lookups": 1,
+    "ids": "AB",
+    "outcome": "accepted"
+  },
+  {
+    "name": "fresh-C",
+    "atMs": 90021,
+    "completedMs": 90030,
+    "filledMs": 90026,
+    "lookups": 1,
+    "ids": "ABC",
+    "outcome": "accepted"
+  },
+  {
+    "name": "warm-C",
+    "atMs": 90031,
+    "completedMs": 90035,
+    "filledMs": 90026,
+    "lookups": 1,
+    "ids": "ABC",
+    "outcome": "accepted"
+  },
+  {
+    "name": "slow-C",
+    "atMs": 90035,
+    "completedMs": 90036,
+    "filledMs": 90026,
+    "lookups": 0,
+    "ids": "AB",
+    "outcome": "ERR_JWKS_NO_MATCHING_KEY"
+  },
+  {
+    "name": "warm-B-at-rollback",
+    "atMs": 90036,
+    "completedMs": 90037,
+    "filledMs": 90026,
+    "lookups": 0,
+    "ids": "ABC",
+    "outcome": "accepted"
+  },
+  {
+    "name": "same-C-retry",
+    "atMs": 94017,
+    "completedMs": 94025,
+    "filledMs": 90026,
+    "lookups": 1,
+    "ids": "ABC",
+    "outcome": "accepted"
+  }
+]

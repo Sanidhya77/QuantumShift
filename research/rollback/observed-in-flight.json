@@ -1,0 +1,187 @@
+{
+  "clock": "elapsed",
+  "node": "v24.13.0",
+  "jose": "6.3.1",
+  "wallDriftMs": -1,
+  "reads": [
+    {
+      "client": "prime",
+      "selectedMs": -976,
+      "filledMs": -976,
+      "ids": "AB",
+      "releasedMs": -973
+    },
+    {
+      "client": "immediate",
+      "selectedMs": 58017,
+      "filledMs": -976,
+      "ids": "AB",
+      "releasedMs": 58017
+    },
+    {
+      "client": "delayed",
+      "selectedMs": 58018,
+      "filledMs": -976,
+      "ids": "AB",
+      "releasedMs": 61023
+    },
+    {
+      "client": "independent",
+      "selectedMs": 58019,
+      "filledMs": -976,
+      "ids": "AB",
+      "releasedMs": 61024
+    },
+    {
+      "client": "fresh",
+      "selectedMs": 90027,
+      "filledMs": 90027,
+      "ids": "ABC",
+      "releasedMs": 90027
+    },
+    {
+      "client": "immediate",
+      "selectedMs": 90035,
+      "filledMs": 90027,
+      "ids": "ABC",
+      "releasedMs": 90035
+    },
+    {
+      "client": "independent",
+      "selectedMs": 93009,
+      "filledMs": 90027,
+      "ids": "ABC",
+      "releasedMs": 93009
+    },
+    {
+      "client": "delayed",
+      "selectedMs": 94019,
+      "filledMs": 90027,
+      "ids": "ABC",
+      "releasedMs": 94020
+    }
+  ],
+  "rows": [
+    {
+      "name": "prime",
+      "client": "prime",
+      "atMs": -1000,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": -952,
+      "installedMs": -956,
+      "lookups": 1,
+      "ids": "AB"
+    },
+    {
+      "name": "warm-immediate",
+      "client": "immediate",
+      "atMs": 58002,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 58029,
+      "installedMs": 58023,
+      "lookups": 1,
+      "ids": "AB"
+    },
+    {
+      "name": "warm-delayed",
+      "client": "delayed",
+      "atMs": 58005,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 61028,
+      "installedMs": 61024,
+      "lookups": 1,
+      "ids": "AB"
+    },
+    {
+      "name": "warm-independent",
+      "client": "independent",
+      "atMs": 58007,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 61029,
+      "installedMs": 61026,
+      "lookups": 1,
+      "ids": "AB"
+    },
+    {
+      "name": "fresh-C",
+      "client": "fresh",
+      "atMs": 90022,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 90032,
+      "installedMs": 90029,
+      "lookups": 1,
+      "ids": "ABC"
+    },
+    {
+      "name": "immediate-C",
+      "client": "immediate",
+      "atMs": 90032,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 90038,
+      "installedMs": 90036,
+      "lookups": 1,
+      "ids": "ABC"
+    },
+    {
+      "name": "delayed-C",
+      "client": "delayed",
+      "atMs": 90038,
+      "coolingBefore": true,
+      "outcome": "ERR_JWKS_NO_MATCHING_KEY",
+      "completedMs": 90039,
+      "installedMs": 61024,
+      "lookups": 0,
+      "ids": "AB"
+    },
+    {
+      "name": "prior-A",
+      "client": "delayed",
+      "atMs": 90039,
+      "coolingBefore": true,
+      "outcome": "accepted",
+      "completedMs": 90040,
+      "installedMs": 61024,
+      "lookups": 0,
+      "ids": "AB"
+    },
+    {
+      "name": "active-B",
+      "client": "delayed",
+      "atMs": 90040,
+      "coolingBefore": true,
+      "outcome": "accepted",
+      "completedMs": 90041,
+      "installedMs": 61024,
+      "lookups": 0,
+      "ids": "AB"
+    },
+    {
+      "name": "independent-C",
+      "client": "independent",
+      "atMs": 93007,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 93011,
+      "installedMs": 93010,
+      "lookups": 1,
+      "ids": "ABC"
+    },
+    {
+      "name": "same-C-retry",
+      "client": "delayed",
+      "atMs": 94017,
+      "coolingBefore": false,
+      "outcome": "accepted",
+      "completedMs": 94025,
+      "installedMs": 94023,
+      "lookups": 1,
+      "ids": "ABC"
+    }
+  ]
+}
