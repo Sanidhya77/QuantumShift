@@ -92,6 +92,14 @@ Open the printed `out/rollback-…/index.html` locally. Select the first fetch a
 
 These are deliberately varied histories, not estimates of affected users. Real HTTP requests go to a disposable loopback listener. JOSE verifies real signatures and decides when to refresh. A worker controls time and serves simulated public key responses in memory. The intermediary is primed at −1 s. The backup RSA key C is published at 0 s. Clients first read keys at each integer second, with 0 or 3 s delivery time, completing by 74 s. This gives 75 immediate and 72 delayed histories. Each review runs 600 assertions including continuity, identity, wrong audience, wrong issuer, changed signature and expiry. Results are specific to this model.
 
+### Reconfirm delayed delivery on the real clock
+
+Run `npm run reconfirm` to repeat the Q6 timing check. Keep the machine awake for about 100 seconds. An isolated key service on loopback holds two copies of the same response for three seconds. One delayed resolver sees the restored login at 90 s, the other first sees a new restored login at 93 s. The first retries its unchanged token at 94 s.
+
+For a quick comparison, run `npm run reconfirm -- --recorded`. It reads the saved elapsed-time trial and reruns both controlled plans. The standard test suite uses this recorded path and skips the real wait. For machine-readable output use `node research/rollback/reconfirm.mjs --json`, optionally with `--recorded`.
+
+Exit 0 means the experiment reproduced the expected results, including the blocked 90 s plan. Exit 2 indicates a different outcome under qualifying timing, 3 means inconclusive timing or evidence, and 1 indicates an execution error. Only public key delivery uses HTTP in the elapsed trial. The controlled replay separately measures HTTP login status. See [the timing evidence and limitations](challenge/MILESTONE-05.md).
+
 ### Review your own schedule
 
 Start from the [owner requirements](examples/campus.json) and a separate [proposal](examples/rollback.json). Version 1 accepts a single integer rollback time and the fixed RS256 → ML-DSA-44 → RS256 scenario. No remote endpoints, production keys or application source are accepted.

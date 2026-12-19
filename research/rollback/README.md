@@ -32,6 +32,12 @@ A 90-second wait combines intermediary lifetime and the shorter of the local lif
 
 **Limit of the claim.** The conservative 120-second sum of the two cache lifetimes would have blocked both proposed schedules before replay. Its sufficiency was not tested. The experiment demonstrates a miss against our previous gate and a failure of the 90-second estimate under delay. It does not show that all careful static policies fail.
 
+## Elapsed-time reconfirmation · 19 December 2026
+
+The [unchanged repeat](repeated-in-flight.json) matched the original eight decisions and lookup counts. Two additional runs recorded the resolver's actual cache update timestamp. See [trial one](observed-in-flight.json), [trial two](observed-repeat.json) and the [protocol](reconfirmation-plan.md). In both, the 90 s attempt on the delayed resolver failed without a lookup. Earlier sessions still passed. A separate delayed resolver that first saw C at 93 s succeeded, as did the original delayed resolver on retry at 94 s. These observations apply to this fixture.
+
+Run `npm run reconfirm` from the project root to collect fresh elapsed observations and compare with the controlled checks. Use `npm run reconfirm -- --recorded` to check the first saved instrumented trace against a new controlled replay. Neither command requires an upstream checkout. See [Milestone 05](../../challenge/MILESTONE-05.md) for interpretation and clock precision.
+
 ## Decision for the project
 
 A useful migration check should include a consumer that obtained the outgoing keys shortly before the intermediary refreshed. Verify the approved backup signing key through each supported consumer path before changing issuance, including a delayed response and a newly started process. Continue testing unexpired sessions and invalid controls independently. If propagation bounds or consumer coverage are missing, leave readiness unresolved. No fixed delay is universally safe. The single change that removed all 13 denials was tested only inside the fixture. No production cache settings changed.
