@@ -23,6 +23,31 @@ Open the printed loopback address. The port changes on restart. Press Ctrl+C in 
 
 The dashboard supports the version 1 ML-DSA-44 to RS256 rollback with the reference adapter. It never stages changes or deploys. The browser loads assets from the local server and stores only the theme preference across reloads. See [dashboard evidence and browser checks](challenge/MILESTONE-02.md).
 
+## Check key retirement
+
+In the dashboard, open **Migration → Key retirement** and choose **Verify retirement**. The proposed cutoff at 900 s rejects 59 still-valid sessions. Compare the last valid second under the two schedules, then select **Load 959s** and verify again. **Evidence JSON** saves the retirement results separately from rollback history. Changes clear the displayed evidence.
+
+Run the same example from the terminal or supply your own [owner requirements](examples/retirement.json) and [proposed cutoff](examples/early.json).
+
+```sh
+npm run retirement
+node cli.mjs retirement --contract examples/retirement.json --plan examples/early.json
+node cli.mjs retirement --contract examples/retirement.json --plan examples/retire-ready.json
+node challenge/retirement-matrix.mjs
+```
+
+The demo exits 0 if it reproduces both the expected block and successful correction. The individual reviews exit 2 and 0 respectively. Missing owner timing can return 3. Invalid inputs and execution errors return 1. Add `--json` to a Node review command to print JSON without writing a report. Otherwise the printed folder contains Markdown, evidence JSON and a regression test. Run that test from the project root with `QS_PLAN` set to the path of a retirement plan.
+
+| Owner field | Version 1 meaning |
+|---|---|
+| `direction` | `forward` issues RS256 from second 0, then switches to ML-DSA-44. `rollback` issues ML-DSA-44 from second 60, then switches to RS256. |
+| `lastIssuedAt` | Inclusive last second of outgoing issuance. The fixture issues once per second for 1–120 seconds. The next second is the switch. |
+| `lifetimeSeconds` | 600–86,400 seconds with zero clock tolerance. |
+| `deadline` | Latest permitted cutoff, an integer from 0 to 87,000 seconds. |
+| `mode` | `planned` requires every valid session to survive. `revoke` requires rejection from the switch and disables timing suggestions. |
+
+Set the contract's `version` to 1 and `target` to `ML-DSA-44`. Only `version` and `retireAt` (0–87,000 seconds) belong in the proposal. The verifier models immediate removal of the outgoing algorithm from the allowed list. It uses ephemeral keys and a fixed 4,096-byte local HTTP limit. It does not model propagation or cached public keys in this scenario. See the [measured comparison](challenge/MILESTONE-03.md).
+
 ## Run the rollback comparison
 
 Use Node.js 24.13.0. Its Web Crypto ML-DSA implementation is experimental. From a fresh checkout run

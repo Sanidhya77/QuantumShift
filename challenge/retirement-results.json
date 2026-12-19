@@ -1,0 +1,110 @@
+{
+  "node": "v24.13.0",
+  "scope": "Synthetic sessions, zero leeway, immediate policy changes",
+  "reviews": [
+    {
+      "direction": "forward",
+      "retireAt": 900,
+      "firstExpiryRule": true,
+      "lastExpiryRule": false,
+      "verdict": "BLOCKED",
+      "lost": 59,
+      "expired": 1,
+      "checks": 127,
+      "mismatches": 60,
+      "id": "0042ab38006c845d6b6c",
+      "retest": "18788b84048096d93819"
+    },
+    {
+      "direction": "forward",
+      "retireAt": 930,
+      "firstExpiryRule": true,
+      "lastExpiryRule": false,
+      "verdict": "BLOCKED",
+      "lost": 29,
+      "expired": 31,
+      "checks": 127,
+      "mismatches": 30,
+      "id": "8875a635cf12ce29a4ba",
+      "retest": "18788b84048096d93819"
+    },
+    {
+      "direction": "forward",
+      "retireAt": 959,
+      "firstExpiryRule": true,
+      "lastExpiryRule": true,
+      "verdict": "READY",
+      "lost": 0,
+      "expired": 60,
+      "checks": 127,
+      "mismatches": 0,
+      "id": "18788b84048096d93819",
+      "retest": null
+    },
+    {
+      "direction": "forward",
+      "retireAt": 960,
+      "firstExpiryRule": true,
+      "lastExpiryRule": true,
+      "verdict": "READY",
+      "lost": 0,
+      "expired": 60,
+      "checks": 127,
+      "mismatches": 0,
+      "id": "b4d560bcadb267376e7f",
+      "retest": null
+    },
+    {
+      "direction": "rollback",
+      "retireAt": 960,
+      "firstExpiryRule": true,
+      "lastExpiryRule": false,
+      "verdict": "BLOCKED",
+      "lost": 59,
+      "expired": 1,
+      "checks": 127,
+      "mismatches": 60,
+      "id": "2a5a0c17008ed6ee40d7",
+      "retest": "78518869998dd5f0babe"
+    },
+    {
+      "direction": "rollback",
+      "retireAt": 990,
+      "firstExpiryRule": true,
+      "lastExpiryRule": false,
+      "verdict": "BLOCKED",
+      "lost": 29,
+      "expired": 31,
+      "checks": 127,
+      "mismatches": 30,
+      "id": "fb6f3f563538f6d2d8db",
+      "retest": "78518869998dd5f0babe"
+    },
+    {
+      "direction": "rollback",
+      "retireAt": 1019,
+      "firstExpiryRule": true,
+      "lastExpiryRule": true,
+      "verdict": "READY",
+      "lost": 0,
+      "expired": 60,
+      "checks": 127,
+      "mismatches": 0,
+      "id": "78518869998dd5f0babe",
+      "retest": null
+    },
+    {
+      "direction": "rollback",
+      "retireAt": 1020,
+      "firstExpiryRule": true,
+      "lastExpiryRule": true,
+      "verdict": "READY",
+      "lost": 0,
+      "expired": 60,
+      "checks": 127,
+      "mismatches": 0,
+      "id": "3449da594ea0dbe60b1d",
+      "retest": null
+    }
+  ]
+}

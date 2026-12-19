@@ -4,6 +4,8 @@
 
 The [GeeksforGeeks challenge page](https://www.geeksforgeeks.org/build-with-codex-access-code) gives one month from the workshop. The expected deadline uses one calendar month. The precise cutoff and any additional fields in the [signed-in submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform) are unverified. Check the workshop material and form before freezing the release. Dates below use India time.
 
+**Implementation checkpoint, 19 December 2026** — [Milestone 01](challenge/MILESTONE-01.md) covers the Q5/Q6 controlled rollback and [Milestone 02](challenge/MILESTONE-02.md) adds the dashboard. [Milestone 03](challenge/MILESTONE-03.md) covers Q2 and correct-plan controls in both directions. The next pending work in the proof and assistance track includes independent regression packaging and the separate elapsed-time Q6 reconfirmation. Q3/Q4 product views, a fresh Q8 evaluation, hosted CI and release checks remain open. The calendar below retains the original plan.
+
 ## The project in one screen
 
 **Pitch** — QuantumShift checks whether a proposed signing change will keep people signed in. When a login breaks, it shows the request, suggests the smallest change worth testing and leaves a regression test the maintainer can run again.

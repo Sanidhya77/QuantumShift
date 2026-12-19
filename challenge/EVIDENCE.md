@@ -6,6 +6,8 @@ Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide
 
 **Dashboard milestone, 19 December 2026** · [Build, critique and validation](MILESTONE-02.md) · [Reference review](REPOSITORIES.md) · [Dashboard screenshot](dashboard.png)
 
+**Key retirement, 19 December 2026** · [Decision log and comparison](MILESTONE-03.md) · [Eight-case results](retirement-results.json) · [Retirement screenshot](retirement.png)
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
@@ -21,7 +23,7 @@ The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-acce
 | Ship | Check release packaging and instructions from a clean environment. | [Prototype instructions](../README.md) only | Public repo with authentic history and AGENTS.md, tagged runnable release, tested quick start, redacted report and evidence index. |
 | Automate | Run repeatable regression tests on proposed changes. | [Read-only integration](../mcp.mjs) and [demo skill](../.agents/skills/quantumshift/SKILL.md) support rollback. [CI workflow](../.github/workflows/verification.yml) configured. | Verify hosted CI after authorized publication. |
 
-## Actual work recorded as of 18 December 2026
+## Actual work recorded as of 19 December 2026
 
 These are summaries of Codex-assisted work in this project. Original model settings and reasoning effort were not reliably recorded for the research sessions. Mark both **unknown** for those sessions. The artifacts document outcomes and are not transcripts. Do not invent earlier commit hashes, approvals, dates, settings or prompt quotations.
 
@@ -40,6 +42,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 |---|---|---|---|---|---|---|
 | 18 Dec 2026 · Build, test, debug, automate | User request summarized as starting the build, documenting Codex use and maintaining Git history | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 01](MILESTONE-01.md) | User selected independent verification and assistance. Schedule edits are previews only. | 14 tests passed from a fresh Windows clone at `628aed1` |
 | 19 Dec 2026 · Research, design, build, test and revise | Let developers use their own configurations. Revisit the first design using the supplied repos and security dashboards. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 02](MILESTONE-02.md) | Owner rejected the first layout. Codex moved configuration into a drawer and paired the same history across reviews. | 17 tests passed and the browser flow passed at five widths for `30f11f1`. |
+| 19 Dec 2026 · Build, test and compare | Continue with the next planned milestone and preserve evidence and Git history. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 03](MILESTONE-03.md) | Codex selected the remaining Q2 case and kept revocation separate from planned retirement. | 23 tests passed. Eight schedules agreed with the last-expiry checklist. Browser flow and exports verified at `e8d1ff1`. |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 
