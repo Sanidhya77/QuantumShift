@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readData } from './contract.mjs';
 import { retirement } from './retirement.mjs';
+import { portable } from './portable/package.mjs';
 
 function describe(label,r){
   const failure=r.rows.find(x=>x.expected!==x.actual);
@@ -59,9 +60,9 @@ export async function retirementCommand(demo,args){
     await mkdir('out',{recursive:true});
     const dir=await mkdtemp(join('out','retirement-'));
     const files={'review.md':summary+'\n','evidence.json':JSON.stringify(result,null,2),
-      'retirement.test.mjs':regression(r.rules)};
+      'retirement.test.mjs':regression(r.rules),'regression.zip':await portable(result)};
     for(const [name,body] of Object.entries(files)) await writeFile(join(dir,name),body,{flag:'wx'});
-    console.log(summary+'\n\nReport · '+join(dir,'review.md'));
+    console.log(summary+'\n\nReport · '+join(dir,'review.md')+'\nOffline package · '+join(dir,'regression.zip'));
   }
   process.exitCode=demo ? (r.verdict==='BLOCKED' && r.lost===59 && c?.verdict==='READY'?0:1)
     : {BLOCKED:2,READY:0,INCOMPLETE:3}[r.verdict];

@@ -5,6 +5,7 @@ import { readData } from './contract.mjs';
 import { verify, mismatches } from './review.mjs';
 import { suggest } from './suggest.mjs';
 import { render } from './report.mjs';
+import { portable } from './portable/package.mjs';
 
 const exit = {READY:0, BLOCKED:2, INCOMPLETE:3};
 const usage = 'Use demo rollback [--json], verify --contract FILE --plan FILE [--json], or suggest --review ID --contract FILE --plan FILE [--json]';
@@ -68,9 +69,10 @@ export async function command([verb,...args]) {
     await mkdir('out',{recursive:true});
     const path = await mkdtemp(join('out','rollback-'));
     const files = {'review.md':summary+'\n','evidence.json':JSON.stringify(result,null,2),
-      'index.html':render(result),'regression.test.mjs':regression(original.rules)};
+      'index.html':render(result),'regression.test.mjs':regression(original.rules),
+      'regression.zip':await portable(result)};
     for (const [name,body] of Object.entries(files)) await writeFile(join(path,name),body,{flag:'wx'});
-    console.log(summary+'\n\nReport · '+join(path,'index.html'));
+    console.log(summary+'\n\nReport · '+join(path,'index.html')+'\nOffline package · '+join(path,'regression.zip'));
   }
   // Demo success means the expected comparison was reproduced. A review never
   // inherits the proposed fix's verdict.
