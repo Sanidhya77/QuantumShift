@@ -8,12 +8,14 @@ import { suggest } from './suggest.mjs';
 import { regression } from './commands.mjs';
 import { retirement, retirementInputs } from './retirement.mjs';
 import { portable } from './portable/package.mjs';
+import { compatibility } from './compatibility.mjs';
 
 const files = new Map([
   ['/', ['index.html','text/html']],
   ['/style.css', ['style.css','text/css']],
   ['/app.mjs', ['app.mjs','text/javascript']],
   ['/retirement.mjs', ['retirement.mjs','text/javascript']],
+  ['/compatibility.mjs', ['compatibility.mjs','text/javascript']],
   ['/dm-sans.woff2', ['dm-sans.woff2','font/woff2']],
   ['/mark.svg', ['mark.svg','image/svg+xml']]
 ]);
@@ -64,8 +66,9 @@ export async function listen(port=0) {
     }
     const initial=req.method==='GET' && req.url==='/api/example';
     const exporting=req.url==='/api/package';
+    const checking=req.url==='/api/compatibility';
     let retire=req.url==='/api/retirement';
-    if(!initial && !(req.method==='POST' && (retire || exporting || req.url==='/api/review'))) return fail(404,'Unknown dashboard route.');
+    if(!initial && !(req.method==='POST' && (retire || exporting || checking || req.url==='/api/review'))) return fail(404,'Unknown dashboard route.');
     if(!initial) {
       if(req.headers.origin!=='http://'+host) return fail(403,'Local requests only.');
       if(req.headers['content-type']?.split(';')[0] !== 'application/json') return fail(415,'Expected JSON.');
@@ -77,12 +80,17 @@ export async function listen(port=0) {
     try {
       let data;
       try {
+        if(checking) return send(200,await compatibility(await body(req)));
         data=initial?{contract,plan}:(exporting?exportRequest:packet).parse(await body(req));
         if(exporting) retire=data.scenario==='retirement';
         if(retire) retirementInputs(data.contract,data.plan);
         else inputs(data.contract,data.plan);
       } catch(err) {
         if(err instanceof RangeError && err.message==='body') return fail(413,'Maximum configuration size is 32 KiB.');
+        if(checking){
+          if(err instanceof SyntaxError || err instanceof z.ZodError) return fail(400,'Select a supported fixture and byte limit.');
+          throw err;
+        }
         return fail(400,'Check the version 1 contract, schedule and supported fields.');
       }
       const result=retire ? await retirement(data.contract,data.plan) : await review(data);
