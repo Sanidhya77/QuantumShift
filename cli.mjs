@@ -6,6 +6,10 @@ import { report } from './report.mjs';
 
 const out = fileURLToPath(new URL('./out/',import.meta.url));
 async function main([command='audit',target='ML-DSA-44',flag,id,...rest]) {
+  if(command==='retirement' || (command==='demo' && target==='retirement')){
+    const { retirementCommand } = await import('./src/retirement-command.mjs');
+    return retirementCommand(command==='demo',process.argv.slice(command==='demo'?4:3));
+  }
   if (['demo','verify','suggest'].includes(command)) {
     const { command: run } = await import('./src/commands.mjs');
     return run(process.argv.slice(2));

@@ -48,6 +48,33 @@ test('demo keeps submitted and proposed decisions separate and exports a repeata
   }
 });
 
+test('retirement CLI preserves the original exit code and exports a working regression',async t=>{
+  const cwd=await work(t);
+  const early=join(root,'examples/early.json');
+  const owner=join(root,'examples/retirement.json');
+  const blocked=run(cwd,'retirement','--contract',owner,'--plan',early);
+  assert.equal(blocked.status,2,blocked.stderr);
+  assert.match(blocked.stdout,/59 lost sessions out of 60/);
+  assert.match(blocked.stdout,/Retested proposal · READY/);
+  const [folder]=await readdir(join(cwd,'out'));
+  const exported=join(cwd,'out',folder,'retirement.test.mjs');
+  const env={...process.env};
+  delete env.NODE_TEST_CONTEXT;
+  for(const [name,status] of [['early',1],['retire-ready',0]]){
+    const result=spawnSync(process.execPath,['--test',exported],{
+      cwd:root,encoding:'utf8',timeout:45000,env:{...env,QS_PLAN:'examples/'+name+'.json'}
+    });
+    assert.equal(result.status,status,result.stdout+result.stderr);
+    assert.match(result.stdout,/outgoing sessions follow the retirement contract/);
+    if(status) assert.match(result.stdout,/ERR_JOSE_ALG_NOT_ALLOWED/);
+  }
+  const contract=JSON.parse(await readFile(owner,'utf8'));
+  await writeFile(join(cwd,'missing.json'),JSON.stringify({...contract,lastIssuedAt:null}));
+  const unknown=run(cwd,'retirement','--contract','missing.json','--plan',early,'--json');
+  assert.equal(unknown.status,3);
+  assert.deepEqual(JSON.parse(unknown.stdout).original.missing,['lastIssuedAt']);
+});
+
 test('review IDs bind inputs, JSON is read-only and missing or late evidence cannot pass',async t=>{
   const cwd=await work(t);
   const rules=JSON.parse(await readFile(join(root,'examples/campus.json'),'utf8'));
