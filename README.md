@@ -19,9 +19,33 @@ Open the printed loopback address. The port changes on restart. Press Ctrl+C in 
 2. Open **Key fetch timeline**. Select a cell or use the arrow keys. At a 50 s first fetch with no delay, the submitted plan gets HTTP 401. The retest gets HTTP 204. Each column represents a different first fetch time. Gray cells would finish after the warm-up window.
 3. Choose **Configure** to edit the schedule, caching, delivery delays, lifetime and header limits. **Import JSON** accepts a [version 1 contract](examples/campus.json), a [plan](examples/rollback.json), or both as `{"contract": …, "plan": …}`. A single file replaces its own section only. Use synthetic numeric settings and keep credentials out. **Save JSON** downloads both sections.
 4. **Load retest** copies the proposed time into the editor. **Run verification** submits the editor contents to the local engine. The previous result stays visible until the next review completes. A missing timing bound can produce an incomplete review.
-5. **Run history** keeps ten runs in the current tab until reload. Opening a run replaces the editor contents. **Export** downloads the selected evidence, contract, proposal or regression test. The regression needs this project's runner and a plan supplied via `QS_PLAN`.
+5. **Run history** keeps ten runs in the current tab until reload. Opening a run replaces the editor contents. **Export** downloads the selected evidence, contract, proposal, single test or [offline regression ZIP](#replay-a-review-without-the-checkout).
 
 The dashboard supports the version 1 ML-DSA-44 to RS256 rollback with the reference adapter. It never stages changes or deploys. The browser loads assets from the local server and stores only the theme preference across reloads. See [dashboard evidence and browser checks](challenge/MILESTONE-02.md).
+
+## Replay a review without the checkout
+
+Choose **Export → Offline regression package** on a rollback review or **Offline regression ZIP** in the key retirement results. The dashboard reruns the selected inputs and checks both review IDs before download. Pending edits are excluded. The CLI also writes `regression.zip` alongside each rollback or retirement report, including `npm run rollback` and `npm run retirement`. JSON-only commands write no files.
+
+Extract the entire ZIP into its own empty folder. Use the exact Node version printed in its README (24.13.0 for the challenge examples). The ZIP includes the runner, its two runtime dependencies and their licenses. It needs local loopback access. No project checkout, agent, npm install or external service is required.
+
+| From the extracted directory | Result |
+|---|---|
+| `node replay.mjs --compare` | Recomputes each included review ID and verdict. Exit 0 means the recorded outcomes were reproduced, even if a plan was blocked. |
+| `node replay.mjs` | Checks the submitted plan. Exit 0 means ready, 2 blocked, 3 incomplete and 1 an input or execution error. |
+| `node replay.mjs retested.json` | Checks the proposed change if one was retested. A proposal may still be blocked. |
+| `node replay.mjs my-plan.json` | Checks a new plan against the exported owner contract. Copy `submitted.json` to a new file and edit only the proposed second. |
+| `node --test regression.test.mjs` | Fails unless the selected plan is ready. Defaults to the submitted plan. Set `QS_PLAN` to a plan path to select another. |
+
+For both bundled demos, the regression test should fail on the submitted plan. To check the retest in PowerShell, run the following inside the extracted folder.
+
+```powershell
+$env:QS_PLAN = 'retested.json'
+node --test regression.test.mjs
+Remove-Item Env:QS_PLAN
+```
+
+On POSIX shells use `QS_PLAN=retested.json node --test regression.test.mjs`. Leave the bundled files intact. Their checksums detect changes, and the manifest itself is unsigned. Only run packages from sources you trust. See [standalone validation and limitations](challenge/MILESTONE-04.md).
 
 ## Check key retirement
 
@@ -36,7 +60,7 @@ node cli.mjs retirement --contract examples/retirement.json --plan examples/reti
 node challenge/retirement-matrix.mjs
 ```
 
-The demo exits 0 if it reproduces both the expected block and successful correction. The individual reviews exit 2 and 0 respectively. Missing owner timing can return 3. Invalid inputs and execution errors return 1. Add `--json` to a Node review command to print JSON without writing a report. Otherwise the printed folder contains Markdown, evidence JSON and a regression test. Run that test from the project root with `QS_PLAN` set to the path of a retirement plan.
+The demo exits 0 if it reproduces both the expected block and successful correction. The individual reviews exit 2 and 0 respectively. Missing owner timing can return 3. Invalid inputs and execution errors return 1. Add `--json` to a Node review command to print JSON without writing a report. Otherwise the printed folder contains Markdown, evidence JSON, a portable ZIP and a single-file test for the checkout. Run the latter from the project root with `QS_PLAN` set to the path of a retirement plan.
 
 | Owner field | Version 1 meaning |
 |---|---|
@@ -82,7 +106,7 @@ Replace `REVIEW_ID` with the submitted review's printed ID. The first two return
 
 - The [schema](src/contract.mjs) bounds time in whole seconds. Missing or null cache/timing bounds produce INCOMPLETE. Unsupported fields and targets are rejected. The example permits a 900-second lifetime and a latest rollback of 120 s.
 - The assistant only considers a timing adjustment for missing backup keys with zero retries. The proposed 93 s comes from the 60 s intermediary lifetime, a 3 s modeled delivery bound and a 30 s cooldown. It is tested under the same contract. It is neither a general waiting rule nor proof of production readiness.
-- Each report folder includes Markdown, JSON and a regression test with frozen requirements. It needs this version of the project runner. From the repository root in PowerShell, use the actual report directory in place of the example below.
+- Each report folder includes Markdown, JSON, the portable ZIP and a separate single-file regression test for this checkout. To use the single file, run the following from the repository root in PowerShell, replacing the example report directory.
 
 ```powershell
 $env:QS_PLAN = 'examples/ready.json'
