@@ -4,6 +4,8 @@ Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide
 
 **First runnable milestone, 18 December 2026** · [Build and test log](MILESTONE-01.md) · [Measured rollback results](rollback-results.json) · [Run locally](../README.md)
 
+**Dashboard milestone, 19 December 2026** · [Build, critique and validation](MILESTONE-02.md) · [Reference review](REPOSITORIES.md) · [Dashboard screenshot](dashboard.png)
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
@@ -37,6 +39,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 | Date and stage | Task, real prompt excerpt or labeled summary | Model and effort shown at the time | Why this choice | Codex action and artifact | Human decision and reason | Test, result and commit |
 |---|---|---|---|---|---|---|
 | 18 Dec 2026 · Build, test, debug, automate | User request summarized as starting the build, documenting Codex use and maintaining Git history | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 01](MILESTONE-01.md) | User selected independent verification and assistance. Schedule edits are previews only. | 14 tests passed from a fresh Windows clone at `628aed1` |
+| 19 Dec 2026 · Research, design, build, test and revise | Let developers use their own configurations. Revisit the first design using the supplied repos and security dashboards. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 02](MILESTONE-02.md) | Owner rejected the first layout. Codex moved configuration into a drawer and paired the same history across reviews. | 17 tests passed and the browser flow passed at five widths for `30f11f1`. |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 

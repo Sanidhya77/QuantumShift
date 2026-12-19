@@ -2,6 +2,27 @@
 
 QuantumShift tests whether valid logins survive a change in JWT signing. Review a proposed schedule, see which verifier missed a key, and retest a suggested correction. This first build uses a synthetic campus service and a fixed Node.js adapter.
 
+## Open the local dashboard
+
+From the project root, use Node.js 24.13.0 and the checked-in lockfile.
+
+```sh
+npm ci --ignore-scripts
+npm run dashboard
+```
+
+Open the printed loopback address. The port changes on restart. Press Ctrl+C in the terminal to stop the server.
+
+![The campus rollback at 75 seconds denies 29 restored logins. The paired 93-second retest passes all 600 checks.](challenge/dashboard.png)
+
+1. Select **29 mismatches** to inspect the failed checks. Switch the plan selector to **Retested** to compare with the same filter.
+2. Open **Key fetch timeline**. Select a cell or use the arrow keys. At a 50 s first fetch with no delay, the submitted plan gets HTTP 401. The retest gets HTTP 204. Each column represents a different first fetch time. Gray cells would finish after the warm-up window.
+3. Choose **Configure** to edit the schedule, caching, delivery delays, lifetime and header limits. **Import JSON** accepts a [version 1 contract](examples/campus.json), a [plan](examples/rollback.json), or both as `{"contract": …, "plan": …}`. A single file replaces its own section only. Use synthetic numeric settings and keep credentials out. **Save JSON** downloads both sections.
+4. **Load retest** copies the proposed time into the editor. **Run verification** submits the editor contents to the local engine. The previous result stays visible until the next review completes. A missing timing bound can produce an incomplete review.
+5. **Run history** keeps ten runs in the current tab until reload. Opening a run replaces the editor contents. **Export** downloads the selected evidence, contract, proposal or regression test. The regression needs this project's runner and a plan supplied via `QS_PLAN`.
+
+The dashboard supports the version 1 ML-DSA-44 to RS256 rollback with the reference adapter. It never stages changes or deploys. The browser loads assets from the local server and stores only the theme preference across reloads. See [dashboard evidence and browser checks](challenge/MILESTONE-02.md).
+
 ## Run the rollback comparison
 
 Use Node.js 24.13.0. Its Web Crypto ML-DSA implementation is experimental. From a fresh checkout run
