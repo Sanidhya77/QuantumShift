@@ -9,7 +9,7 @@ import { render } from './report.mjs';
 const exit = {READY:0, BLOCKED:2, INCOMPLETE:3};
 const usage = 'Use demo rollback [--json], verify --contract FILE --plan FILE [--json], or suggest --review ID --contract FILE --plan FILE [--json]';
 
-function regression(rules) {
+export function regression(rules) {
   return `// From a QuantumShift review. Run from the project root with QS_PLAN set.
 import test from 'node:test';
 import assert from 'node:assert/strict';

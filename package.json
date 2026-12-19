@@ -9,6 +9,7 @@
   "scripts": {
     "demo": "node cli.mjs audit",
     "rollback": "node cli.mjs demo rollback",
+    "dashboard": "node src/dashboard.mjs",
     "mcp": "node mcp.mjs",
     "test": "node --test test/*.test.mjs"
   },

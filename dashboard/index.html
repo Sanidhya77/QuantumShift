@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>QuantumShift · Rollback verification</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><img src="/mark.svg" alt="" width="34" height="34">QuantumShift</div>
+  <nav aria-label="Workspace">
+    <button class="nav on" id="work"><i data-icon="grid"></i>Workbench</button>
+    <button class="nav" id="history"><i data-icon="history"></i>Run history <span id="count">0</span></button>
+  </nav>
+  <div class="tools"><span class="engine" id="online">Connecting</span>
+    <button id="guide" class="plain" title="Verification guide" aria-label="Verification guide"><i data-icon="book"></i></button>
+    <button id="theme" class="plain" title="Switch color theme" aria-label="Switch color theme"><i data-icon="sun"></i></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="heading row">
+    <div><h1>Rollback verification</h1>
+      <p class="subtitle"><span>ML-DSA-44</span><i data-icon="arrow"></i><span>RS256</span><b>·</b> Synthetic login replay</p>
+    </div>
+    <div class="actions">
+      <button id="edit" class="mobile" aria-label="Edit configuration" title="Edit configuration"><i data-icon="sliders"></i></button>
+      <button id="import"><i data-icon="upload"></i>Import JSON</button>
+      <button class="primary" id="run" type="submit" form="config"><i data-icon="play"></i>Run verification</button>
+    </div>
+  </div>
+  <div role="alert" id="alert" hidden></div>
+  <div class="workspace">
+    <form class="panel" id="config" autocomplete="off">
+      <div class="row title"><h2><i data-icon="sliders"></i>Configuration</h2><button class="plain" id="reset" type="button" title="Restore campus example" aria-label="Restore campus example"><i data-icon="reset"></i></button></div>
+      <fieldset><legend>Rollback plan</legend>
+        <label class="line">Rollback at <span class="unit"><input class="strong" id="rollbackAt" type="number" min="0" max="300" required value="75">s</span></label>
+        <label class="line">Latest allowed <span class="unit"><input id="lastAllowedRollback" type="number" min="0" max="300" value="120">s</span></label>
+      </fieldset>
+      <fieldset><legend>Key caching</legend>
+        <label class="line">Intermediary TTL <span class="unit"><input id="intermediarySeconds" type="number" min="0" max="300" value="60">s</span></label>
+        <label class="line">Resolver TTL <span class="unit"><input id="resolverSeconds" type="number" min="0" max="300" value="60">s</span></label>
+        <label class="line">Refresh cooldown <span class="unit"><input id="cooldownSeconds" type="number" min="0" max="300" value="30">s</span></label>
+      </fieldset>
+      <fieldset><legend>Replay coverage</legend>
+        <label class="line">Last warm-up <span class="unit"><input id="lastWarmSecond" type="number" min="0" max="119" value="74">s</span></label>
+        <label class="line">Delivery delays <span class="unit"><input id="deliverySeconds" maxlength="18" value="0, 3" aria-describedby="delayNote">s</span></label>
+        <p class="hint" id="delayNote">Up to 3 delays from 0–4 s, starting with 0.</p>
+      </fieldset>
+      <details id="bounds"><summary>Token &amp; HTTP limits<i data-icon="chevron"></i></summary>
+        <label class="line">Token lifetime <span class="unit"><input id="lifetimeSeconds" required type="number" min="600" max="86400" value="900">s</span></label>
+        <label class="line">Header limit <span class="unit"><input id="headerBytes" required type="number" min="512" max="32768" value="4096">B</span></label>
+      </details>
+      <div class="foot"><button type="button" id="save"><i data-icon="download"></i>Save configuration</button>
+        <button class="mobile primary" type="submit"><i data-icon="play"></i>Run verification</button></div>
+    </form>
+    <div id="view" aria-live="polite">
+      <div class="panel empty"><span class="spin"></span>Running the campus example…</div>
+    </div>
+  </div>
+  <footer><span><i data-icon="shield"></i>Local reference adapter · Synthetic credentials only</span><span>Controlled clock · Simulated key delivery</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="row title"><h2 id="modalTitle"></h2><button class="plain" id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
+</body></html>
