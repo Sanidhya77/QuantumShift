@@ -1,6 +1,9 @@
 import { setupRetirement } from './retirement.mjs';
+import { setupCompatibility } from './compatibility.mjs';
 const $=id=>document.getElementById(id);
 const icons={
+  route:'M6 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm12 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM8 5h9a3.5 3.5 0 1 1 0 7H7a3.5 3.5 0 1 0 0 7h9',
+  fingerprint:'M3 12a9 9 0 0 1 18 0v3M4 17l1-2M7 9a6 6 0 0 1 11 3q0 5-2 8M9 19q2-3 2-7a1 1 0 0 1 2 0q0 6-2 9M7 12q0 3-1 5M15 11q1 3-1 7',
   key:'M14 12a5 5 0 1 0-2-2L3 19v2h4v-3h3v-2zM17 7h.1',
   layers:'m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5',
   menu:'M3 6h18M3 12h18M3 18h18',
@@ -134,6 +137,7 @@ $('guide').onclick=()=>modal('Verification guide',`<h3>What’s being tested?</h
 <p>Key A signed earlier RSA sessions. B signed ML-DSA-44 sessions. Backup RSA key C is published at second 0. Your rollback time sets when C starts signing.</p>
 <h3>Read the timeline</h3><p>Each cell is the outcome of the same restored login for a verifier with a different first fetch time. Pick a cell or use the arrow keys. A delayed response can leave a verifier unaware of C even after the intermediary refreshes.</p>
 <h3>Set coverage</h3><p>TTL means time to live. The last warm-up limits when a response may finish. Leave a timing bound blank when unknown. Missing evidence prevents a ready verdict.</p>
+<h3>Check compatibility</h3><p>Request size compares the same synthetic login across three URLs. Key identity checks whether old and new sessions survive a change of public keys. Each view exports its own evidence and leaves the rollback verdict unchanged.</p>
 <h3>Scope</h3><p>Local HTTP and real signatures run against synthetic identities. Key delivery and time are simulated. The tool never modifies a deployment. Run history is kept in this tab until reload.</p>`);
 function badge(r) {
   return `<span class="badge ${r.verdict}">${icon(r.verdict==='READY'?'check':r.verdict==='BLOCKED'?'blocked':'info')}${r.verdict==='READY'?'Ready for review':r.verdict==='BLOCKED'?'Blocked':'Incomplete'}</span>`;
@@ -149,7 +153,7 @@ async function run(first=false) {
   if(busy) return;
   busy=true;
   const config=first?initial:configuration();
-  const controls=[...form.elements,$('run'),$('settingsLink'),$('import'),$('edit'),$('history'),$('retire')];
+  const controls=[...form.elements,$('run'),$('settingsLink'),$('import'),$('edit'),$('history'),$('retire'),$('sizeCheck'),$('identityCheck')];
   for(const el of controls) el.disabled=true;
   if (!first) window.scrollTo(0,0);
   $('alert').hidden=true;
@@ -414,4 +418,5 @@ function table(){
   $('next').onclick=()=>{page++;table();};
 }
 setupRetirement({$,badge,download,downloadPackage});
+setupCompatibility({$,badge,download,icon});
 run(true);

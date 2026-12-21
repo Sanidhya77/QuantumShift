@@ -17,6 +17,8 @@
     <button id="results" disabled><i data-icon="checks"></i>Check results</button>
     <button id="history"><i data-icon="history"></i>Run history <span id="count">0</span></button>
     <small>Migration</small>
+    <button id="sizeCheck"><i data-icon="route"></i>Request size</button>
+    <button id="identityCheck"><i data-icon="fingerprint"></i>Key identity</button>
     <button id="retire"><i data-icon="key"></i>Key retirement</button>
     <button id="settingsLink"><i data-icon="sliders"></i>Configuration</button>
     <button id="import"><i data-icon="upload"></i>Import JSON</button>
@@ -50,6 +52,47 @@
     <footer><i data-icon="shield"></i>Local replay with synthetic credentials, controlled time and simulated key delivery</footer>
   </main>
 </div>
+<dialog id="compatibility" aria-labelledby="compatTitle">
+  <div class="row title">
+    <h2 id="compatTitle"></h2>
+    <button class="plain" id="compatClose" aria-label="Close compatibility check"><i data-icon="close"></i></button>
+  </div>
+  <div id="compatScroll">
+  <form id="sizeForm">
+    <label>Display name profile
+      <select id="profile">
+        <option value="short">Short name · 3 letters</option>
+        <optgroup label="Three bytes per character">
+          <option value="utf8-16">Multilingual · 16 characters</option>
+          <option value="utf8-32" selected>Multilingual · 32 characters</option>
+          <option value="utf8-48">Multilingual · 48 characters</option>
+          <option value="utf8-64">Multilingual · 64 characters</option>
+        </optgroup>
+        <optgroup label="One byte per character">
+          <option value="ascii16">ASCII · 16 characters</option>
+          <option value="ascii32">ASCII · 32 characters</option>
+          <option value="ascii48">ASCII · 48 characters</option>
+          <option value="ascii64">ASCII · 64 characters</option>
+        </optgroup>
+      </select>
+    </label>
+    <label>Parser limit (bytes)
+      <input id="parserLimit" type="number" min="4096" max="16384" required value="8000">
+    </label>
+    <button class="primary" id="checkPaths"><i data-icon="play"></i>Test paths</button>
+  </form>
+  <div id="identityCases" role="group" aria-label="Key identity scenario">
+    <button data-case="reused">Reused ID</button>
+    <button data-case="retained">Retained key</button>
+    <button data-case="rotation">Distinct IDs</button>
+  </div>
+  <div id="compatResult" aria-live="polite"></div>
+  </div>
+  <div class="foot">
+    <span id="compatSource"></span>
+    <button id="compatExport" disabled><i data-icon="download"></i>Evidence JSON</button>
+  </div>
+</dialog>
 <dialog id="retirement" aria-labelledby="retireTitle">
   <div class="row title"><h2 id="retireTitle"><i data-icon="key"></i>Key retirement</h2>
     <button class="plain" id="retireClose" aria-label="Close retirement"><i data-icon="close"></i></button>
