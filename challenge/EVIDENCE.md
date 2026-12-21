@@ -12,6 +12,8 @@ Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide
 
 **Elapsed-time Q6 reconfirmation, 19 December 2026** · [Decision log and timings](MILESTONE-05.md) · [Protocol](../research/rollback/reconfirmation-plan.md) · [Comparison tests](../test/reconfirmation.test.mjs)
 
+**Request size and key identity, 19–21 December 2026** · [Results and decisions](MILESTONE-06.md) · [Request size](request-size.png) · [Key identity](key-identity.png)
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
@@ -27,7 +29,7 @@ The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-acce
 | Ship | Check release packaging and instructions from a clean environment. | [Prototype instructions](../README.md) only | Public repo with authentic history and AGENTS.md, tagged runnable release, tested quick start, redacted report and evidence index. |
 | Automate | Run repeatable regression tests on proposed changes. | [Read-only integration](../mcp.mjs) and [demo skill](../.agents/skills/quantumshift/SKILL.md) support rollback. [CI workflow](../.github/workflows/verification.yml) configured. | Verify hosted CI after authorized publication. |
 
-## Actual work recorded as of 19 December 2026
+## Actual work recorded as of 21 December 2026
 
 These are summaries of Codex-assisted work in this project. Original model settings and reasoning effort were not reliably recorded for the research sessions. Mark both **unknown** for those sessions. The artifacts document outcomes and are not transcripts. Do not invent earlier commit hashes, approvals, dates, settings or prompt quotations.
 
@@ -49,6 +51,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 | 19 Dec 2026 · Build, test and compare | Continue with the next planned milestone and preserve evidence and Git history. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 03](MILESTONE-03.md) | Codex selected the remaining Q2 case and kept revocation separate from planned retirement. | 23 tests passed. Eight schedules agreed with the last-expiry checklist. Browser flow and exports verified at `e8d1ff1`. |
 | 19 Dec 2026 · Build, test and package | Make regression exports independent of the checkout and document the challenge work. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 04](MILESTONE-04.md) | Owner requested independent packaging. Codex kept the existing tests and added an offline ZIP with separate comparison and pass/fail commands. | 27 tests passed. Both scenarios reproduced both original and retest IDs in isolated directories. The browser downloaded both ZIPs at `e03cdbd`. |
 | 19 Dec 2026 · Experiment, compare and test | Reconfirm delayed key delivery on the real clock. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 05](MILESTONE-05.md) | Codex repeated the original trial, separated installation from verification completion, and added a delayed resolver with no 90 s login. | Three elapsed runs reproduced the 90 s denial. Both instrumented runs observed acceptance at 93 s. All 32 tests passed at `32776fe`. |
+| 19–21 Dec 2026 · Build, compare and test | Integrate Q3 and Q4 into the dashboard and preserve challenge evidence. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 06](MILESTONE-06.md) | Codex chose synthetic inputs, separate verdicts and downloadable evidence. | All 324 saved transport cases matched. The key comparison and dashboard browser flow passed. Suite total 36 of 36. |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 

@@ -23,6 +23,15 @@ Open the printed loopback address. The port changes on restart. Press Ctrl+C in 
 
 The dashboard supports the version 1 ML-DSA-44 to RS256 rollback with the reference adapter. It never stages changes or deploys. The browser loads assets from the local server and stores only the theme preference across reloads. See [dashboard evidence and browser checks](challenge/MILESTONE-02.md).
 
+## Check request size and key identity
+
+Open either check under **Migration** to run it. Each exports separate evidence JSON and preserves the rollback verdict and history.
+
+- **Request size (Q3)** starts with a synthetic 32-character multilingual name and an 8,000-byte parser limit. Compare the short path and deep link, then try the 32-character ASCII profile with the same limit. The chart shows the URL plus field names and values. The table compares an assertion and cookie together with single-credential controls. Nine profiles and limits of 4,096–16,384 bytes are supported.
+- **Key identity (Q4)** compares three synthetic ML-DSA-44 cases. Select **Reused ID**, **Retained key** or **Distinct IDs**. Compare each session across cached, fresh and explicitly refreshed public snapshots. A rotation stays blocked while the cached verifier cannot process new sessions. The download includes all three cases.
+
+These checks use a reference handler and controlled snapshots. They accept no remote URLs or user key material. See [the measured comparison](challenge/MILESTONE-06.md) or run `node --test test/compatibility.test.mjs` to check all 324 saved transport cases and the identity controls.
+
 ## Replay a review without the checkout
 
 Choose **Export → Offline regression package** on a rollback review or **Offline regression ZIP** in the key retirement results. The dashboard reruns the selected inputs and checks both review IDs before download. Pending edits are excluded. The CLI also writes `regression.zip` alongside each rollback or retirement report, including `npm run rollback` and `npm run retirement`. JSON-only commands write no files.
