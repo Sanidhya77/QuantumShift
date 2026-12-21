@@ -1,0 +1,18 @@
+[
+  {"id":"delivery-25","verdict":"BLOCKED","histories":51,"late":false,"misses":[[13,4],[14,4]],"firstAllowedPass":27},
+  {"id":"delivery-26","verdict":"BLOCKED","histories":51,"late":false,"misses":[[14,4]],"firstAllowedPass":27},
+  {"id":"delivery-27","verdict":"READY","histories":51,"late":false,"misses":[],"firstAllowedPass":27},
+  {"id":"delivery-28","verdict":"READY","histories":51,"late":false,"misses":[],"firstAllowedPass":27},
+  {"id":"short-window-20","verdict":"BLOCKED","histories":23,"late":false,"misses":[[7,0],[6,1],[4,3],[8,0],[7,1],[5,3]],"firstAllowedPass":22},
+  {"id":"short-window-21","verdict":"BLOCKED","histories":23,"late":false,"misses":[[8,0],[7,1],[5,3]],"firstAllowedPass":22},
+  {"id":"short-window-22","verdict":"READY","histories":23,"late":false,"misses":[],"firstAllowedPass":22},
+  {"id":"inclusive-18","verdict":"BLOCKED","histories":41,"late":false,"misses":[[9,3],[10,3]],"firstAllowedPass":20},
+  {"id":"inclusive-19","verdict":"BLOCKED","histories":41,"late":false,"misses":[[10,3]],"firstAllowedPass":20},
+  {"id":"inclusive-20","verdict":"READY","histories":41,"late":false,"misses":[],"firstAllowedPass":20},
+  {"id":"conflict-29","verdict":"BLOCKED","histories":38,"late":false,"misses":[[14,4],[15,4],[16,4]],"firstAllowedPass":null},
+  {"id":"conflict-31","verdict":"BLOCKED","histories":38,"late":false,"misses":[[16,4]],"firstAllowedPass":null},
+  {"id":"immediate-16","verdict":"BLOCKED","histories":13,"late":false,"misses":[[9,0]],"firstAllowedPass":17},
+  {"id":"immediate-17","verdict":"READY","histories":13,"late":false,"misses":[],"firstAllowedPass":17},
+  {"id":"immediate-25","verdict":"BLOCKED","histories":13,"late":true,"misses":[],"firstAllowedPass":17},
+  {"id":"unknown-21","verdict":"INCOMPLETE","reason":"unknown cooldown"}
+]
