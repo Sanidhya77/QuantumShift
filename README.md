@@ -109,6 +109,12 @@ For a quick comparison, run `npm run reconfirm -- --recorded`. It reads the save
 
 Exit 0 means the experiment reproduced the expected results, including the blocked 90 s plan. Exit 2 indicates a different outcome under qualifying timing, 3 means inconclusive timing or evidence, and 1 indicates an execution error. Only public key delivery uses HTTP in the elapsed trial. The controlled replay separately measures HTTP login status. See [the timing evidence and limitations](challenge/MILESTONE-05.md).
 
+### Reproduce the Q8 evaluation
+
+Run `npm run evaluate:q8` for the comparison tables or `node evaluation/q8/run.mjs --json` for the scored cases. Allow about a minute. This uses disposable loopback listeners and synthetic sessions. The runner checks the [frozen protocol and inputs](evaluation/q8/PROTOCOL.md), compares all 20 proposals with the precomputed labels, then scores suggested changes separately. A disagreement with the reference or an unexpected edit on a ready or incomplete plan causes a nonzero exit. A correctly identified block is an expected result.
+
+Replay and a schedule-aware formula tied on these cases. The [evaluation log](challenge/MILESTONE-07.md) covers the missed logins, extra waiting time and one retest that still failed. The labels came from a separate calculation by the same author. This is now a regression set.
+
 ### Review your own schedule
 
 Start from the [owner requirements](examples/campus.json) and a separate [proposal](examples/rollback.json). Version 1 accepts a single integer rollback time and the fixed RS256 → ML-DSA-44 → RS256 scenario. No remote endpoints, production keys or application source are accepted.
