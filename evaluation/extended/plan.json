@@ -1,0 +1,21 @@
+{
+  "retirement": [
+    {"mode":"planned","seconds":[900,930,958,959,960,961]},
+    {"mode":"planned","seconds":[930],"deadline":958},
+    {"mode":"planned","seconds":[959],"lifetimeSeconds":null},
+    {"mode":"revoke","seconds":[60,61]}
+  ],
+  "transport": {"caps":[8000,16384],"deepOffsets":[-1,0,1]},
+  "identity": [
+    {"scenario":"reused","verdict":"BLOCKED","denials":5},
+    {"scenario":"retained","verdict":"READY","denials":0},
+    {"scenario":"rotation","verdict":"BLOCKED","denials":1}
+  ],
+  "timing": [
+    {"delays":[0],"seconds":[75,87,88,89,90,120]},
+    {"delays":[0,1],"seconds":[88,89,90]},
+    {"delays":[0,2],"seconds":[89,90,91]},
+    {"delays":[0,3],"seconds":[75,89,90,91,92,93,120]},
+    {"delays":[0,4],"seconds":[91,92,93]}
+  ]
+}
