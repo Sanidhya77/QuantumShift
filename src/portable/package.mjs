@@ -43,7 +43,7 @@ export async function portable({original:r,advice}){
   const files=await runtimeFiles(lock);
   files.set('package-lock.json',lockBytes);
   const modules=scenario==='retirement'?['retirement','retirement-replay']:['review','worker'];
-  for(const name of ['contract',...modules])
+  for(const name of ['contract','policy',...modules])
     files.set('src/'+name+'.mjs',await source('../'+name+'.mjs'));
   files.set('replay.mjs',await source('replay.mjs'));
   files.set('regression.test.mjs',await source('regression.mjs'));

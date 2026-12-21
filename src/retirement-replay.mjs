@@ -1,17 +1,19 @@
 import { Agent, createServer, get } from 'node:http';
 import { once } from 'node:events';
 import { generateKeyPair, jwtVerify, SignJWT } from 'jose';
+import { alteredSignature, rejectionClaim } from './policy.mjs';
 
 const issuer='https://campus.example', audience='course-api', epoch=1800000000;
-const known=new Set(['ERR_JWT_EXPIRED','ERR_JOSE_ALG_NOT_ALLOWED','ERR_JWT_CLAIM_VALIDATION_FAILED']);
+const known=new Set(['ERR_JWT_EXPIRED','ERR_JOSE_ALG_NOT_ALLOWED','ERR_JWT_CLAIM_VALIDATION_FAILED',
+  'ERR_JWS_SIGNATURE_VERIFICATION_FAILED']);
 
 async function signer(alg) {
   const {privateKey,publicKey}=await generateKeyPair(alg);
   return {
     alg,publicKey,
-    issue(at,ttl,aud=audience) {
+    issue(at,ttl,aud=audience,iss=issuer) {
       return new SignJWT({role:'student'}).setProtectedHeader({alg,typ:'at+jwt'})
-        .setIssuer(issuer).setSubject('demo-student').setAudience(aud)
+        .setIssuer(iss).setSubject('demo-student').setAudience(aud)
         .setIssuedAt(epoch+at).setExpirationTime(epoch+at+ttl).sign(privateKey);
     }
   };
@@ -24,9 +26,12 @@ export async function replayRetirement(rules,change,requests) {
   const [outgoing,incoming]=rules.direction==='forward'?keys:keys.reverse();
   const sessions=new Map();
   const ttl=rules.lifetimeSeconds;
+  const incomingToken=await incoming.issue(change.retireAt,ttl);
   async function tokenFor(row) {
-    if(row.name==='incoming') return incoming.issue(row.issuedAt,ttl);
+    if(row.name==='incoming') return incomingToken;
     if(row.name==='wrongAudience') return incoming.issue(row.issuedAt,ttl,'other-api');
+    if(row.name==='wrongIssuer') return incoming.issue(row.issuedAt,ttl,audience,'https://other.invalid');
+    if(row.name==='changedSignature') return alteredSignature(incomingToken);
     if(!sessions.has(row.issuedAt)) sessions.set(row.issuedAt,await outgoing.issue(row.issuedAt,ttl));
     return sessions.get(row.issuedAt);
   }
@@ -47,10 +52,12 @@ export async function replayRetirement(rules,change,requests) {
           requiredClaims:['sub','iat','exp'],currentDate:new Date((epoch+at)*1000),clockTolerance:0
         });
       const match=payload.sub==='demo-student' && payload.role==='student';
+      ctx.identityMatch=match;
       ctx.actual=match?'accepted':'identity mismatch';
       res.writeHead(match?204:401).end();
     } catch(err) {
       if(known.has(err.code)) ctx.actual=err.code;
+      ctx.claim=rejectionClaim(err);
       res.writeHead(ctx.actual?401:500).end();
     }
   });
@@ -73,10 +80,11 @@ export async function replayRetirement(rules,change,requests) {
         req.once('error',reject);
       });
       const actual=status===431?'HTTP_431':pending.actual;
+      const {claim=null,identityMatch=null}=pending;
       pending=null;
       if(!actual || (status!==431 && status!==(actual==='accepted'?204:401)))
         throw Error('Retirement verification did not complete');
-      rows.push({...row,actual,status,layer:status===431?'transport':'verification'});
+      rows.push({...row,actual,status,claim,identityMatch,layer:status===431?'transport':'verification'});
     }
     return rows;
   } finally {

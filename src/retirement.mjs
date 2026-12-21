@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { decision } from './contract.mjs';
+import { decision, expected } from './contract.mjs';
+import { assessEvidence } from './policy.mjs';
 import { replayRetirement } from './retirement-replay.mjs';
 
 const second = z.int().min(0).max(87000);
@@ -46,7 +47,7 @@ function probes(rules,change,first) {
   add('expiryControl',last,expiry,expired,true);
   add('atExpiry',last,expiry,revoked||at<=expiry?denied:expired);
   add('incoming',at,at,'accepted');
-  add('wrongAudience',at,at,'ERR_JWT_CLAIM_VALIDATION_FAILED');
+  for(const name of ['wrongAudience','wrongIssuer','changedSignature']) add(name,at,at,expected[name]);
   return requests;
 }
 
@@ -54,6 +55,7 @@ async function verify({rules,change,first,missing}) {
   const {lastIssuedAt:last,deadline}=rules;
   const at=change.retireAt;
   const rows=[];
+  let controls=null;
   function policy(name,expected,actual) {
     rows.push({name,at,expected,actual,layer:'policy'});
   }
@@ -63,18 +65,20 @@ async function verify({rules,change,first,missing}) {
     policy('revocation','at switch','late');
   if(!missing.length && at>last){
     const requests=probes(rules,change,first);
-    const observations=await replayRetirement(rules,change,requests);
-    if(observations.length!==requests.length) missing.push('Partial replay');
-    rows.push(...observations);
+    const observations=await replayRetirement(rules,change,requests.map(({expected,...request})=>request));
+    const evidence=assessEvidence(requests,observations);
+    controls=evidence.policy;
+    missing.push(...evidence.missing);
+    rows.push(...evidence.rows);
   }
   const count=(name,predicate)=>rows.filter(x=>x.name===name && predicate(x)).length;
   const result={version:1,scenario:'retirement',node:process.version,clock:'controlled',
-    rules,change,first,missing,rows,...decision(rows,missing),
+    rules,change,first,missing,rows,policy:controls,...decision(rows,missing),
     lost:count('cutoff',x=>x.expected==='accepted' && x.actual!=='accepted'),
     expired:count('overlap',x=>x.actual==='ERR_JWT_EXPIRED'),
     sessions:count('cutoff',()=>true)};
   const hash=createHash('sha256').update(JSON.stringify(result));
-  for(const file of ['retirement.mjs','retirement-replay.mjs','contract.mjs','../package-lock.json']){
+  for(const file of ['retirement.mjs','retirement-replay.mjs','contract.mjs','policy.mjs','../package-lock.json']){
     const source=await readFile(new URL(file,import.meta.url),'utf8');
     hash.update(source.replaceAll('\r\n','\n'));
   }

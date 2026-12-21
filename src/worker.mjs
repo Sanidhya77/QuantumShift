@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import {
   SignJWT, generateKeyPair, exportJWK, jwtVerify, createRemoteJWKSet, customFetch
 } from 'jose';
-import { expected } from './contract.mjs';
+import { alteredSignature, rejectionClaim } from './policy.mjs';
 
 const { rules, change: { rollbackAt } } = workerData;
 const issuer = 'https://campus.example', audience = 'course-api', identity = 'demo-student';
@@ -30,13 +30,11 @@ const [A,B,C] = await Promise.all([
 ]);
 const prior = await A.issue(-121), warm = await B.issue(-120);
 const active = await B.issue(rollbackAt - 1), restored = await C.issue(rollbackAt);
-const pieces = restored.split('.');
-pieces[2] = (pieces[2][0] === 'A' ? 'B' : 'A') + pieces[2].slice(1);
 const sessions = {
   prior, warm, active, restored,
   wrongIssuer: await C.issue(rollbackAt,'https://other.invalid'),
   wrongAudience: await C.issue(rollbackAt,issuer,'other-api'),
-  changedSignature: pieces.join('.')
+  changedSignature: alteredSignature(restored)
 };
 
 // Each history starts independently with AB cached at -1. C is published at 0.
@@ -71,14 +69,16 @@ const server = createServer({ maxHeaderSize: rules.headerBytes }, async (req,res
       algorithms, issuer, audience, typ:'at+jwt', requiredClaims:['sub','iat','exp'],
       currentDate:new Date(Date.now())
     });
-    ctx.outcome = payload.sub === identity && payload.role === 'student' ? 'accepted' : 'identity mismatch';
-    res.writeHead(204).end();
+    ctx.identityMatch = payload.sub === identity && payload.role === 'student';
+    ctx.outcome = ctx.identityMatch ? 'accepted' : 'identity mismatch';
+    res.writeHead(ctx.identityMatch ? 204 : 401).end();
   } catch (err) {
     if (!known.has(err.code)) {
       res.writeHead(500).end();
       return;
     }
     ctx.outcome = err.code;
+    ctx.claim = rejectionClaim(err);
     res.writeHead(401).end();
   }
 });
@@ -104,7 +104,8 @@ async function check(client, at, name, token = sessions[name], cohort = name) {
   rows.push({name, cohort, at, firstRead:client.firstRead, delivery:client.delivery,
     installedAt:client.installedAt, ids:client.resolve.jwks()?.keys.map(k=>k.kid).join('') ?? '',
     lookups:client.reads-previous, status, layer:status === 431 ? 'transport' : 'verification',
-    expected:expected[name], actual:status === 431 ? 'HTTP_431' : ctx.outcome});
+    identityMatch:ctx.identityMatch ?? null, claim:ctx.claim ?? null,
+    actual:status === 431 ? 'HTTP_431' : ctx.outcome});
 }
 
 async function replay() {
