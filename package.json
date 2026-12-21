@@ -12,6 +12,7 @@
     "reconfirm": "node research/rollback/reconfirm.mjs",
     "evaluate:q7": "node --test test/policy.test.mjs",
     "evaluate:q8": "node evaluation/q8/run.mjs",
+    "evaluate:extended": "node evaluation/extended/run.mjs",
     "retirement": "node cli.mjs demo retirement",
     "dashboard": "node src/dashboard.mjs",
     "mcp": "node mcp.mjs",

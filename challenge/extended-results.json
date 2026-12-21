@@ -1,0 +1,235 @@
+{
+  "freeze": "21a130a",
+  "node": "v24.13.0",
+  "groups": {
+    "retirement": {
+      "cases": 20,
+      "counts": {
+        "READY": 6,
+        "BLOCKED": 12,
+        "INCOMPLETE": 2
+      },
+      "methods": {
+        "first": {"matched":12,"missedBlocks":8,"incorrectBlocks":0,"incomplete":2},
+        "last": {"matched":20,"missedBlocks":0,"incorrectBlocks":0,"incomplete":2},
+        "extraSecond": {"matched":18,"missedBlocks":0,"incorrectBlocks":2,"incomplete":2},
+        "replay": {"matched":20,"missedBlocks":0,"incorrectBlocks":0,"incomplete":2}
+      },
+      "submitted": {
+        "grants": 2,
+        "denials": 244,
+        "lost": 236
+      },
+      "disagreements": [],
+      "assistance": {
+        "edits": 6,
+        "ready": 6,
+        "blocked": 0,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 0,
+        "grants": 0,
+        "denials": 0
+      },
+      "decisions": [
+        {"id":"forward/planned/900/960/900","expected":"BLOCKED","disagree":["first"],"denials":60,"grants":0,"retest":959},
+        {"id":"forward/planned/930/960/900","expected":"BLOCKED","disagree":["first"],"denials":30,"grants":0,"retest":959},
+        {"id":"forward/planned/958/960/900","expected":"BLOCKED","disagree":["first"],"denials":2,"grants":0,"retest":959},
+        {"id":"forward/planned/959/960/900","expected":"READY","disagree":["extraSecond"],"denials":0,"grants":0,"retest":null},
+        {"id":"forward/planned/960/960/900","expected":"READY","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"forward/planned/961/960/900","expected":"BLOCKED","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"forward/planned/930/958/900","expected":"BLOCKED","disagree":["first"],"denials":30,"grants":0,"retest":null},
+        {"id":"forward/planned/959/960/unknown","expected":"INCOMPLETE","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"forward/revoke/60/960/900","expected":"READY","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"forward/revoke/61/960/900","expected":"BLOCKED","disagree":[],"denials":0,"grants":1,"retest":null},
+        {"id":"rollback/planned/960/1020/900","expected":"BLOCKED","disagree":["first"],"denials":60,"grants":0,"retest":1019},
+        {"id":"rollback/planned/990/1020/900","expected":"BLOCKED","disagree":["first"],"denials":30,"grants":0,"retest":1019},
+        {"id":"rollback/planned/1018/1020/900","expected":"BLOCKED","disagree":["first"],"denials":2,"grants":0,"retest":1019},
+        {"id":"rollback/planned/1019/1020/900","expected":"READY","disagree":["extraSecond"],"denials":0,"grants":0,"retest":null},
+        {"id":"rollback/planned/1020/1020/900","expected":"READY","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"rollback/planned/1021/1020/900","expected":"BLOCKED","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"rollback/planned/990/1018/900","expected":"BLOCKED","disagree":["first"],"denials":30,"grants":0,"retest":null},
+        {"id":"rollback/planned/1019/1020/unknown","expected":"INCOMPLETE","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"rollback/revoke/120/1020/900","expected":"READY","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"rollback/revoke/121/1020/900","expected":"BLOCKED","disagree":[],"denials":0,"grants":1,"retest":null}
+      ]
+    },
+    "matrix": {
+      "cases": 324,
+      "counts": {
+        "READY": 317,
+        "BLOCKED": 7,
+        "INCOMPLETE": 0
+      },
+      "methods": {
+        "lines": {"matched":323,"missedBlocks":1,"incorrectBlocks":0,"incomplete":0},
+        "parser": {"matched":324,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0},
+        "both": {"matched":324,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0},
+        "replay": {"matched":324,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0}
+      },
+      "submitted": {
+        "grants": null,
+        "denials": 7
+      },
+      "disagreements": [],
+      "decisions": [
+        {"id":"utf8-32/8000/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1}
+      ]
+    },
+    "boundary": {
+      "cases": 27,
+      "counts": {
+        "READY": 9,
+        "BLOCKED": 18,
+        "INCOMPLETE": 0
+      },
+      "methods": {
+        "lines": {"matched":9,"missedBlocks":18,"incorrectBlocks":0,"incomplete":0},
+        "parser": {"matched":27,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0},
+        "both": {"matched":27,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0},
+        "replay": {"matched":27,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0}
+      },
+      "submitted": {
+        "grants": null,
+        "denials": 18
+      },
+      "disagreements": [],
+      "decisions": [
+        {"id":"short/7781/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"short/7782/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"ascii16/7817/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"ascii16/7818/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"utf8-16/7901/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"utf8-16/7902/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"ascii32/7859/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"ascii32/7860/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"utf8-32/8029/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"utf8-32/8030/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"ascii48/7901/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"ascii48/7902/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"utf8-48/8157/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"utf8-48/8158/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"ascii64/7945/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"ascii64/7946/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"utf8-64/8285/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1},
+        {"id":"utf8-64/8286/ML-DSA-44/both/deep","expected":"BLOCKED","disagree":["lines"],"denials":1}
+      ]
+    },
+    "identity": {
+      "cases": 3,
+      "counts": {
+        "READY": 1,
+        "BLOCKED": 2,
+        "INCOMPLETE": 0
+      },
+      "methods": {
+        "names": {"matched":1,"missedBlocks":2,"incorrectBlocks":0,"incomplete":0},
+        "material": {"matched":2,"missedBlocks":1,"incorrectBlocks":0,"incomplete":0},
+        "prepublished": {"matched":3,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0},
+        "replay": {"matched":3,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0}
+      },
+      "submitted": {
+        "grants": null,
+        "denials": 6
+      },
+      "disagreements": [],
+      "decisions": [
+        {"id":"reused","expected":"BLOCKED","disagree":["names"],"denials":5},
+        {"id":"retained","expected":"READY","disagree":[],"denials":0},
+        {"id":"rotation","expected":"BLOCKED","disagree":["names","material"],"denials":1}
+      ]
+    },
+    "timing": {
+      "cases": 22,
+      "counts": {
+        "READY": 14,
+        "BLOCKED": 8,
+        "INCOMPLETE": 0
+      },
+      "methods": {
+        "startup": {"matched":14,"missedBlocks":8,"incorrectBlocks":0,"incomplete":0},
+        "checklist": {"matched":14,"missedBlocks":8,"incorrectBlocks":0,"incomplete":0},
+        "sum": {"matched":10,"missedBlocks":0,"incorrectBlocks":12,"incomplete":0},
+        "undelayed": {"matched":17,"missedBlocks":2,"incorrectBlocks":3,"incomplete":0},
+        "delayAware": {"matched":12,"missedBlocks":0,"incorrectBlocks":10,"incomplete":0},
+        "schedule": {"matched":22,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0},
+        "replay": {"matched":22,"missedBlocks":0,"incorrectBlocks":0,"incomplete":0}
+      },
+      "submitted": {
+        "histories": 2808,
+        "grants": 0,
+        "denials": 49
+      },
+      "disagreements": [],
+      "assistance": {
+        "edits": 8,
+        "ready": 8,
+        "blocked": 0,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 16,
+        "histories": 1034,
+        "grants": 0,
+        "denials": 0
+      },
+      "decisions": [
+        {"id":"d0-75","expected":"BLOCKED","disagree":["startup","checklist"],"denials":13,"grants":0,"retest":90},
+        {"id":"d0-87","expected":"BLOCKED","disagree":["startup","checklist"],"denials":1,"grants":0,"retest":90},
+        {"id":"d0-88","expected":"READY","disagree":["sum","undelayed","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d0-89","expected":"READY","disagree":["sum","undelayed","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d0-90","expected":"READY","disagree":["sum"],"denials":0,"grants":0,"retest":null},
+        {"id":"d0-120","expected":"READY","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"d1-88","expected":"BLOCKED","disagree":["startup","checklist"],"denials":1,"grants":0,"retest":91},
+        {"id":"d1-89","expected":"READY","disagree":["sum","undelayed","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d1-90","expected":"READY","disagree":["sum","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d2-89","expected":"BLOCKED","disagree":["startup","checklist"],"denials":1,"grants":0,"retest":92},
+        {"id":"d2-90","expected":"READY","disagree":["sum","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d2-91","expected":"READY","disagree":["sum","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d3-75","expected":"BLOCKED","disagree":["startup","checklist"],"denials":29,"grants":0,"retest":93},
+        {"id":"d3-89","expected":"BLOCKED","disagree":["startup","checklist"],"denials":2,"grants":0,"retest":93},
+        {"id":"d3-90","expected":"BLOCKED","disagree":["startup","checklist","undelayed"],"denials":1,"grants":0,"retest":93},
+        {"id":"d3-91","expected":"READY","disagree":["sum","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d3-92","expected":"READY","disagree":["sum","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d3-93","expected":"READY","disagree":["sum"],"denials":0,"grants":0,"retest":null},
+        {"id":"d3-120","expected":"READY","disagree":[],"denials":0,"grants":0,"retest":null},
+        {"id":"d4-91","expected":"BLOCKED","disagree":["startup","checklist","undelayed"],"denials":1,"grants":0,"retest":94},
+        {"id":"d4-92","expected":"READY","disagree":["sum","delayAware"],"denials":0,"grants":0,"retest":null},
+        {"id":"d4-93","expected":"READY","disagree":["sum","delayAware"],"denials":0,"grants":0,"retest":null}
+      ]
+    },
+    "q8": {
+      "cases": 20,
+      "counts": {
+        "READY": 8,
+        "BLOCKED": 10,
+        "INCOMPLETE": 2
+      },
+      "methods": {
+        "startup": {"matched":12,"missedBlocks":8,"incorrectBlocks":0,"incomplete":2},
+        "checklist": {"matched":12,"missedBlocks":8,"incorrectBlocks":0,"incomplete":2},
+        "sum": {"matched":14,"missedBlocks":2,"incorrectBlocks":4,"incomplete":2},
+        "undelayed": {"matched":14,"missedBlocks":4,"incorrectBlocks":2,"incomplete":2},
+        "delayAware": {"matched":15,"missedBlocks":0,"incorrectBlocks":5,"incomplete":2},
+        "schedule": {"matched":20,"missedBlocks":0,"incorrectBlocks":0,"incomplete":2},
+        "replay": {"matched":20,"missedBlocks":0,"incorrectBlocks":0,"incomplete":2}
+      },
+      "submitted": {
+        "histories": 1552,
+        "grants": 0,
+        "denials": 23
+      },
+      "disagreements": [],
+      "assistance": {
+        "edits": 7,
+        "ready": 6,
+        "blocked": 1,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 55,
+        "histories": 601,
+        "grants": 0,
+        "denials": 1
+      }
+    }
+  }
+}
