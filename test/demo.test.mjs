@@ -71,6 +71,7 @@ test('MCP client can inspect and audit, never stage',async t=>{
   await client.connect(new StdioClientTransport({command:process.execPath,args:[join(root,'mcp.mjs')],stderr:'ignore'}));
   t.after(()=>client.close());
   const {tools}=await client.listTools();
+  assert.ok(tools.every(tool=>tool.annotations.readOnlyHint && !tool.annotations.destructiveHint));
   assert.deepEqual(tools.map(x=>x.name).sort(),['audit_demo_migration','inspect_demo_policy']);
   for(const {name} of tools) {
     const result=await client.callTool({name,arguments:{target:'ML-DSA-44'}});
@@ -88,6 +89,8 @@ test('MCP client can inspect and audit, never stage',async t=>{
   const plan=await readData(join(root,'examples/rollback.json'));
   assert.equal(original.id,(await verify(owner,plan)).id);
   assert.equal(original.verdict,'BLOCKED');
+  assert.deepEqual(original.policy,{passed:6,required:6});
+  assert.deepEqual(candidate.policy,original.policy);
   assert.equal(original.firstMismatch.status,401);
   assert.equal(candidate.verdict,'READY');
   assert.deepEqual(original.rules,candidate.rules);

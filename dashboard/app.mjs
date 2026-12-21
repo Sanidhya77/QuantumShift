@@ -307,7 +307,8 @@ function show(entry) {
   if(c) {
     $('advice').innerHTML=`<div class="compare">${r.change.rollbackAt}s ${icon('arrow')} <span>${c.change.rollbackAt}s</span></div>
     <p>Allow ${c.change.rollbackAt-r.change.rollbackAt}s more for verifiers to refresh their cached keys.</p>
-    <div class="retested ${c.failures?'bad':'good'}">${icon(c.failures?'blocked':'check')} ${c.rows.length-c.failures} of ${c.rows.length} checks passed on retest</div>
+    <div class="retested ${c.verdict==='READY'?'good':'bad'}">${icon(c.verdict==='READY'?'check':'blocked')}
+      ${c.missing.length?'Retest missing evidence · '+c.missing.join(', '):c.rows.length-c.failures+' of '+c.rows.length+' checks passed on retest'}</div>
     <button id="try">Load retest ${icon('arrow')}</button>`;
     $('try').onclick=()=>{if(!busy){load({contract:c.rules,plan:c.change});edit();}};
   } else {
@@ -396,16 +397,16 @@ function select(i){
 function table(){
   const {original,advice:{candidate}}=current;
   const r=source==='original'?original:candidate;
-  const rows=r.rows.filter(x=>filter==='all'||failed(x));
+  const rows=r.rows.filter(x=>filter==='policy'?x.policyControl:filter==='all'||failed(x));
   const last=Math.max(0,Math.ceil(rows.length/9)-1);
-  const data=rows.slice(page*9,page*9+9).map(x=>`<tr><td>${x.name}</td><td>${x.firstRead??'–'}</td>
+  const data=rows.slice(page*9,page*9+9).map(x=>`<tr><td>${x.name}${x.name==='expired'?' · '+x.cohort:''}</td><td>${x.firstRead??'–'}</td>
     <td>${x.delivery??'–'}</td><td>${x.at}</td><td>${x.status??'–'}</td>
     <td class="${failed(x)?'bad':'good'}">${failed(x)?'Mismatch':'Pass'}</td>
-    <td>${x.expected}</td><td>${x.actual}</td></tr>`).join('');
+    <td>${x.expected}${x.expectedClaim?' · '+x.expectedClaim:''}</td><td>${x.actual}${x.claim?' · '+x.claim:''}</td></tr>`).join('');
   $('graph').innerHTML=`<div class="tabletools row">
     <select id="source" aria-label="Plan"><option value="original">Submitted</option>${candidate?'<option value="candidate">Retested</option>':''}</select>
-    <select id="filter" aria-label="Check filter"><option value="all">All checks</option><option value="errors">Mismatches only</option></select>
-    <span>${rows.length} checks</span></div>
+    <select id="filter" aria-label="Check filter"><option value="all">All checks</option><option value="errors">Mismatches only</option><option value="policy">Policy controls</option></select>
+    <span>${filter==='policy' ? (r.policy ? r.policy.passed+'/'+r.policy.required+' passed' : 'Unmeasured') : rows.length+' checks'}</span></div>
     <div class="scroll"><table><thead><tr><th>Check</th><th>Fetch (s)</th><th>Delay (s)</th><th>At (s)</th><th>HTTP</th><th>Result</th><th>Expected</th><th>Observed</th></tr></thead><tbody>${data}</tbody></table></div>
     ${!rows.length?'<p class="empty">No checks match this view.</p>':''}
     <div class="row paging"><button id="prev" ${page?'':'disabled'}>Previous</button><span>${page+1} / ${last+1}</span>

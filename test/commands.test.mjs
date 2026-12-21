@@ -26,6 +26,9 @@ test('demo keeps submitted and proposed decisions separate and exports a repeata
   const folder=join(cwd,'out',folders[0]);
   const json=await readFile(join(folder,'evidence.json'),'utf8');
   const {original,advice:{candidate}}=JSON.parse(json);
+  assert.deepEqual(original.policy,{passed:6,required:6});
+  assert.deepEqual(candidate.policy,original.policy);
+  assert.match(demo.stdout,/6\/6 policy controls passed/);
   assert.equal(original.verdict,'BLOCKED');
   assert.equal(candidate.verdict,'READY');
   assert.deepEqual(candidate.rules,original.rules);
@@ -34,6 +37,7 @@ test('demo keeps submitted and proposed decisions separate and exports a repeata
   assert.equal((await suggest(candidate)).candidate,undefined);
   const html=await readFile(join(folder,'index.html'),'utf8');
   assert.match(html,/READY FOR REVIEW/);
+  assert.match(html,/6\/6 policy controls passed/);
   assert.match(html,/BLOCKED/);
   assert.doesNotMatch(html+json,/eyJ[A-Za-z0-9_-]{15}|PRIVATE KEY|Bearer /);
   // A nested Node test runner otherwise skips discovery in the child process.
@@ -55,6 +59,7 @@ test('retirement CLI preserves the original exit code and exports a working regr
   const blocked=run(cwd,'retirement','--contract',owner,'--plan',early);
   assert.equal(blocked.status,2,blocked.stderr);
   assert.match(blocked.stdout,/59 lost sessions out of 60/);
+  assert.match(blocked.stdout,/4\/4 policy controls passed/);
   assert.match(blocked.stdout,/Retested proposal · READY/);
   const [folder]=await readdir(join(cwd,'out'));
   const exported=join(cwd,'out',folder,'retirement.test.mjs');

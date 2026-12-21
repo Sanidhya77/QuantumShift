@@ -33,15 +33,16 @@ export function setupRetirement({$,badge,download,downloadPackage}) {
     const failure=r.rows.find(x=>x.expected!==x.actual);
     const labels={
       atSwitch:'Outgoing at switch',finalValid:'Last valid second',
-      expiryControl:'Expiry under overlap',atExpiry:'Expiry under plan',incoming:'New signer',wrongAudience:'Wrong audience'
+      expiryControl:'Expiry under overlap',atExpiry:'Expiry under plan',incoming:'New signer',wrongAudience:'Wrong audience',
+      wrongIssuer:'Wrong issuer',changedSignature:'Altered signature'
     };
     function cell(row){
       const match=row.expected===row.actual;
-      return `<td class="${match?'good':'bad'}">HTTP ${row.status} · ${match?'Pass':'Mismatch'}</td>`;
+      return `<td class="${match?'good':'bad'}">HTTP ${row.status} · ${match?'Pass':'Mismatch'}${row.claim?' · '+row.claim:''}</td>`;
     }
     const rows=r.rows.filter(x=>labels[x.name]).map(x=>{
       const other=c?.rows.find(y=>y.name===x.name);
-      const time=['incoming','wrongAudience'].includes(x.name)?'cutoff':x.at+'s';
+      const time=['incoming','wrongAudience','wrongIssuer','changedSignature'].includes(x.name)?'cutoff':x.at+'s';
       return `<tr><td>${labels[x.name]} · ${time}</td>${cell(x)}${other?cell(other):''}</tr>`;
     }).join('');
     result.innerHTML=`<div class="row"><h3>${summary}</h3>${badge(r)}</div>

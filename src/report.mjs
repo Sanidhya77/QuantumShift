@@ -46,6 +46,7 @@ function card(r,title) {
   return `<article class="${r.verdict}"><div class="row"><small>${title} · ${r.change.rollbackAt} S</small><span class="tag">${label}</span></div>
     <div><span class="stat">${r.failures}</span> mismatches in ${r.rows.length} checks</div>
     <p>${r.histories} histories · ${r.denials} unexpected denials · ${r.grants} unexpected grants</p>
+    <p>${r.policy ? r.policy.passed + '/' + r.policy.required + ' policy controls passed' : 'Policy controls unmeasured'}</p>
     <p>Review <code>${r.id}</code></p></article>`;
 }
 

@@ -39,6 +39,8 @@ test('local console uses submitted constraints, preserves the original verdict a
   const {original,advice,regression}=await run({contract:custom,plan});
   assert.deepEqual(original.rules,custom);
   assert.equal(original.histories,59);
+  assert.deepEqual(original.policy,{passed:6,required:6});
+  assert.deepEqual(advice.candidate.policy,original.policy);
   assert.equal(original.verdict,'BLOCKED');
   assert.equal(advice.candidate.verdict,'READY');
   assert.equal(advice.candidate.change.rollbackAt,90);
@@ -50,6 +52,7 @@ test('local console uses submitted constraints, preserves the original verdict a
   assert.ok(Buffer.from(await download.arrayBuffer()).equals(await portable({original,advice})));
   const incomplete=await run({contract:{...custom,resolverSeconds:null},plan});
   assert.equal(incomplete.original.verdict,'INCOMPLETE');
+  assert.equal(incomplete.original.policy,null);
   assert.equal(incomplete.advice.candidate,undefined);
   const stale={...request,contract:incomplete.original.rules,id:incomplete.original.id};
   assert.equal((await fetch(origin+'/api/package',options(origin,stale))).status,409);
@@ -66,6 +69,8 @@ test('retirement API enforces the owner schema and returns a distinct proposed r
   assert.equal((await fetch(path,options(origin,{...data,plan:{...data.plan,deadline:999}}))).status,400);
   const {original,advice}=await (await fetch(path,options(origin,data))).json();
   assert.equal(original.lost,59);
+  assert.deepEqual(original.policy,{passed:4,required:4});
+  assert.deepEqual(advice.candidate.policy,original.policy);
   assert.equal(advice.candidate.change.retireAt,959);
   assert.equal(advice.candidate.verdict,'READY');
   const request={...data,scenario:'retirement',id:original.id,retest:advice.candidate.id};

@@ -43,6 +43,7 @@ for(const [scenario,reason] of [['rollback','ERR_JWKS_NO_MATCHING_KEY'],['retire
     const {original,advice}=await readDataLarge(join(report,'evidence.json'));
     const dir=await unpack(t,join(report,'regression.zip'));
     const manifest=await readDataLarge(join(dir,'manifest.json'));
+    assert.ok(manifest.files['src/policy.mjs']);
     assert.deepEqual(manifest.reviews.map(r=>r.id),[original.id,advice.candidate.id]);
     assert.deepEqual(await readData(join(dir,'contract.json')),original.rules);
     assert.deepEqual((await readdir(join(dir,'node_modules'))).sort(),['jose','zod']);

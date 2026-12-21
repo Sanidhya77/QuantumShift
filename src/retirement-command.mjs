@@ -11,6 +11,7 @@ function describe(label,r){
   return [
     '## '+label+' · '+r.verdict+' · '+r.id,
     'Retire at '+r.change.retireAt+' s · '+r.rows.length+' checks · '+r.failures+' mismatches',
+    r.policy ? r.policy.passed + '/' + r.policy.required + ' policy controls passed' : 'Policy controls unmeasured',
     r.sessions && r.rules.mode==='planned' && r.lost+' lost sessions out of '+r.sessions+' at cutoff · '+r.expired+' already expired under overlap',
     r.rules.mode==='revoke' && 'Unexpected grants during revocation checks · '+r.grants,
     failure && 'First mismatch · '+failure.name+' at '+failure.at+' s · expected '+failure.expected+', observed '+failure.actual,

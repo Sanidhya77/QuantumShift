@@ -34,6 +34,7 @@ function describe(title, r) {
     '## ' + title + ' · ' + r.verdict,
     'Review ' + r.id + ' · Rollback at ' + r.change.rollbackAt + ' s · ' + r.histories + ' histories',
     r.failures + ' mismatches · ' + r.denials + ' unexpected denials · ' + r.grants + ' unexpected grants',
+    r.policy ? r.policy.passed + '/' + r.policy.required + ' policy controls passed' : 'Policy controls unmeasured',
     fail && 'First mismatch at ' + fail.at + ' s · ' + fail.name + ' · expected ' + fail.expected + ', saw ' + fail.actual,
     fail?.firstRead != null && 'First read ' + fail.firstRead + ' s · Installed ' + (fail.installedAt ?? 'unknown') + ' s · Lookups on this request ' + fail.lookups,
     fail?.actual === 'ERR_JWKS_NO_MATCHING_KEY' && fail.lookups === 0 &&

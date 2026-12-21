@@ -31,6 +31,7 @@ export function describe(r){
   const failure=r.rows.find(row=>row.expected!==row.actual);
   return [
     r.verdict+' · '+r.id+' · '+r.failures+' mismatches in '+r.rows.length+' checks',
+    r.policy ? r.policy.passed + '/' + r.policy.required + ' policy controls passed' : 'Policy controls unmeasured',
     failure && 'First mismatch · '+failure.name+' at '+failure.at+'s · expected '+failure.expected+' · observed '+failure.actual,
     failure?.firstRead!=null && 'First fetch '+failure.firstRead+'s · delay '+failure.delivery+'s',
     failure?.issuedAt!=null && 'Issued at '+failure.issuedAt+'s',
