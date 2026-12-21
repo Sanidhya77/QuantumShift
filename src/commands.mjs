@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { readData } from './contract.mjs';
 import { verify, mismatches } from './review.mjs';
 import { suggest } from './suggest.mjs';
+import { migrationBrief } from './brief.mjs';
 import { render } from './report.mjs';
 import { portable } from './portable/package.mjs';
 
@@ -58,7 +59,7 @@ export async function command([verb,...args]) {
   if (verb === 'suggest' && original.id !== values.review) throw Error('Review ID mismatch. Verify the current inputs again.');
   const advice = verb === 'verify' ? undefined : await suggest(original);
   const candidate = advice?.candidate;
-  const result = {original,advice};
+  const result = {original,advice,brief:advice && migrationBrief(original,advice)};
   if (values.json) console.log(JSON.stringify(result));
   else {
     const summary = [
@@ -72,6 +73,8 @@ export async function command([verb,...args]) {
     const files = {'review.md':summary+'\n','evidence.json':JSON.stringify(result,null,2),
       'index.html':render(result),'regression.test.mjs':regression(original.rules),
       'regression.zip':await portable(result)};
+    if(advice) files['review-brief.md']=result.brief;
+    if(candidate) files['retested.json']=JSON.stringify(candidate.change,null,2)+'\n';
     for (const [name,body] of Object.entries(files)) await writeFile(join(path,name),body,{flag:'wx'});
     console.log(summary+'\n\nReport · '+join(path,'index.html')+'\nOffline package · '+join(path,'regression.zip'));
   }

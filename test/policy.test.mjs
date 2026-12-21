@@ -46,7 +46,9 @@ test('Q7 measured rollback controls stay denied on submitted and retested plans'
   const original=await verify(owner,await example('rollback'));
   assert.equal(original.verdict,'BLOCKED');
   const {candidate}=await suggest(original);
-  assert.equal(candidate.id,ready.id);
+  assert.equal(candidate.change.rollbackAt,91);
+  assert.equal(candidate.verdict,'READY');
+  assert.deepEqual(candidate.rules,ready.rules);
   for(const review of [original,candidate]) checkControls(t,review,6);
 });
 

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { readData, inputs } from './contract.mjs';
 import { verify } from './review.mjs';
 import { suggest } from './suggest.mjs';
+import { migrationBrief } from './brief.mjs';
 import { regression } from './commands.mjs';
 import { retirement, retirementInputs } from './retirement.mjs';
 import { portable } from './portable/package.mjs';
@@ -101,6 +102,7 @@ export async function listen(port=0) {
         return res.writeHead(200,{'Content-Type':'application/zip',
           'Content-Disposition':'attachment; filename="quantumshift-'+data.id+'.zip"'}).end(archive);
       }
+      result.brief=migrationBrief(result.original,result.advice);
       if(initial) example=result;
       return send(200,result);
     } catch {

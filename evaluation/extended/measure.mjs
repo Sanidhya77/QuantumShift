@@ -1,6 +1,7 @@
 import { isDeepStrictEqual as equal } from 'node:util';
 import { verify } from '../../src/review.mjs';
-import { suggest } from '../../src/suggest.mjs';
+// Preserve the historical benchmark. The paired evaluation runs both assistants.
+import { suggest } from '../assistance/baseline.mjs';
 import { retirement } from '../../src/retirement.mjs';
 import { compatibility } from '../../src/compatibility.mjs';
 import { score, summarize } from '../q8/score.mjs';

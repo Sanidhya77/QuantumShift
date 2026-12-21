@@ -26,7 +26,7 @@ export function setupRetirement({$,badge,download,downloadPackage}) {
   $('retireExport').onclick=()=>{if(evidence)download('retirement.json',evidence);};
   reset();
 
-  function render({original:r,advice:{candidate:c,reason}}) {
+  function render({original:r,advice:{candidate:c,reason,diff},brief}) {
     const summary=!r.sessions?'No session replay':r.rules.mode==='revoke'
       ? `Unexpected grants during revocation checks · ${r.grants}`
       : `${r.lost} of ${r.sessions} sessions lost at ${r.change.retireAt}s`;
@@ -50,11 +50,15 @@ export function setupRetirement({$,badge,download,downloadPackage}) {
       ${failure?`<p>${r.failures} of ${r.rows.length} checks failed. First mismatch · ${failure.name} at ${failure.at}s${failure.issuedAt!=null?` · issued at ${failure.issuedAt}s`:''} · ${failure.actual}</p>`:''}
       ${rows?`<table><thead><tr><th>Probe</th><th>Submitted · ${r.change.retireAt}s</th>${c?`<th>Retest · ${c.change.retireAt}s</th>`:''}</tr></thead><tbody>${rows}</tbody></table>`:''}
       <p>${reason}</p>
-      ${c?`<div class="row"><strong>${c.rows.length-c.failures} of ${c.rows.length} passed ${badge(c)}</strong>
+      ${c?`<pre class="scheduleDiff">${diff}</pre><div class="row"><strong>${c.rows.length-c.failures} of ${c.rows.length} passed ${badge(c)}</strong>
         <button id="useRetest" class="link">Load ${c.change.retireAt}s</button></div>`:''}
+      <div class="reviewActions"><button id="retireBrief" class="link">Review brief · MD</button>
+      ${c?'<button id="retirePlan" class="link">Retested plan · JSON</button>':''}</div>
       <div class="row packageRow"><button id="retirePackage">Offline regression ZIP</button>
         <span id="retirePackageStatus" role="status">Includes the runner for Node ${r.node}.</span></div>`;
     $('retirePackage').onclick=()=>downloadPackage(evidence,$('retirePackage'),$('retirePackageStatus'));
+    $('retireBrief').onclick=()=>download('retirement-brief.md',brief);
+    if(c) $('retirePlan').onclick=()=>download('retirement-retested.json',c.change);
     if(c) $('useRetest').onclick=()=>{
       $('retireAt').value=c.change.retireAt;
       reset();

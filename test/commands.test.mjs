@@ -32,7 +32,13 @@ test('demo keeps submitted and proposed decisions separate and exports a repeata
   assert.equal(original.verdict,'BLOCKED');
   assert.equal(candidate.verdict,'READY');
   assert.deepEqual(candidate.rules,original.rules);
-  assert.equal(candidate.change.rollbackAt,93);
+  assert.equal(candidate.change.rollbackAt,91);
+  assert.deepEqual(JSON.parse(await readFile(join(folder,'retested.json'),'utf8')),candidate.change);
+  const brief=await readFile(join(folder,'review-brief.md'),'utf8');
+  assert.equal(brief,JSON.parse(json).brief);
+  assert.ok(brief.includes(original.id) && brief.includes(candidate.id));
+  assert.match(brief,/Limiting consumer · row 540/);
+  assert.match(brief,/\+ rollbackAt = 91/);
   assert.notEqual(original.id,candidate.id);
   assert.equal((await suggest(candidate)).candidate,undefined);
   const html=await readFile(join(folder,'index.html'),'utf8');
@@ -63,6 +69,9 @@ test('retirement CLI preserves the original exit code and exports a working regr
   assert.match(blocked.stdout,/Retested proposal · READY/);
   const [folder]=await readdir(join(cwd,'out'));
   const exported=join(cwd,'out',folder,'retirement.test.mjs');
+  const plan=JSON.parse(await readFile(join(cwd,'out',folder,'retested.json'),'utf8'));
+  assert.deepEqual(plan,{version:1,retireAt:959});
+  assert.match(await readFile(join(cwd,'out',folder,'review-brief.md'),'utf8'),/\+ retireAt = 959/);
   const env={...process.env};
   delete env.NODE_TEST_CONTEXT;
   for(const [name,status] of [['early',1],['retire-ready',0]]){

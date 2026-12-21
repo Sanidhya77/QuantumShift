@@ -99,6 +99,14 @@ h2{font-size:18px;font-weight:650;letter-spacing:-.5px}
 .retested svg{border:1.6px solid currentColor;border-radius:50%;padding:2px;stroke-width:3}
 #advice button{color:var(--blue);background:var(--tint);border:1px solid transparent;margin-top:auto}
 #advice button:hover{border-color:currentColor}
+.reviewActions,.bound{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}
+#advice #try{background:transparent;border-color:var(--line);color:var(--ink)}
+#advice #try:hover{border-color:var(--blue);color:var(--blue)}
+.bound,.scheduleDiff{padding:12px 14px;border-radius:8px;background:var(--faint);border:1px solid var(--line)}
+.bound{justify-content:space-between;color:var(--dim)}
+.bound strong{color:var(--ink);font-size:17px}
+.scheduleDiff{line-height:1.8;font-size:14px}
+#body code{overflow-wrap:anywhere}
 .note{margin:24px 0 15px}
 .plot{scroll-margin:15px}
 .plothead{border-bottom:1px solid var(--line);padding:0 25px}

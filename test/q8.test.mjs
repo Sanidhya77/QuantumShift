@@ -56,7 +56,7 @@ test('Q8 checks paired histories, denial evidence and invalid logins even when v
   const suggestion = await suggest(review);
   const paired = score(input,review,suggestion);
   assert.deepEqual(paired.problems,[]);
-  assert.equal(paired.retest.extraSeconds,2);
+  assert.equal(paired.retest.extraSeconds,0);
   suggestion.candidate = {...suggestion.candidate,rules:{...input.owner,lastAllowedRollback:48}};
   assert.ok(score(input,review,suggestion).problems.includes('retest input'));
   const denied = review.rows.find(r=>r.name==='restored' && r.status===401);

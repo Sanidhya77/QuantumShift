@@ -234,6 +234,29 @@ $('import').onclick=()=>{
 };
 const histories=r=>r.rows.filter(x=>x.name==='restored' && x.firstRead!==null);
 const failed=x=>x.actual!==x.expected;
+function explainChange(entry){
+  const {original:r,advice:{candidate:c,evidence:e}}=entry;
+  const {limiting:x,retested:y}=e;
+  modal('Why '+e.earliest+' seconds?',`
+    <h3>Last consumer to recover · Row ${x.row}</h3>
+    <p>The consumer fetched ${x.ids} at ${x.firstRead}s. Delivery took ${x.delivery}s, so its timers started at ${x.installedAt}s.
+    At ${x.at}s the fresh consumer passed. This one made ${x.lookups} lookups and received HTTP ${x.status}.</p>
+    <div class="bound"><strong>${x.installedAt}s + ${e.retrySeconds}s = ${e.earliest}s</strong>
+    <span>Within the ${e.deadline}s deadline</span></div>
+    <p>Refresh becomes possible at the earlier of cache expiry (${r.rules.resolverSeconds}s) and cooldown (${r.rules.cooldownSeconds}s).
+    This bound uses modeled whole seconds.</p>
+    <h3>One proposed change</h3>
+    <pre class="scheduleDiff"><span class="bad">- rollbackAt = ${r.change.rollbackAt}</span>
+<span class="good">+ rollbackAt = ${c.change.rollbackAt}</span></pre>
+    <p>The same history made ${y.lookups} lookup${y.lookups===1?'':'s'} and returned HTTP ${y.status} with ${y.ids}.
+    All ${c.histories} histories and ${c.policy.passed} policy controls passed under the same contract.</p>
+    <h3>Retest · <code>${c.id}</code></h3>
+    <p>Preview only. Download the plan for review or use the brief with your coding assistant. Nothing is sent automatically.</p>
+    <button id="saveRetest" class="entry">${icon('download')}Retested plan · JSON</button>
+    <button id="saveBrief" class="entry">${icon('download')}Review brief · Markdown</button>`);
+  $('saveRetest').onclick=()=>download('retested.json',c.change);
+  $('saveBrief').onclick=()=>download('review-brief.md',entry.brief);
+}
 function show(entry) {
   current=entry;
   const {original:r,advice:{candidate:c}}=entry;
@@ -294,22 +317,26 @@ function show(entry) {
     <button class="entry" id="portable">${icon('download')}Offline regression package · ZIP</button>
     <p id="packageStatus" role="status">Includes the runner and reviewed plans. Requires Node ${r.node}.</p>
     <button class="entry" id="evidence">${icon('download')}Verification evidence · JSON</button>
+    <button class="entry" id="brief">${icon('download')}Review brief · Markdown</button>
     <button class="entry" id="owner">${icon('download')}Owner contract · JSON</button>
     <button class="entry" id="proposal">${icon('download')}Submitted plan · JSON</button>
     <button class="entry" id="regression">${icon('download')}Regression test · MJS</button>
     <p>The MJS test needs the QuantumShift checkout. Set QS_PLAN to a plan file and run it from the project root.</p>`);
     $('portable').onclick=()=>downloadPackage(entry,$('portable'),$('packageStatus'));
     $('evidence').onclick=()=>download('evidence.json',{original:r,advice:entry.advice});
+    $('brief').onclick=()=>download('review-brief.md',entry.brief);
     $('owner').onclick=()=>download('contract.json',r.rules);
     $('proposal').onclick=()=>download('plan.json',r.change);
     $('regression').onclick=()=>download('regression.test.mjs',entry.regression);
   };
   if(c) {
     $('advice').innerHTML=`<div class="compare">${r.change.rollbackAt}s ${icon('arrow')} <span>${c.change.rollbackAt}s</span></div>
-    <p>Allow ${c.change.rollbackAt-r.change.rollbackAt}s more for verifiers to refresh their cached keys.</p>
+    <p>The last affected consumer installed its keys at ${entry.advice.evidence.limiting.installedAt}s and needed ${entry.advice.evidence.retrySeconds}s before retrying.</p>
     <div class="retested ${c.verdict==='READY'?'good':'bad'}">${icon(c.verdict==='READY'?'check':'blocked')}
       ${c.missing.length?'Retest missing evidence · '+c.missing.join(', '):c.rows.length-c.failures+' of '+c.rows.length+' checks passed on retest'}</div>
-    <button id="try">Load retest ${icon('arrow')}</button>`;
+    <div class="reviewActions"><button id="explain">Why ${c.change.rollbackAt}s?</button>
+    <button id="try">Load retest ${icon('arrow')}</button></div>`;
+    $('explain').onclick=()=>explainChange(entry);
     $('try').onclick=()=>{if(!busy){load({contract:c.rules,plan:c.change});edit();}};
   } else {
     $('advice').innerHTML=`<div class="note">${badge(r)}</div><p></p><button id="revise">Review settings ${icon('arrow')}</button>`;

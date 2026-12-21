@@ -6,6 +6,7 @@ import { audit, inspect, targets, basePath } from './engine.mjs';
 import { readData } from './src/contract.mjs';
 import { verify, mismatches } from './src/review.mjs';
 import { suggest } from './src/suggest.mjs';
+import { migrationBrief } from './src/brief.mjs';
 
 const server = new McpServer({name:'quantumshift',version:'0.1.0'});
 const inputSchema = {target:z.enum(targets)};
@@ -24,12 +25,13 @@ server.registerTool('audit_demo_migration',{
   const owner = await readData(new URL('./examples/campus.json',import.meta.url));
   const plan = await readData(new URL('./examples/rollback.json',import.meta.url));
   const original = await verify(owner,plan);
-  const {candidate,reason,diff} = await suggest(original);
+  const advice=await suggest(original);
+  const {candidate,...explanation}=advice;
   function compact(review) {
     const {rows,...summary} = review;
     return {...summary, fresh:rows[0], firstMismatch:mismatches(review)[0]};
   }
-  return result({original:compact(original), reason, diff,
+  return result({original:compact(original), ...explanation, brief:migrationBrief(original,advice),
     candidate:candidate && compact(candidate), scope:'Reference adapter, synthetic sessions and controlled key delivery. Preview only.'});
 });
 await server.connect(new StdioServerTransport());

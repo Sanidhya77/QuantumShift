@@ -84,7 +84,13 @@ test('MCP client can inspect and audit, never stage',async t=>{
   assert.equal((await compare('ML-DSA-65')).isError,true);
   const response=await compare('ML-DSA-44');
   assert.ok(!response.isError);
-  const {original,candidate}=JSON.parse(response.content[0].text);
+  const {original,candidate,status,evidence,patch,brief}=JSON.parse(response.content[0].text);
+  assert.equal(status,'verified');
+  assert.equal(evidence.reviewId,original.id);
+  assert.equal(evidence.limiting.installedAt,61);
+  assert.equal(evidence.retested.status,204);
+  assert.deepEqual(patch,[{op:'test',path:'/rollbackAt',value:75},{op:'replace',path:'/rollbackAt',value:91}]);
+  assert.ok(brief.includes(original.id) && brief.includes(candidate.id));
   const owner=await readData(join(root,'examples/campus.json'));
   const plan=await readData(join(root,'examples/rollback.json'));
   assert.equal(original.id,(await verify(owner,plan)).id);

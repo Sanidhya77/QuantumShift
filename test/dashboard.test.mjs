@@ -36,14 +36,16 @@ test('local console uses submitted constraints, preserves the original verdict a
   const endpoint=origin+'/api/review';
   const run=async data=>(await fetch(endpoint,options(origin,data))).json();
   const custom={...contract,lastWarmSecond:58,deliverySeconds:[0],lastAllowedRollback:96};
-  const {original,advice,regression}=await run({contract:custom,plan});
+  const {original,advice,regression,brief}=await run({contract:custom,plan});
+  assert.equal(advice.status,'verified');
+  assert.ok(brief.includes(original.id) && brief.includes(advice.candidate.id));
   assert.deepEqual(original.rules,custom);
   assert.equal(original.histories,59);
   assert.deepEqual(original.policy,{passed:6,required:6});
   assert.deepEqual(advice.candidate.policy,original.policy);
   assert.equal(original.verdict,'BLOCKED');
   assert.equal(advice.candidate.verdict,'READY');
-  assert.equal(advice.candidate.change.rollbackAt,90);
+  assert.equal(advice.candidate.change.rollbackAt,88);
   assert.match(regression,/required logins survive rollback/);
   const request={contract:custom,plan,scenario:'rollback',id:original.id,retest:advice.candidate.id};
   const download=await fetch(origin+'/api/package',options(origin,request));

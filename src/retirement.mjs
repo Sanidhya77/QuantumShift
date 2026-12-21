@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { decision, expected } from './contract.mjs';
 import { assessEvidence } from './policy.mjs';
+import { preview } from './proposal.mjs';
 import { replayRetirement } from './retirement-replay.mjs';
 
 const second = z.int().min(0).max(87000);
@@ -78,7 +79,7 @@ async function verify({rules,change,first,missing}) {
     expired:count('overlap',x=>x.actual==='ERR_JWT_EXPIRED'),
     sessions:count('cutoff',()=>true)};
   const hash=createHash('sha256').update(JSON.stringify(result));
-  for(const file of ['retirement.mjs','retirement-replay.mjs','contract.mjs','policy.mjs','../package-lock.json']){
+  for(const file of ['retirement.mjs','retirement-replay.mjs','contract.mjs','policy.mjs','proposal.mjs','../package-lock.json']){
     const source=await readFile(new URL(file,import.meta.url),'utf8');
     hash.update(source.replaceAll('\r\n','\n'));
   }
@@ -87,16 +88,24 @@ async function verify({rules,change,first,missing}) {
 
 async function suggest(original) {
   const {rules,change,verdict,missing,rows}=original;
-  if(verdict==='READY') return {reason:'All required checks passed. No change proposed.'};
-  if(rules.mode==='revoke') return {reason:'Immediate revocation requires retirement at the switch. Never extend trust.'};
-  if(missing.length) return {reason:'Complete the missing owner bounds before changing the schedule.'};
+  const evidence={reviewId:original.id};
+  const stop=(status,reason)=>({status,reason,evidence});
+  if(missing.length) return stop('incomplete','Complete the missing evidence before changing the schedule. '+missing.join(', ')+'.');
+  if(verdict==='READY') return stop('unchanged','All required checks passed. No change proposed.');
+  if(rules.mode==='revoke') return stop('policy','Immediate revocation requires retirement at the switch. Never extend trust.');
   const expiry=rules.lastIssuedAt+rules.lifetimeSeconds;
-  if(expiry>rules.deadline) return {reason:'Last expiry exceeds the owner deadline. Resolve the conflict with the owner.'};
+  Object.assign(evidence,{lastIssuedAt:rules.lastIssuedAt,lifetimeSeconds:rules.lifetimeSeconds,
+    earliest:expiry,deadline:rules.deadline,lost:original.lost});
+  if(expiry>rules.deadline) return stop('deadline','Last expiry at '+expiry+' s exceeds the owner deadline of '+rules.deadline+' s. Resolve the conflict with the owner.');
   const failures=rows.filter(x=>x.actual!==x.expected);
   if(!failures.length || !failures.every(x=>x.expected==='accepted' && x.actual==='ERR_JOSE_ALG_NOT_ALLOWED'))
-    return {reason:'The observed failures do not support a timing-only correction.'};
+    return stop('unsupported','The observed failures do not support a timing-only correction.');
+  const first=failures[0];
+  evidence.first={row:rows.indexOf(first)+1,issuedAt:first.issuedAt,at:first.at,status:first.status,actual:first.actual};
   const candidate=await verify(retirementInputs(rules,{...change,retireAt:expiry}));
-  return {reason:'Retest retirement at the last expiry with the same owner requirements.',candidate};
+  return preview(original,candidate,'retireAt',expiry,'Row '+evidence.first.row+' denied a session issued at '+
+    first.issuedAt+' s. The last issuance at '+rules.lastIssuedAt+' s plus '+rules.lifetimeSeconds+
+    ' s of validity gives '+expiry+' s. The retest preserved the final valid second and checked expiry.',evidence);
 }
 
 export async function retirement(contract,proposal) {

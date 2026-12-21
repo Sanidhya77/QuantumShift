@@ -106,6 +106,7 @@ export function render({original:r,advice}) {
     <div class="cards">${card(r,'SUBMITTED')}${c?card(c,'RETESTED'):''}</div>
     ${timeline(r,c)}
     ${advice?`<section><h2>${c?'Proposed schedule':'Review notes'}</h2><p>${advice.reason}</p>
+    <p><a href="review-brief.md">Review brief</a>${c?' · <a href="retested.json" download>Retested plan</a>':''}</p>
     ${advice.diff?`<pre>${advice.diff}</pre><p>Only the timing changed. The owner’s requirements are unchanged. Nothing was applied.</p>`:''}</section>`:''}
     <section><h2>Coverage and assumptions</h2><p>Key A signed earlier RSA sessions. B signed ML-DSA sessions. The backup RSA key C was published at 0 s.
     The last allowed rollback is ${r.rules.lastAllowedRollback??'unknown'} s.</p>
