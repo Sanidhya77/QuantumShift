@@ -16,6 +16,8 @@ Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide
 
 **Q8 rollback evaluation, 21 December 2026** · [Evaluation and limitations](MILESTONE-07.md) · [Frozen protocol](../evaluation/q8/PROTOCOL.md) · [Scores by plan](q8-results.json)
 
+**Q7 policy integrity, 21 December 2026** · [Measurements and limitations](MILESTONE-08.md) · [Shared policy checks](../src/policy.mjs) · [Measured controls and decision stubs](../test/policy.test.mjs)
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
@@ -55,6 +57,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 | 19 Dec 2026 · Experiment, compare and test | Reconfirm delayed key delivery on the real clock. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 05](MILESTONE-05.md) | Codex repeated the original trial, separated installation from verification completion, and added a delayed resolver with no 90 s login. | Three elapsed runs reproduced the 90 s denial. Both instrumented runs observed acceptance at 93 s. All 32 tests passed at `32776fe`. |
 | 19–21 Dec 2026 · Build, compare and test | Integrate Q3 and Q4 into the dashboard and preserve challenge evidence. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 06](MILESTONE-06.md) | Codex chose synthetic inputs, separate verdicts and downloadable evidence. | All 324 saved transport cases matched. The key comparison and dashboard browser flow passed. Suite total 36 of 36. |
 | 21 Dec 2026 · Plan, evaluate, debug and document | Run Q8 independent evaluation and preserve challenge evidence and Git history. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 07](MILESTONE-07.md) | User requested Q8. Codex froze a separate calculation at `05949fb` before running the unchanged verifier and assistant. | Replay tied the schedule formula on 20 plans. Six of seven retests passed. Fixed profile counting in a test and reran all 41 successfully at `f68f523`. |
+| 21 Dec 2026 · Build, test and review | Implement Q7 policy controls and preserve the challenge log and Git history. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 08](MILESTONE-08.md) | User requested Q7. Codex separated claim-specific rejection checks and consumer coverage from deliberately incorrect test decisions. | `afd40d0` and `b7371de` cover the checker and integrations. 28 of 28 expected rejections, 48 tests passed, Q8 scores unchanged. |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 

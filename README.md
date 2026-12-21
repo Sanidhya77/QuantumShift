@@ -109,6 +109,14 @@ For a quick comparison, run `npm run reconfirm -- --recorded`. It reads the save
 
 Exit 0 means the experiment reproduced the expected results, including the blocked 90 s plan. Exit 2 indicates a different outcome under qualifying timing, 3 means inconclusive timing or evidence, and 1 indicates an execution error. Only public key delivery uses HTTP in the elapsed trial. The controlled replay separately measures HTTP login status. See [the timing evidence and limitations](challenge/MILESTONE-05.md).
 
+### Check Q7 policy controls
+
+Run `npm run evaluate:q7` to test rollback and planned key retirement in both directions. In the rollback dashboard, open **Checks → Policy controls** and switch between **Submitted** and **Retested**. Each rejection needs HTTP 401, the verification layer and the required JOSE reason. Issuer, audience and expiry also require the matching claim name (`iss`, `aud` or `exp`). A transport refusal cannot satisfy a rejection check.
+
+Rollback includes three expiry checks and one each for wrong issuer, wrong audience and altered signature. Retirement checks the incoming signer against those three invalid inputs and tests expiry of the outgoing session under overlap. The CLI and JSON reports separate controls from the overall verdict. A schedule can pass every rejection check and still block valid logins.
+
+A missing or duplicate required history prevents READY. A known violation remains BLOCKED even with missing evidence. Unmeasured controls appear as `policy: null` in JSON. Review IDs include the checker. Restart any older dashboard process and rerun verification before using the new results. See the [Q7 measurements and test boundaries](challenge/MILESTONE-08.md).
+
 ### Reproduce the Q8 evaluation
 
 Run `npm run evaluate:q8` for the comparison tables or `node evaluation/q8/run.mjs --json` for the scored cases. Allow about a minute. This uses disposable loopback listeners and synthetic sessions. The runner checks the [frozen protocol and inputs](evaluation/q8/PROTOCOL.md), compares all 20 proposals with the precomputed labels, then scores suggested changes separately. A disagreement with the reference or an unexpected edit on a ready or incomplete plan causes a nonzero exit. A correctly identified block is an expected result.
