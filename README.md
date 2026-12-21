@@ -123,6 +123,18 @@ Run `npm run evaluate:q8` for the comparison tables or `node evaluation/q8/run.m
 
 Replay and a schedule-aware formula tied on these cases. The [evaluation log](challenge/MILESTONE-07.md) covers the missed logins, extra waiting time and one retest that still failed. The labels came from a separate calculation by the same author. This is now a regression set.
 
+### Compare migration checks
+
+| Command | What it runs |
+|---|---|
+| `npm run evaluate:extended -- --recorded` | Check the published counts against the frozen cases and print six tables. No new requests. |
+| `npm run evaluate:extended` | Run the live comparison with new synthetic keys and loopback requests. Allow a few minutes. |
+| `npm run --silent evaluate:extended -- --json` | Write the live scorecard to standard output. Timings and Node warnings go to standard error. |
+
+Read each table separately. The units include individual requests, snapshot scenarios and entire migration plans. A missed block is an invalid case the method would allow. An incorrect block rejects a valid case. An expected block can reproduce successfully. A broken control, missing coverage or unexpected replay result makes the command fail.
+
+In the 22-plan rollback sweep the per-layer checklist missed eight blocks. The schedule-aware formula and full replay both matched every reference decision. The [comparison report](challenge/MILESTONE-09.md) shows where the simpler checks worked and how much extra time the assistant suggested. The [scorecard](challenge/extended-results.json) contains no signed sessions or keys.
+
 ### Review your own schedule
 
 Start from the [owner requirements](examples/campus.json) and a separate [proposal](examples/rollback.json). Version 1 accepts a single integer rollback time and the fixed RS256 → ML-DSA-44 → RS256 scenario. No remote endpoints, production keys or application source are accepted.
