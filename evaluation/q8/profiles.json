@@ -1,0 +1,19 @@
+{
+  "common": {"version":1, "target":"ML-DSA-44", "lifetimeSeconds":840, "headerBytes":4096},
+  "profiles": [
+    {"id":"cooldown", "intermediarySeconds":37, "resolverSeconds":21, "cooldownSeconds":14,
+     "lastWarmSecond":41, "deliverySeconds":[0,2,4], "lastAllowedRollback":55, "plans":[51,52,53,55,56]},
+    {"id":"expiry", "intermediarySeconds":29, "resolverSeconds":13, "cooldownSeconds":19,
+     "lastWarmSecond":33, "deliverySeconds":[0,1,3], "lastAllowedRollback":44, "plans":[42,43,44,45]},
+    {"id":"early", "intermediarySeconds":46, "resolverSeconds":31, "cooldownSeconds":25,
+     "lastWarmSecond":26, "deliverySeconds":[0,1,4], "lastAllowedRollback":82, "plans":[48,50,51,77]},
+    {"id":"tight", "intermediarySeconds":24, "resolverSeconds":17, "cooldownSeconds":17,
+     "lastWarmSecond":27, "deliverySeconds":[0,3,4], "lastAllowedRollback":42, "plans":[40,42]},
+    {"id":"instant", "intermediarySeconds":31, "resolverSeconds":12, "cooldownSeconds":25,
+     "lastWarmSecond":33, "deliverySeconds":[0], "lastAllowedRollback":47, "plans":[40,41,43]},
+    {"id":"unknown", "intermediarySeconds":32, "resolverSeconds":18, "cooldownSeconds":null,
+     "lastWarmSecond":31, "deliverySeconds":[0,1], "lastAllowedRollback":60, "plans":[52]},
+    {"id":"unfinished", "intermediarySeconds":30, "resolverSeconds":27, "cooldownSeconds":14,
+     "lastWarmSecond":57, "deliverySeconds":[0,3], "lastAllowedRollback":66, "plans":[55]}
+  ]
+}

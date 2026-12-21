@@ -1,0 +1,22 @@
+[
+  {"id":"cooldown-51","verdict":"BLOCKED","histories":120,"late":false,"misses":[[34,4],[35,4]],"firstAllowedPass":53},
+  {"id":"cooldown-52","verdict":"BLOCKED","histories":120,"late":false,"misses":[[35,4]],"firstAllowedPass":53},
+  {"id":"cooldown-53","verdict":"READY","histories":120,"late":false,"misses":[],"firstAllowedPass":53},
+  {"id":"cooldown-55","verdict":"READY","histories":120,"late":false,"misses":[],"firstAllowedPass":53},
+  {"id":"cooldown-56","verdict":"BLOCKED","histories":120,"late":true,"misses":[],"firstAllowedPass":53},
+  {"id":"expiry-42","verdict":"BLOCKED","histories":98,"late":false,"misses":[[27,3]],"firstAllowedPass":43},
+  {"id":"expiry-43","verdict":"READY","histories":98,"late":false,"misses":[],"firstAllowedPass":43},
+  {"id":"expiry-44","verdict":"READY","histories":98,"late":false,"misses":[],"firstAllowedPass":43},
+  {"id":"expiry-45","verdict":"BLOCKED","histories":98,"late":true,"misses":[],"firstAllowedPass":43},
+  {"id":"early-48","verdict":"BLOCKED","histories":76,"late":false,"misses":[[24,0],[23,1],[20,4],[25,0],[24,1],[21,4],[26,0],[25,1],[22,4]],"firstAllowedPass":51},
+  {"id":"early-50","verdict":"BLOCKED","histories":76,"late":false,"misses":[[26,0],[25,1],[22,4]],"firstAllowedPass":51},
+  {"id":"early-51","verdict":"READY","histories":76,"late":false,"misses":[],"firstAllowedPass":51},
+  {"id":"early-77","verdict":"READY","histories":76,"late":false,"misses":[],"firstAllowedPass":51},
+  {"id":"tight-40","verdict":"BLOCKED","histories":77,"late":false,"misses":[[21,3],[20,4],[22,3],[21,4],[22,4]],"firstAllowedPass":null},
+  {"id":"tight-42","verdict":"BLOCKED","histories":77,"late":false,"misses":[[22,4]],"firstAllowedPass":null},
+  {"id":"instant-40","verdict":"BLOCKED","histories":34,"late":false,"misses":[[29,0]],"firstAllowedPass":41},
+  {"id":"instant-41","verdict":"READY","histories":34,"late":false,"misses":[],"firstAllowedPass":41},
+  {"id":"instant-43","verdict":"READY","histories":34,"late":false,"misses":[],"firstAllowedPass":41},
+  {"id":"unknown-52","verdict":"INCOMPLETE","reason":"unknown cooldown"},
+  {"id":"unfinished-55","verdict":"INCOMPLETE","reason":"unfinished schedule"}
+]
