@@ -1,0 +1,148 @@
+{
+  "freeze": "3a7fe09",
+  "node": "v24.13.0",
+  "groups": {
+    "fresh": {
+      "submissions": 16,
+      "precedingSecondsBlocked": 4,
+      "before": {
+        "edits": 8,
+        "ready": 7,
+        "blocked": 1,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 30,
+        "histories": 281,
+        "grants": 0,
+        "denials": 1
+      },
+      "after": {
+        "edits": 7,
+        "ready": 7,
+        "blocked": 0,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 0,
+        "histories": 243,
+        "grants": 0,
+        "denials": 0
+      },
+      "cases": [
+        {"id":"delivery-25","submitted":"BLOCKED","previous":29,"previousVerdict":"READY","action":"verified","verified":27},
+        {"id":"delivery-26","submitted":"BLOCKED","previous":29,"previousVerdict":"READY","action":"verified","verified":27},
+        {"id":"delivery-27","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"delivery-28","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"short-window-20","submitted":"BLOCKED","previous":34,"previousVerdict":"READY","action":"verified","verified":22},
+        {"id":"short-window-21","submitted":"BLOCKED","previous":34,"previousVerdict":"READY","action":"verified","verified":22},
+        {"id":"short-window-22","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"inclusive-18","submitted":"BLOCKED","previous":20,"previousVerdict":"READY","action":"verified","verified":20},
+        {"id":"inclusive-19","submitted":"BLOCKED","previous":20,"previousVerdict":"READY","action":"verified","verified":20},
+        {"id":"inclusive-20","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"conflict-29","submitted":"BLOCKED","previous":31,"previousVerdict":"BLOCKED","action":"deadline","verified":null},
+        {"id":"conflict-31","submitted":"BLOCKED","previous":null,"previousVerdict":null,"action":"deadline","verified":null},
+        {"id":"immediate-16","submitted":"BLOCKED","previous":19,"previousVerdict":"READY","action":"verified","verified":17},
+        {"id":"immediate-17","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"immediate-25","submitted":"BLOCKED","previous":null,"previousVerdict":null,"action":"deadline","verified":null},
+        {"id":"unknown-21","submitted":"INCOMPLETE","previous":null,"previousVerdict":null,"action":"incomplete","verified":null}
+      ]
+    },
+    "timing": {
+      "submissions": 22,
+      "precedingSecondsBlocked": 5,
+      "before": {
+        "edits": 8,
+        "ready": 8,
+        "blocked": 0,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 16,
+        "histories": 1034,
+        "grants": 0,
+        "denials": 0
+      },
+      "after": {
+        "edits": 8,
+        "ready": 8,
+        "blocked": 0,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 0,
+        "histories": 1034,
+        "grants": 0,
+        "denials": 0
+      },
+      "cases": [
+        {"id":"d0-75","submitted":"BLOCKED","previous":90,"previousVerdict":"READY","action":"verified","verified":88},
+        {"id":"d0-87","submitted":"BLOCKED","previous":90,"previousVerdict":"READY","action":"verified","verified":88},
+        {"id":"d0-88","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d0-89","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d0-90","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d0-120","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d1-88","submitted":"BLOCKED","previous":91,"previousVerdict":"READY","action":"verified","verified":89},
+        {"id":"d1-89","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d1-90","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d2-89","submitted":"BLOCKED","previous":92,"previousVerdict":"READY","action":"verified","verified":90},
+        {"id":"d2-90","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d2-91","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d3-75","submitted":"BLOCKED","previous":93,"previousVerdict":"READY","action":"verified","verified":91},
+        {"id":"d3-89","submitted":"BLOCKED","previous":93,"previousVerdict":"READY","action":"verified","verified":91},
+        {"id":"d3-90","submitted":"BLOCKED","previous":93,"previousVerdict":"READY","action":"verified","verified":91},
+        {"id":"d3-91","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d3-92","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d3-93","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d3-120","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d4-91","submitted":"BLOCKED","previous":94,"previousVerdict":"READY","action":"verified","verified":92},
+        {"id":"d4-92","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"d4-93","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null}
+      ]
+    },
+    "q8": {
+      "submissions": 20,
+      "precedingSecondsBlocked": 4,
+      "before": {
+        "edits": 7,
+        "ready": 6,
+        "blocked": 1,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 55,
+        "histories": 601,
+        "grants": 0,
+        "denials": 1
+      },
+      "after": {
+        "edits": 6,
+        "ready": 6,
+        "blocked": 0,
+        "unnecessary": 0,
+        "missedRepairs": 0,
+        "extraSeconds": 0,
+        "histories": 524,
+        "grants": 0,
+        "denials": 0
+      },
+      "cases": [
+        {"id":"cooldown-51","submitted":"BLOCKED","previous":55,"previousVerdict":"READY","action":"verified","verified":53},
+        {"id":"cooldown-52","submitted":"BLOCKED","previous":55,"previousVerdict":"READY","action":"verified","verified":53},
+        {"id":"cooldown-53","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"cooldown-55","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"cooldown-56","submitted":"BLOCKED","previous":null,"previousVerdict":null,"action":"deadline","verified":null},
+        {"id":"expiry-42","submitted":"BLOCKED","previous":44,"previousVerdict":"READY","action":"verified","verified":43},
+        {"id":"expiry-43","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"expiry-44","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"expiry-45","submitted":"BLOCKED","previous":null,"previousVerdict":null,"action":"deadline","verified":null},
+        {"id":"early-48","submitted":"BLOCKED","previous":75,"previousVerdict":"READY","action":"verified","verified":51},
+        {"id":"early-50","submitted":"BLOCKED","previous":75,"previousVerdict":"READY","action":"verified","verified":51},
+        {"id":"early-51","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"early-77","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"tight-40","submitted":"BLOCKED","previous":42,"previousVerdict":"BLOCKED","action":"deadline","verified":null},
+        {"id":"tight-42","submitted":"BLOCKED","previous":null,"previousVerdict":null,"action":"deadline","verified":null},
+        {"id":"instant-40","submitted":"BLOCKED","previous":43,"previousVerdict":"READY","action":"verified","verified":41},
+        {"id":"instant-41","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"instant-43","submitted":"READY","previous":null,"previousVerdict":null,"action":"unchanged","verified":null},
+        {"id":"unknown-52","submitted":"INCOMPLETE","previous":null,"previousVerdict":null,"action":"incomplete","verified":null},
+        {"id":"unfinished-55","submitted":"INCOMPLETE","previous":null,"previousVerdict":null,"action":"incomplete","verified":null}
+      ]
+    }
+  }
+}
