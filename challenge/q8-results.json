@@ -1,0 +1,89 @@
+{
+  "freeze":"05949fb",
+  "summary":{
+    "plans": 20,
+    "methods": {
+      "startup": {
+        "matched": 12,
+        "missedBlocks": 8,
+        "incorrectBlocks": 0,
+        "incomplete": 2
+      },
+      "checklist": {
+        "matched": 12,
+        "missedBlocks": 8,
+        "incorrectBlocks": 0,
+        "incomplete": 2
+      },
+      "sum": {
+        "matched": 14,
+        "missedBlocks": 2,
+        "incorrectBlocks": 4,
+        "incomplete": 2
+      },
+      "undelayed": {
+        "matched": 14,
+        "missedBlocks": 4,
+        "incorrectBlocks": 2,
+        "incomplete": 2
+      },
+      "delayAware": {
+        "matched": 15,
+        "missedBlocks": 0,
+        "incorrectBlocks": 5,
+        "incomplete": 2
+      },
+      "schedule": {
+        "matched": 20,
+        "missedBlocks": 0,
+        "incorrectBlocks": 0,
+        "incomplete": 2
+      },
+      "replay": {
+        "matched": 20,
+        "missedBlocks": 0,
+        "incorrectBlocks": 0,
+        "incomplete": 2
+      }
+    },
+    "submitted": {
+      "histories": 1552,
+      "grants": 0,
+      "denials": 23
+    },
+    "assistance": {
+      "edits": 7,
+      "ready": 6,
+      "blocked": 1,
+      "unnecessary": 0,
+      "missedRepairs": 0,
+      "extraSeconds": 55,
+      "histories": 601,
+      "grants": 0,
+      "denials": 1
+    },
+    "disagreements": []
+  },
+  "rows":[
+    {"id":"cooldown-51","expected":"BLOCKED","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"READY","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":120,"grants":0,"denials":2,"misses":[[34,4],[35,4]],"late":false,"unnecessary":false,"missedRepair":false,"retest":{"at":55,"verdict":"READY","histories":120,"denials":0,"grants":0,"extraSeconds":2},"problems":[]},
+    {"id":"cooldown-52","expected":"BLOCKED","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"READY","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":120,"grants":0,"denials":1,"misses":[[35,4]],"late":false,"unnecessary":false,"missedRepair":false,"retest":{"at":55,"verdict":"READY","histories":120,"denials":0,"grants":0,"extraSeconds":2},"problems":[]},
+    {"id":"cooldown-53","expected":"READY","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"READY","delayAware":"BLOCKED","schedule":"READY","replay":"READY"},"histories":120,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"cooldown-55","expected":"READY","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"READY","delayAware":"READY","schedule":"READY","replay":"READY"},"histories":120,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"cooldown-56","expected":"BLOCKED","predictions":{"startup":"BLOCKED","checklist":"BLOCKED","sum":"BLOCKED","undelayed":"BLOCKED","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":120,"grants":0,"denials":0,"misses":[],"late":true,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"expiry-42","expected":"BLOCKED","predictions":{"startup":"READY","checklist":"READY","sum":"READY","undelayed":"READY","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":98,"grants":0,"denials":1,"misses":[[27,3]],"late":false,"unnecessary":false,"missedRepair":false,"retest":{"at":44,"verdict":"READY","histories":98,"denials":0,"grants":0,"extraSeconds":1},"problems":[]},
+    {"id":"expiry-43","expected":"READY","predictions":{"startup":"READY","checklist":"READY","sum":"READY","undelayed":"READY","delayAware":"BLOCKED","schedule":"READY","replay":"READY"},"histories":98,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"expiry-44","expected":"READY","predictions":{"startup":"READY","checklist":"READY","sum":"READY","undelayed":"READY","delayAware":"BLOCKED","schedule":"READY","replay":"READY"},"histories":98,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"expiry-45","expected":"BLOCKED","predictions":{"startup":"BLOCKED","checklist":"BLOCKED","sum":"BLOCKED","undelayed":"BLOCKED","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":98,"grants":0,"denials":0,"misses":[],"late":true,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"early-48","expected":"BLOCKED","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"BLOCKED","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":76,"grants":0,"denials":9,"misses":[[24,0],[23,1],[20,4],[25,0],[24,1],[21,4],[26,0],[25,1],[22,4]],"late":false,"unnecessary":false,"missedRepair":false,"retest":{"at":75,"verdict":"READY","histories":76,"denials":0,"grants":0,"extraSeconds":24},"problems":[]},
+    {"id":"early-50","expected":"BLOCKED","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"BLOCKED","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":76,"grants":0,"denials":3,"misses":[[26,0],[25,1],[22,4]],"late":false,"unnecessary":false,"missedRepair":false,"retest":{"at":75,"verdict":"READY","histories":76,"denials":0,"grants":0,"extraSeconds":24},"problems":[]},
+    {"id":"early-51","expected":"READY","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"BLOCKED","delayAware":"BLOCKED","schedule":"READY","replay":"READY"},"histories":76,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"early-77","expected":"READY","predictions":{"startup":"READY","checklist":"READY","sum":"READY","undelayed":"READY","delayAware":"READY","schedule":"READY","replay":"READY"},"histories":76,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"tight-40","expected":"BLOCKED","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"BLOCKED","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":77,"grants":0,"denials":5,"misses":[[21,3],[20,4],[22,3],[21,4],[22,4]],"late":false,"unnecessary":false,"missedRepair":false,"retest":{"at":42,"verdict":"BLOCKED","histories":77,"denials":1,"grants":0,"extraSeconds":null},"problems":[]},
+    {"id":"tight-42","expected":"BLOCKED","predictions":{"startup":"READY","checklist":"READY","sum":"READY","undelayed":"READY","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":77,"grants":0,"denials":1,"misses":[[22,4]],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"instant-40","expected":"BLOCKED","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"BLOCKED","delayAware":"BLOCKED","schedule":"BLOCKED","replay":"BLOCKED"},"histories":34,"grants":0,"denials":1,"misses":[[29,0]],"late":false,"unnecessary":false,"missedRepair":false,"retest":{"at":43,"verdict":"READY","histories":34,"denials":0,"grants":0,"extraSeconds":2},"problems":[]},
+    {"id":"instant-41","expected":"READY","predictions":{"startup":"READY","checklist":"READY","sum":"BLOCKED","undelayed":"BLOCKED","delayAware":"BLOCKED","schedule":"READY","replay":"READY"},"histories":34,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"instant-43","expected":"READY","predictions":{"startup":"READY","checklist":"READY","sum":"READY","undelayed":"READY","delayAware":"READY","schedule":"READY","replay":"READY"},"histories":34,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"unknown-52","expected":"INCOMPLETE","predictions":{"startup":"INCOMPLETE","checklist":"INCOMPLETE","sum":"INCOMPLETE","undelayed":"INCOMPLETE","delayAware":"INCOMPLETE","schedule":"INCOMPLETE","replay":"INCOMPLETE"},"histories":0,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]},
+    {"id":"unfinished-55","expected":"INCOMPLETE","predictions":{"startup":"INCOMPLETE","checklist":"INCOMPLETE","sum":"INCOMPLETE","undelayed":"INCOMPLETE","delayAware":"INCOMPLETE","schedule":"INCOMPLETE","replay":"INCOMPLETE"},"histories":0,"grants":0,"denials":0,"misses":[],"late":false,"unnecessary":false,"missedRepair":false,"retest":null,"problems":[]}
+  ]
+}
