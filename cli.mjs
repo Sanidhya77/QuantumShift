@@ -10,6 +10,10 @@ async function main([command='audit',target='ML-DSA-44',flag,id,...rest]) {
     const { retirementCommand } = await import('./src/retirement-command.mjs');
     return retirementCommand(command==='demo',process.argv.slice(command==='demo'?4:3));
   }
+  if (command==='check-app') {
+    const { command: check } = await import('./src/check/command.mjs');
+    return check(process.argv.slice(3));
+  }
   if (['demo','verify','suggest'].includes(command)) {
     const { command: run } = await import('./src/commands.mjs');
     return run(process.argv.slice(2));
