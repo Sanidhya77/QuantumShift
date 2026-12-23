@@ -1,0 +1,208 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { createIssuer } from '../src/check/issuer.mjs';
+import { checkApp } from '../src/check/run.mjs';
+import { parseTarget } from '../src/check/target.mjs';
+import * as both from '../examples/apps/both.mjs';
+import * as rsaOnly from '../examples/apps/rsa-only.mjs';
+import * as strict from '../examples/apps/strict.mjs';
+import * as smallHeaders from '../examples/apps/small-headers.mjs';
+import * as careless from '../examples/apps/careless.mjs';
+import * as cached from '../examples/apps/cached.mjs';
+
+const quick = {every:20, limit:400};
+async function issuerFor(t, options={}) {
+  const issuer = await createIssuer({port:0, ...options});
+  t.after(()=>issuer.close());
+  return issuer;
+}
+async function appFor(t, sample, issuer) {
+  const app = await sample.start({port:0, jwksUrl:issuer.settings.jwksUrl, issuer:issuer.settings.issuer, audience:issuer.settings.audience});
+  t.after(()=>app.close());
+  return app;
+}
+async function plain(t, handler) {
+  const server = createServer(handler).listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>{server.close(); server.closeAllConnections();});
+  return 'http://127.0.0.1:'+server.address().port+'/api/me';
+}
+async function finish(url, issuer, mode='both', wait=quick, signal) {
+  const events = [];
+  for await (const event of checkApp({target:parseTarget(url), issuer, mode, wait, signal})) events.push(event);
+  return {events, result:events.at(-1).result};
+}
+const statuses = result => result.checks.map(c=>c.status);
+const results = result => result.checks.map(c=>c.result);
+
+// Expected values come from the trial recorded in design/BUILD_BRIEF.md, before this engine existed.
+for (const [name, sample, codes, expected, verdict] of [
+  ['both', both, [200,200,200,200,401,401], ['pass','pass','pass','pass','pass','pass'], 'READY'],
+  ['rsa-only', rsaOnly, [200,200,401,200,401,401], ['pass','pass','fail','pass','pass','pass'], 'NOT_READY'],
+  ['strict', strict, [200,401,401,401,401,401], ['pass','fail','fail','pass','unproven','unproven'], 'NOT_READY'],
+  ['small-headers', smallHeaders, [200,200,431,431,401,401], ['pass','pass','fail','fail','pass','pass'], 'NOT_READY'],
+  ['careless', careless, [200,200,200,200,200,200], ['pass','pass','pass','pass','fail','fail'], 'NOT_READY']
+]) test('sample app '+name+' gives the recorded answers', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, sample, issuer);
+  const {result} = await finish(app.url, issuer);
+  assert.deepEqual(statuses(result), codes);
+  assert.deepEqual(results(result), expected);
+  assert.equal(result.verdict, verdict);
+});
+
+test('an app that should not accept the new login yet is ready when it refuses it and keeps RSA working', async t=>{
+  const issuer = await issuerFor(t);
+  const skips = await finish((await appFor(t, rsaOnly, issuer)).url, issuer, 'rsa');
+  assert.equal(skips.result.verdict, 'READY');
+  const accepts = await finish((await appFor(t, both, issuer)).url, issuer, 'rsa');
+  assert.equal(accepts.result.checks[2].result, 'fail');
+  const breaks = await finish((await appFor(t, strict, issuer)).url, issuer, 'rsa');
+  assert.deepEqual(results(breaks.result), ['pass','fail','unproven','pass','unproven','unproven']);
+});
+
+test('an app that still holds the old key list never passes', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, cached, issuer);
+  const {result, events} = await finish(app.url, issuer);
+  assert.deepEqual(results(result), ['pass','unproven','unproven','unproven','unproven','unproven']);
+  assert.equal(result.verdict, 'NOT_PROVEN');
+  assert.ok(events.some(e=>e.type==='waiting' && e.for==='new-list'));
+  assert.deepEqual(statuses(result).slice(1), [null,null,null,null,null]);
+});
+
+test('restarting the test copy during the wait lets the run continue', async t=>{
+  const issuer = await issuerFor(t);
+  let app = await cached.start({port:0, jwksUrl:issuer.settings.jwksUrl, issuer:issuer.settings.issuer, audience:issuer.settings.audience});
+  const port = Number(new URL(app.url).port);
+  let restarted = false;
+  const events = [];
+  for await (const event of checkApp({target:parseTarget(app.url), issuer, mode:'both', wait:{every:20,limit:5000}})) {
+    events.push(event);
+    if (event.type==='waiting' && event.for==='new-list' && !restarted) {
+      restarted = true;
+      await app.close();
+      app = await cached.start({port, jwksUrl:issuer.settings.jwksUrl, issuer:issuer.settings.issuer, audience:issuer.settings.audience});
+    }
+  }
+  await app.close();
+  assert.ok(restarted);
+  assert.equal(events.at(-1).result.verdict, 'READY');
+});
+
+test('a second run uses a new quantum-safe key name and starts again from one key', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, both, issuer);
+  const first = await finish(app.url, issuer), second = await finish(app.url, issuer);
+  const lists = r => r.events.filter(e=>e.type==='keys').map(e=>e.list);
+  assert.deepEqual(lists(first).map(l=>l.length), [1,2]);
+  assert.deepEqual(lists(second).map(l=>l.length), [1,2]);
+  assert.notEqual(lists(first)[1][1], lists(second)[1][1]);
+  assert.equal(second.result.verdict, 'READY');
+});
+
+test('an app that remembers keys can be checked twice, and the second new key is still waited for', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, cached, issuer);
+  await finish(app.url, issuer);
+  const {result, events} = await finish(app.url, issuer);
+  assert.equal(result.checks[0].result, 'pass');
+  assert.equal(result.verdict, 'NOT_PROVEN');
+  assert.ok(!events.some(e=>e.for==='first-list'));
+});
+
+test('localhost reaches a test copy on either local address', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, both, issuer);
+  assert.equal((await finish(app.url.replace('127.0.0.1','localhost'), issuer)).result.verdict, 'READY');
+  const six = createServer((q,r)=>r.writeHead(200).end());
+  six.listen(0,'::1');
+  try { await once(six,'listening'); } catch { return t.diagnostic('No IPv6 on this machine'); }
+  t.after(()=>six.close());
+  assert.equal((await finish('http://localhost:'+six.address().port+'/', issuer)).result.setup.code, 'OPEN');
+});
+
+test('setup stops with a plain reason before any check can pass', async t=>{
+  const issuer = await issuerFor(t);
+  const code = async (handler) => { const {result} = await finish(await plain(t,handler), issuer); assert.equal(result.verdict,'SETUP'); assert.equal(result.checks.length,0); return result.setup.code; };
+  assert.equal(await code((q,r)=>r.writeHead(200).end()), 'OPEN');
+  assert.equal(await code((q,r)=>r.writeHead(404).end()), 'NOT_FOUND');
+  assert.equal(await code((q,r)=>r.writeHead(503).end()), 'ANSWER');
+  assert.equal(await code((q,r)=>r.writeHead(401).end()), 'KEYS_NOT_READ');
+  // Lets any login in without reading the keys.
+  assert.equal(await code((q,r)=>r.writeHead(q.headers.authorization?200:401).end()), 'KEYS_NOT_READ');
+  // Reads the list but refuses the login, for example because it expects another audience.
+  assert.equal(await code(async (q,r)=>{ if (q.headers.authorization) await fetch(issuer.settings.jwksUrl); r.writeHead(401).end(); }), 'LOGIN_REFUSED');
+  const server = createServer().listen(0,'127.0.0.1'); await once(server,'listening');
+  const url = 'http://127.0.0.1:'+server.address().port+'/'; server.close(); await once(server,'close');
+  assert.equal((await finish(url, issuer)).result.setup.code, 'OFFLINE');
+});
+
+test('a redirect is an answer and is never followed', async t=>{
+  const issuer = await issuerFor(t);
+  let followed = 0;
+  const elsewhere = await plain(t,(q,r)=>{followed++; r.writeHead(200).end();});
+  const url = await plain(t,(q,r)=>r.writeHead(302,{location:elsewhere}).end());
+  const {result} = await finish(url, issuer);
+  assert.equal(result.verdict, 'SETUP');
+  assert.equal(followed, 0);
+});
+
+test('a server error or a dropped connection cannot count as a refusal', async t=>{
+  const issuer = await issuerFor(t);
+  const good = await appFor(t, both, issuer);
+  for (const [name, spoil, status] of [
+    ['500', r=>r.writeHead(500).end(), 500],
+    ['dropped', r=>r.destroy(), null]
+  ]) {
+    // Behaves until it sees the expired login, then misbehaves for the rest.
+    const url = await plain(t, async (q,r)=>{
+      const answer = await fetch(good.url,{headers:q.headers.authorization?{authorization:q.headers.authorization}:{}});
+      if (answer.status===401 && q.headers.authorization) return spoil(r);
+      r.writeHead(answer.status).end();
+    });
+    const {result} = await finish(url, issuer);
+    assert.equal(result.checks[4].status, status, name);
+    assert.equal(result.checks[4].result, 'fail', name);
+    assert.notEqual(result.verdict, 'READY', name);
+  }
+});
+
+test('a stopped run ends without a verdict and frees the next run', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, cached, issuer);
+  const stop = new AbortController();
+  const events = [];
+  for await (const event of checkApp({target:parseTarget(app.url), issuer, mode:'both', wait:{every:20,limit:60000}, signal:stop.signal})) {
+    events.push(event);
+    if (event.type==='waiting') stop.abort();
+  }
+  assert.equal(events.at(-1).type, 'stopped');
+  assert.ok(!events.some(e=>e.type==='done'));
+});
+
+test('no event or result contains a login, a private key or an answer body', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, both, issuer);
+  const seen = [];
+  const spy = await plain(t, async (q,r)=>{
+    if (q.headers.authorization) seen.push(q.headers.authorization.slice(7));
+    const answer = await fetch(app.url,{headers:q.headers.authorization?{authorization:q.headers.authorization}:{}});
+    r.writeHead(answer.status).end('SECRET-BODY');
+  });
+  const {events} = await finish(spy, issuer);
+  const text = JSON.stringify(events);
+  assert.ok(seen.length>=6);
+  for (const token of seen) for (const part of token.split('.')) assert.ok(!text.includes(part.slice(0,24)));
+  assert.doesNotMatch(text, /SECRET-BODY|eyJ|PRIVATE|"d":|"priv":/);
+});
+
+test('only an app on this computer can be a target', ()=>{
+  for (const url of ['http://localhost:3000/api/me','http://127.0.0.1/','https://[::1]:8443/x','http://LOCALHOST:80/a?b=c'])
+    assert.ok(parseTarget(url));
+  for (const url of ['http://example.com/','http://127.0.0.1.example.com/','http://localhost.example.com/','http://192.168.0.4/','http://10.0.0.1/','http://169.254.169.254/latest',
+    'http://0.0.0.0:3000/','http://[::]/','http://127.0.0.2/','ftp://localhost/','file:///etc/passwd','javascript:alert(1)','http://user:pass@localhost/','localhost:3000','', 'http://localhost:3000/'+'a'.repeat(3000)])
+    assert.throws(()=>parseTarget(url), /address/i, url);
+});

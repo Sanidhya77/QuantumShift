@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { get } from 'node:http';
+import { once } from 'node:events';
+import { createLocalJWKSet, jwtVerify, decodeProtectedHeader } from 'jose';
+import { createIssuer } from '../src/check/issuer.mjs';
+
+async function open(t, options={}) {
+  const issuer = await createIssuer({port:0, ...options});
+  t.after(()=>issuer.close());
+  return issuer;
+}
+const list = async issuer => (await fetch(issuer.settings.jwksUrl)).json();
+
+test('the published list holds public keys only and grows from one key to two', async t=>{
+  const issuer = await open(t);
+  issuer.begin(await issuer.newKey());
+  const one = await list(issuer);
+  assert.deepEqual(one.keys.map(k=>k.kty), ['RSA']);
+  issuer.publishBoth();
+  const two = await list(issuer);
+  assert.deepEqual(two.keys.map(k=>[k.kty,k.alg,k.use]), [['RSA','RS256','sig'],['AKP','ML-DSA-44','sig']]);
+  assert.equal(Buffer.from(two.keys[1].pub,'base64url').length, 1312);
+  for (const key of two.keys) for (const secret of ['d','p','q','dp','dq','qi','priv']) assert.equal(key[secret], undefined);
+  for (const path of ['/.well-known/jwks.json']) assert.deepEqual(await (await fetch(issuer.settings.issuer+path)).json(), two);
+  const discovery = await (await fetch(issuer.settings.issuer+'/.well-known/openid-configuration')).json();
+  assert.equal(discovery.issuer, issuer.settings.issuer);
+  assert.equal(discovery.jwks_uri, issuer.settings.jwksUrl);
+  assert.equal((await fetch(issuer.settings.issuer+'/anything')).status, 404);
+});
+
+test('each kind of login differs from a good one in exactly one way', async t=>{
+  const issuer = await open(t);
+  issuer.begin(await issuer.newKey()); issuer.publishBoth();
+  const keys = createLocalJWKSet(await list(issuer));
+  const verify = token => jwtVerify(token, keys, {issuer:issuer.settings.issuer, audience:issuer.settings.audience});
+  const good = await issuer.login('rsa');
+  assert.equal((await verify(good.token)).payload.sub, 'quantumshift-test-user');
+  assert.equal((await verify((await issuer.login('quantum')).token)).protectedHeader.alg, 'ML-DSA-44');
+  assert.equal((await issuer.login('quantum')).signature, 2420);
+  await verify((await issuer.login('padded')).token);
+  await assert.rejects(verify((await issuer.login('expired')).token), {code:'ERR_JWT_EXPIRED'});
+  const fake = await issuer.login('fake');
+  assert.deepEqual(decodeProtectedHeader(fake.token), decodeProtectedHeader(good.token));
+  await assert.rejects(verify(fake.token), {code:'ERR_JWS_SIGNATURE_VERIFICATION_FAILED'});
+  await assert.rejects(verify((await issuer.login('unlisted')).token), {code:'ERR_JWKS_NO_MATCHING_KEY'});
+  const sizes = [(await issuer.login('padded')).token.length, (await issuer.login('quantum')).token.length];
+  assert.ok(Math.abs(sizes[0]-sizes[1])<=4, sizes.join());
+});
+
+test('extra claims are added but cannot replace the standard ones', async t=>{
+  const issuer = await open(t, {audience:'orders', claims:{role:'admin', email:'test@example.com'}});
+  issuer.begin(await issuer.newKey());
+  const {payload} = await jwtVerify((await issuer.login('rsa')).token, createLocalJWKSet(await list(issuer)), {audience:'orders'});
+  assert.equal(payload.role, 'admin');
+  for (const claims of [{iss:'x'},{aud:'x'},{sub:'x'},{iat:1},{exp:9999999999},{nbf:1},[1],'x',{big:'x'.repeat(2100)}])
+    await assert.rejects(createIssuer({port:0, claims}), /claims/i);
+});
+
+test('a page view of the key list does not count as the app reading it', async t=>{
+  const issuer = await open(t);
+  issuer.begin(await issuer.newKey());
+  const [page] = await once(get(issuer.settings.jwksUrl, {headers:{'sec-fetch-mode':'navigate'}}),'response');
+  page.resume();
+  assert.equal(issuer.wasRead(), false);
+  await list(issuer);
+  assert.equal(issuer.wasRead(), true);
+  issuer.publishBoth();
+  assert.equal(issuer.wasRead(), false);
+});
+
+test('a used port is reported in plain words', async t=>{
+  const issuer = await open(t);
+  await assert.rejects(createIssuer({port:issuer.settings.port}), /port \d+ is already in use/i);
+});
