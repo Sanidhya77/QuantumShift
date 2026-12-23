@@ -15,6 +15,8 @@ Open the printed loopback address. The port changes on restart. Press Ctrl+C in 
 
 ![The campus rollback at 75 seconds denies 29 restored logins. The paired 93-second retest passes all 600 checks.](challenge/dashboard.png)
 
+The picture shows an earlier version, which proposed 93 s. The assistant now proposes 91 s, [the earliest second that passes](challenge/MILESTONE-10.md).
+
 1. Select **29 mismatches** to inspect the failed checks. Switch the plan selector to **Retested** to compare with the same filter.
 2. Open **Key fetch timeline**. Select a cell or use the arrow keys. At a 50 s first fetch with no delay, the submitted plan gets HTTP 401. The retest gets HTTP 204. Each column represents a different first fetch time. Gray cells would finish after the warm-up window.
 3. Choose **Configure** to edit the schedule, caching, delivery delays, lifetime and header limits. **Import JSON** accepts a [version 1 contract](examples/campus.json), a [plan](examples/rollback.json), or both as `{"contract": …, "plan": …}`. A single file replaces its own section only. Use synthetic numeric settings and keep credentials out. **Save JSON** downloads both sections.
@@ -97,7 +99,7 @@ Open the printed `out/rollback-…/index.html` locally. Select the first fetch a
 |---|---:|---|
 | 75 s | 29 of 147 histories | Blocked |
 | 90 s | 1 of 147 | Blocked when the response is delayed |
-| 93 s | 0 of 147 | Ready for review |
+| 91 s | 0 of 147 | Ready for review |
 
 These are deliberately varied histories, not estimates of affected users. Real HTTP requests go to a disposable loopback listener. JOSE verifies real signatures and decides when to refresh. A worker controls time and serves simulated public key responses in memory. The intermediary is primed at −1 s. The backup RSA key C is published at 0 s. Clients first read keys at each integer second, with 0 or 3 s delivery time, completing by 74 s. This gives 75 immediate and 72 delayed histories. Each review runs 600 assertions including continuity, identity, wrong audience, wrong issuer, changed signature and expiry. Results are specific to this model.
 
@@ -148,7 +150,7 @@ node cli.mjs verify --contract examples/campus.json --plan examples/ready.json
 Replace `REVIEW_ID` with the submitted review's printed ID. The first two return 2 because the original plan remains blocked. The third returns 0. Exit 3 means incomplete evidence, and 1 means invalid input or execution failure. Add `--json` for machine output with no report writes. A review identifies the contract, proposal, adapter, engine, runtime, lockfile and outcomes. A changed input invalidates the old ID. A rollback review never stages policies.
 
 - The [schema](src/contract.mjs) bounds time in whole seconds. Missing or null cache/timing bounds produce INCOMPLETE. Unsupported fields and targets are rejected. The example permits a 900-second lifetime and a latest rollback of 120 s.
-- The assistant only considers a timing adjustment for missing backup keys with zero retries. The proposed 93 s comes from the 60 s intermediary lifetime, a 3 s modeled delivery bound and a 30 s cooldown. It is tested under the same contract. It is neither a general waiting rule nor proof of production readiness.
+- The assistant only considers a timing adjustment for missing backup keys with zero retries. The proposed 91 s comes from the last denied key response, installed at 61 s, plus the 30 s cooldown. It is tested under the same contract. It is neither a general waiting rule nor proof of production readiness.
 - Each report folder includes Markdown, JSON, the portable ZIP and a separate single-file regression test for this checkout. To use the single file, run the following from the repository root in PowerShell, replacing the example report directory.
 
 ```powershell

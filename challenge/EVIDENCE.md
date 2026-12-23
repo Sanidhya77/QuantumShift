@@ -18,6 +18,8 @@ Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide
 
 **Q7 policy integrity, 21 December 2026** · [Measurements and limitations](MILESTONE-08.md) · [Shared policy checks](../src/policy.mjs) · [Measured controls and decision stubs](../test/policy.test.mjs)
 
+**Earliest passing time, 21 December 2026** · [Results and unknowns](MILESTONE-10.md) · [Scorecard](assistance-results.json)
+
 **Extended comparison, 21 December 2026** · [Results, corrections and limitations](MILESTONE-09.md) · [Frozen comparison protocol](../evaluation/extended/PROTOCOL.md) · [Scorecard](extended-results.json)
 
 ## Stage map
@@ -37,7 +39,7 @@ The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-acce
 
 ## Actual work recorded as of 21 December 2026
 
-These are summaries of Codex-assisted work in this project. Original model settings and reasoning effort were not reliably recorded for the research sessions. Mark both **unknown** for those sessions. The artifacts document outcomes and are not transcripts. Do not invent earlier commit hashes, approvals, dates, settings or prompt quotations.
+These are summaries of Codex-assisted work in this project. From 23 December some work was done with Claude, and those rows say so. Original model settings and reasoning effort were not reliably recorded for the research sessions. Mark both **unknown** for those sessions. The artifacts document outcomes and are not transcripts. Do not invent earlier commit hashes, approvals, dates, settings or prompt quotations.
 
 | Work | What Codex actually did | What was learned or changed | Verification |
 |---|---|---|---|
@@ -61,6 +63,9 @@ Use one row per meaningful decision. Keep links relative until publication, then
 | 21 Dec 2026 · Plan, evaluate, debug and document | Run Q8 independent evaluation and preserve challenge evidence and Git history. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 07](MILESTONE-07.md) | User requested Q8. Codex froze a separate calculation at `05949fb` before running the unchanged verifier and assistant. | Replay tied the schedule formula on 20 plans. Six of seven retests passed. Fixed profile counting in a test and reran all 41 successfully at `f68f523`. |
 | 21 Dec 2026 · Build, test and review | Implement Q7 policy controls and preserve the challenge log and Git history. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 08](MILESTONE-08.md) | User requested Q7. Codex separated claim-specific rejection checks and consumer coverage from deliberately incorrect test decisions. | `afd40d0` and `b7371de` cover the checker and integrations. 28 of 28 expected rejections, 48 tests passed, Q8 scores unchanged. |
 | 21 Dec 2026 · Evaluate, debug and document | Compare migration checks across the planned scenarios and preserve challenge evidence and history. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 09](MILESTONE-09.md) | User requested extended evaluation. Codex kept six separate groups and preserved ties with strong baselines. | Protocol `21a130a` preceded the measured scorecard and tests in `df45d46`. Two matching live runs, 54 local tests passed and both pinned upstream suites passed 83/83 under UTC. |
+| 21 Dec 2026 · Build, evaluate and test | Propose the earliest passing time and compare it with the earlier assistant. | Codex · exact model and effort unknown | No explicit setting choice captured | [Milestone 10](MILESTONE-10.md) | Owner's exact request unrecorded. | `3a7fe09`, `ed1c69e` and `74b7ada`. 58 plans compared, 57 tests passed. |
+| 23 Dec 2026 · Research and design | Check whether the project is worth building, keep quantum-safe keys as its purpose, and design a professional security site. | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | Owner used Claude for research and design | [Design pictures, source and build brief](../design/BUILD_BRIEF.md) | Owner rejected the first report screen as too basic, asked for motion and a quantum look, then approved the design. | Design only. No product code. |
+| 23 Dec 2026 · Document | Write the missing Milestone 10 note and correct the 93 s figure in the README. | Claude, not Codex · Claude Opus 5.6 | Same session as the build | [Milestone 10](MILESTONE-10.md) | Owner asked Claude to build the next part and may use Codex later. | 57 tests passed on Linux, Node 24.24.0. |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 
