@@ -2,6 +2,14 @@
 
 Written 23 December 2026 for Codex. The owner approved the design on 23 December. Read this file, then `AGENTS.md`, `README.md` and `challenge/EVIDENCE.md`, before changing anything.
 
+> **Built on 23 December 2026 with Claude.** These parts differ from the brief below, and the code is right where they disagree.
+>
+> - **A fetch is not proof.** The brief starts checks 2 to 6 once the app has fetched the new list. A test showed three false passes. The new list now also holds a spare RSA key. The run continues when the app accepts a login signed with it, or stops accepting the first RSA key. So the list grows from one key to three.
+> - **A sixth sample app**, `keeps-old.mjs`, fetches the new list, fails to read it and keeps the old one. It gives Not proven, or Not ready if it restarts during the wait.
+> - **400 and 422 also count as refused**, because some apps answer a bad login that way.
+> - **The Check page plays events slower than they happen**, so people can follow them. The log shows the real times, and nothing appears before it happened.
+> - **The Switch times go up to 24 hours for a cache and 7 days for a login.** "Test this plan" is not built, so there is no such button.
+
 ## The goal
 
 A small team runs `npm start`, points a **test copy** of its own app at QuantumShift, presses one button, and learns in plain words whether adding a quantum-safe login key would lock people out, what to fix, and when it is safe to remove RSA.

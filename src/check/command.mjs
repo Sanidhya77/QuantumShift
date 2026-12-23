@@ -34,7 +34,7 @@ export async function command(args) {
       }
       if (event.type==='check') {
         const {id,result:outcome,status} = event.check;
-        say('  '+words[outcome]+'  '+logins.find(login=>login.id===id).name.padEnd(30)+(status ?? 'no answer'));
+        say('  '+words[outcome]+'  '+logins.find(login=>login.id===id).name.padEnd(30)+(event.check.reason ? 'not sent' : status ?? 'no answer'));
       }
       if (event.type==='done') result = event.result;
     }

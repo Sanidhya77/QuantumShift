@@ -1,8 +1,56 @@
 # QuantumShift
 
-QuantumShift tests whether valid logins survive a change in JWT signing. Review a proposed schedule, see which verifier missed a key, and retest a suggested correction. This first build uses a synthetic campus service and a fixed Node.js adapter.
+QuantumShift helps small teams add quantum-safe login keys without locking people out. It tests a copy of your own app on your computer, says what would break and what to change, and plans the switch from RSA to ML-DSA-44.
 
-## Open the local dashboard
+## Check your own app
+
+Use Node.js 24.13.0 or newer.
+
+```sh
+npm ci --ignore-scripts
+npm start
+```
+
+Open the printed address. Press **Check my app**, then **Try a sample app** to see a failure, its report and the fixed version without setting anything up.
+
+![The report for a sample app. Two logins passed, two failed and two are not proven, because the app stops every login when the quantum-safe key joins the list.](challenge/site-fix.jpg)
+
+To check an app of your own:
+
+1. Point a **test copy** at the three settings on the Check screen: the key address, the issuer and the audience. Restart it. Never use your live app.
+2. Enter the address of a page that only works after sign-in, such as `http://localhost:3000/api/me`.
+3. Say if the app should accept quantum-safe logins yet, and press **Run 6 checks**.
+
+QuantumShift publishes throwaway keys on `127.0.0.1:4310` and sends six test logins: a normal one before and after the new key, a quantum-safe one, a large one, an expired one and a fake one. If your app still remembers the old key list, the run waits up to 90 seconds. Restart the test copy then, and it continues at once.
+
+The same check runs in a terminal. In one, start a sample app that rejects unknown keys. In the other, check it.
+
+```sh
+node examples/apps/strict.mjs
+```
+
+```sh
+node cli.mjs check-app --url http://127.0.0.1:3000/api/me
+```
+
+It exits with 0 if the app is ready, 2 if it is not ready or not proven, and 1 if the check could not run. Add `--accept rsa` if the app should not accept quantum-safe logins yet, and `--json` for a result a script can read. Stop `npm start` first, because both use port 4310.
+
+**This problem is real.** PyJWT is a Python login library. Versions 2.3.0 and 2.4.0 reject the whole key list when they find an ML-DSA key in it. An app that is already running carries on with the keys it remembers, and refuses every login after its next restart. Versions 2.5.0 and 2.15.1 skip the key. [Try it with the Python sample](examples/apps/python-app.py), or read [how it was tested](challenge/MILESTONE-11.md).
+
+**What a result covers.** Six logins to one page of one test copy.
+
+- The app must read its keys from an address and take the login from an `Authorization: Bearer` header. Logins in cookies are not tested.
+- RS256 and ML-DSA-44 only.
+- If the test copy runs several processes, use one during the check. Each may remember a different list.
+- 400, 401, 403, 422 and redirects count as refused. Every other status outside 200 to 299 fails the check.
+- Containers are not tested yet. Inside a container, `127.0.0.1` means the container itself.
+- The likely cause is a guess from the app's answers. Its own log is the proof.
+
+The test keys and logins stay in memory. Reports never contain a login or a private key.
+
+## Open the rollback dashboard
+
+This older part of QuantumShift reviews a proposed schedule, shows which verifier missed a key and retests a suggested correction. It uses a synthetic campus service and a fixed Node.js adapter.
 
 From the project root, use Node.js 24.13.0 and the checked-in lockfile.
 
