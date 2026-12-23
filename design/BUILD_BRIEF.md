@@ -9,6 +9,7 @@ Written 23 December 2026 for Codex. The owner approved the design on 23 December
 > - **400 and 422 also count as refused**, because some apps answer a bad login that way.
 > - **The Check page plays events slower than they happen**, so people can follow them. The log shows the real times, and nothing appears before it happened.
 > - **The Switch times go up to 24 hours for a cache and 7 days for a login.** "Test this plan" is not built, so there is no such button.
+- **Home has a different order.** It opens with a real lockout as a scrolling story, then the RSA risk, the dates, how it works, who needs it and safety. See [Milestone 12](../challenge/MILESTONE-12.md).
 
 ## The goal
 

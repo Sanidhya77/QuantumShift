@@ -11,7 +11,7 @@ npm ci --ignore-scripts
 npm start
 ```
 
-Open the printed address. Press **Check my app**, then **Try a sample app** to see a failure, its report and the fixed version without setting anything up.
+Open the printed address. Scroll down to see a real lockout, then press **Break a sample app yourself** to cause it. Or press **Check my app**, then **Try a sample app** to see a failure, its report and the fixed version. Neither needs any setup.
 
 ![The report for a sample app. Two logins passed, two failed and two are not proven, because the app stops every login when the quantum-safe key joins the list.](challenge/site-fix.jpg)
 
@@ -244,3 +244,7 @@ The migration assumes an approved overlap with separate keys for each algorithm.
 ## Challenge evidence
 
 See the [build plan](BUILD_PLAN.md), [Codex evidence tracker](challenge/EVIDENCE.md) and [rollback research](research/rollback/README.md). The research experiments use separate isolated fixtures. The regression suite does not depend on those external checkouts or private papers.
+
+## Made by
+
+[Sanidhya77 on GitHub](https://github.com/Sanidhya77), for the GeeksforGeeks Build with Codex challenge.

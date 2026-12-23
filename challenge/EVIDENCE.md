@@ -24,6 +24,8 @@ Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide
 
 **Check your own app, 23 December 2026, built with Claude** · [Results, a corrected mistake and limits](MILESTONE-11.md) · [Check screen](site-check.jpg) · [Report](site-fix.jpg) · [Browser tests](site.browser.mjs)
 
+**The lockout story, 23 December 2026, built with Claude** · [What changed, what is real and limits](MILESTONE-12.md) · [Picture](site-story.jpg)
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
@@ -70,6 +72,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 | 23 Dec 2026 · Document | Write the missing Milestone 10 note and correct the 93 s figure in the README. | Claude, not Codex · Claude Opus 5.6 | Same session as the build | [Milestone 10](MILESTONE-10.md) | Owner asked Claude to build the next part and may use Codex later. | 57 tests passed on Linux, Node 24.24.0. |
 | 23 Dec 2026 · Build and test | Summary: build the approved design here. Test a real local app with six logins, on the command line and in a site. | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | Owner may use several tools, and may use Codex for later parts | [Milestone 11](MILESTONE-11.md) | Owner approved the design first, then asked for the build. Claude kept the earlier dashboard unchanged. | Sample apps matched the values recorded before the build. `0488af2`, `bc79ba4`, `364f2b9` |
 | 23 Dec 2026 · Debug and review | Look for results that wrongly say Ready, then test an app in another language. | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | Same session as the build | [The mistake and its fix](MILESTONE-11.md#the-mistake-this-milestone-made-and-corrected) | Claude replaced its own rule, "the app fetched the list", with proof that the app uses the list. | Three failing tests first, then fixed. PyJWT 2.3.0 and 2.4.0 showed the same fault. 100 tests passed. |
+| 23 Dec 2026 · Design and build | Summary: today, only improve the site with more animation and a better storyline, and add the owner's GitHub or LinkedIn. | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | Owner chose the focus for the day | [Milestone 12](MILESTONE-12.md) | Claude proposed the measured PyJWT lockout as the story instead of adding decoration. Owner has not reviewed the result yet. | 101 tests and six browser flows passed on Linux, Node 24.24.0. |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 
