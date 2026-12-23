@@ -14,7 +14,7 @@ const answers = { accepted: 'accepted', refused: 'refused', large: 'too large', 
 const problems = { offline: 'no app at this address', closed: 'connection dropped', timeout: 'no answer in time' };
 const signatures = {
   before: 'Signature in this login: 256 bytes',
-  after: 'Another 256-byte RSA signature, now with two keys in the list',
+  after: 'Another 256-byte RSA signature, now with the new key in the list',
   quantum: 'Quantum-safe signature: 2,420 bytes',
   larger: '256 bytes, padded to the quantum-safe size',
   expired: 'A real signature on a login that is out of date',
@@ -81,7 +81,7 @@ function apply(event) {
   if (event.type !== 'waiting' && event.type !== 'probe') $('#wait').hidden = true;
   switch (event.type) {
     case 'keys':
-      line(at, 'Keys', 'Published ' + event.list.join(' and '), 'keys-line');
+      line(at, 'Keys', 'Published ' + event.list.join(', '), 'keys-line');
       return 150;
     case 'setup':
       if (event.step === 'found') line(at, 'Sent', 'GET ' + run.path + ', no login', '', String(event.status));
@@ -90,10 +90,11 @@ function apply(event) {
       if (setupStep[event.step] < 2) setGate(setupStep[event.step] + 1, 'now');
       return 260;
     case 'probe':
-      line(at, 'Sent', 'GET ' + run.path + ', ' + event.alg + ', key ' + event.kid + ', to make the app read the list', event.alg === 'RS256' ? 'rsa' : 'pq', event.status === null ? 'no answer' : String(event.status));
+      line(at, 'Sent', 'GET ' + run.path + ', ' + event.alg + ', key ' + event.kid + (event.kid.startsWith('spare') ? ', to see if the app uses the new list' : ', to make the app read the list'), event.alg === 'RS256' ? 'rsa' : 'pq', event.status === null ? 'no answer' : String(event.status));
       return 60;
     case 'waiting': {
-      const [title, text] = event.for === 'new-list' ? ['Waiting for your app to read the new key list', 'Many apps remember the old list for a while. Restart your test copy to continue at once.']
+      const [title, text] = event.fetched ? ['Your app fetched the new key list but still uses the old one', 'It may switch by itself, or it may have failed to read the list. Restart your test copy to find out.']
+        : event.for === 'new-list' ? ['Waiting for your app to read the new key list', 'Many apps remember the old list for a while. Restart your test copy to continue at once.']
         : ['Waiting for your app to read the test keys', 'Check that the three settings are in place, then restart your test copy.'];
       const box = $('#wait');
       box.hidden = false;
@@ -119,7 +120,7 @@ function apply(event) {
       setRow(check.id, 'done ' + tone, word);
       rowOf[check.id].result.className = 'result ' + tone;
       rowOf[check.id].result.prepend(icon(tone));
-      if (check.reason) line(at, 'Skip', 'The app never read the list with two keys', '', el('span', tone, word));
+      if (check.reason) line(at, 'Skip', check.reason === 'NOT_USED' ? 'The app still used the old key list' : 'The app never read the new key list', '', el('span', tone, word));
       else line(at, 'Got', outcome(check), '', el('span', tone, word));
       return 170;
     }

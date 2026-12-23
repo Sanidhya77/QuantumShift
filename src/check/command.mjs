@@ -28,9 +28,9 @@ export async function command(args) {
     say('\nSet these in your test copy, then restart it. Your setting names may differ.\n  JWKS_URL='+jwksUrl+'\n  ISSUER='+name+'\n  AUDIENCE='+audience+'\n\nTesting '+target.origin+target.pathname+'\n');
     let result, waiting = '';
     for await (const event of checkApp({target, issuer, mode:values.accept})) {
-      if (event.type==='waiting' && waiting!==event.for) {
-        waiting = event.for;
-        say('  Waiting for your app to read the '+(waiting==='new-list' ? 'new key list' : 'test keys')+', up to '+event.limit/1000+' s. Restart your test copy to continue at once.');
+      if (event.type==='waiting' && waiting!==event.for+event.fetched) {
+        waiting = event.for+event.fetched;
+        say('  Waiting for your app to '+(event.for==='first-list' ? 'read the test keys' : event.fetched ? 'use the new key list it fetched' : 'read the new key list')+', up to '+event.limit/1000+' s. Restart your test copy to continue at once.');
       }
       if (event.type==='check') {
         const {id,result:outcome,status} = event.check;

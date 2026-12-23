@@ -27,7 +27,7 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
   const readers = new Set();
   const rsa = await makeKey('RS256','rsa');
   const stranger = await makeKey('RS256','stranger');
-  let quantum = null, published = [rsa], read = false;
+  let quantum = null, spare = null, published = [rsa], read = false;
 
   const server = createServer((req,res)=>{
     const send = body => res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(body));
@@ -64,6 +64,8 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
     switch (kind) {
       case 'rsa': return sign(rsa);
       case 'quantum': return sign(quantum);
+      // Only the new list holds this RSA key, so accepting it shows that the app uses that list.
+      case 'spare': return sign(spare);
       case 'expired': return sign(rsa,{issued:now()-lifetime-600});
       case 'fake': return sign(stranger,{kid:rsa.kid});
       case 'unlisted': return sign(rsa,{kid:'rsa-'+randomBytes(3).toString('hex')});
@@ -78,9 +80,11 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
   return {
     settings, login,
     configure(next) { extra = checkClaims(next.claims); settings.audience = next.audience; typ = next.type; },
-    newKey:()=>makeKey('ML-DSA-44','pq'),
-    begin(key, app) { quantum = key; reader = app; published = [rsa]; read = false; },
-    publishBoth() { published = [rsa,quantum]; read = false; },
+    async begin(app) {
+      [quantum,spare] = await Promise.all([makeKey('ML-DSA-44','pq'),makeKey('RS256','spare')]);
+      reader = app; published = [rsa]; read = false;
+    },
+    publishNew() { published = [rsa,quantum,spare]; read = false; },
     // For the list as it is now, and for any list this app has fetched since the issuer started.
     wasRead:()=>read,
     wasEverRead:()=>readers.has(reader),

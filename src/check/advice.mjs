@@ -22,11 +22,11 @@ const fixes = {
     warning:'Do not use this result yet. The app must accept a normal login first.',
     cause:'the app is limiting requests, restarting or depends on something that is not steady.',
     steps:[['Read the app’s own log','Look at the time of this request.'],['Restart the test copy','Keep only one copy running.'],['Run the same six checks','The first login should answer 200.']]},
-  after:{headline:'Adding the new key stops everyone logging in', summary:'The app accepted a normal login. It refused the same kind of login as soon as the key list grew from one key to two.',
+  after:{headline:'Adding the new key stops everyone logging in', summary:'The app accepted a normal login. It refused the same kind of login as soon as a quantum-safe key joined the key list.',
     warning:'Do not add a quantum-safe key to your live key list until this app passes.',
     cause:'the app’s login library rejects the whole key list when it finds a key type it does not know. The key list standard says it should skip such keys.',
     steps:[['Update the login library','Or use one that skips keys it does not know.'],['Restart the test copy','It must read the key list again.'],['Run the same six checks','The second login should now answer 200.']]},
-  afterError:{headline:'Adding the new key makes the app fail', summary:'The app accepted a normal login. With two keys in the list, the same kind of login answers with an error.',
+  afterError:{headline:'Adding the new key makes the app fail', summary:'The app accepted a normal login. With a quantum-safe key in the list, the same kind of login answers with an error.',
     warning:'Do not add a quantum-safe key to your live key list until this app passes.',
     cause:'the app or its login library stops with an error when it finds a key type it does not know.',
     steps:[['Read the app’s own log','Find the error at the time of this request.'],['Update the login library','Or use one that skips keys it does not know.'],['Run the same six checks','The second login should now answer 200.']]},
@@ -50,7 +50,7 @@ const fixes = {
 
 const goodText = {
   before:['The test setup works','With one key in the list, the app reads it and lets the login in. This is how things are today.'],
-  after:['The new key does not disturb RSA logins','The app read a list with two keys and still accepted the RSA login.'],
+  after:['The new key does not disturb RSA logins','The app uses the new key list and still accepts the RSA login.'],
   larger:['The bigger request gets through','A quantum-safe signature is 2,420 bytes, against 256 for RSA. This login was padded to that size and got the same answer as a normal one.'],
   expired:['Expired logins are refused','The app refused a login that ended ten minutes ago, while a good login still worked.'],
   fake:['Fake logins are refused','The app refused a login signed by a stranger, while a good login still worked.']
@@ -58,7 +58,8 @@ const goodText = {
 
 function one(check, {mode}) {
   const {id,result} = check, answer = said(check);
-  if (check.reason==='OLD_LIST') return ['Not tested','The app never fetched the list with two keys, so an answer here could be misleading.','restart your test copy when the run asks for it, then run again.'];
+  if (check.reason==='NOT_USED') return ['Not tested','The app fetched the new list but still used the old one, so an answer here could be misleading.','restart your test copy when the run asks for it, then run again.'];
+  if (check.reason) return ['Not tested','The app never fetched the new list, so an answer here could be misleading.','restart your test copy when the run asks for it, then run again.'];
   if (result==='pass') {
     if (id==='quantum') return mode==='both' ? ['It reads the new kind of login','The app accepted a login signed with the quantum-safe key.','nothing to do here.'] : ['It refuses the new kind of login, as you asked','RSA logins still work, so this refusal comes from the app’s own rules.','nothing to do here until you are ready to switch.'];
     if (id==='larger' && check.meaning==='refused') return ['The bigger request gets through','This login was padded to the size of a quantum-safe one. The server did not call it too large.','nothing to do here. The refusal comes from the key list, not the size.'];
@@ -69,7 +70,7 @@ function one(check, {mode}) {
   // Failures from here on.
   if (check.meaning==='unexpected') return ['The app did not give a clear answer','The answer was '+answer+'. That is neither accepted nor refused, so it cannot pass.','look at the app’s own log for the time of this request.'];
   if (id==='before') return ['A normal login was refused','The answer was '+answer+'.','fix this one first. The other results depend on it.'];
-  if (id==='after') return ['The same kind of login is now refused','The only difference is a second key in the list. The answer was '+answer+'.','fix this one first. It would lock out people who are already signed in.'];
+  if (id==='after') return ['The same kind of login is now refused','The only difference is the new key list. The answer was '+answer+'.','fix this one first. It would lock out people who are already signed in.'];
   if (id==='larger') return ['The bigger request was refused for its size','The answer was '+answer+'. A normal login got through.','raise the header limit in the server or proxy, then run again.'];
   if (id==='quantum') return check.meaning==='accepted' ? ['It accepted the new kind of login too early','You said this app should not accept quantum-safe logins yet.','change your choice, or allow only RS256 in the app.']
     : check.meaning==='large' ? ['The new kind of login is too large for the server','The answer was '+answer+'.','raise the header limit first, then run again.']
@@ -93,5 +94,7 @@ export function explain(result) {
   const others = 'This covers one page of one test copy. Check every app that reads your keys before you ';
   if (verdict==='READY') return mode==='both' ? plain('This app is ready for the new key','It accepted RSA and quantum-safe logins, and refused the expired and fake ones.',others+'switch.')
     : plain('Adding the new key does not break this app','RSA logins still work with both keys in the list. The app refuses quantum-safe logins, as you asked.',others+'add the new key.');
+  if (checks.some(check=>check.reason==='NOT_USED')) return plain('The app fetched the new key list but does not use it',
+    'It may have failed to read the list and kept the old one. If so, nobody can log in after the next restart. Run again, and restart your test copy when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
   return plain('The app has not read the new key list','RSA logins may seem to work only because the app still remembers the old list. Restart your test copy when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
 }

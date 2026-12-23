@@ -12,14 +12,14 @@ async function open(t, options={}) {
 }
 const list = async issuer => (await fetch(issuer.settings.jwksUrl)).json();
 
-test('the published list holds public keys only and grows from one key to two', async t=>{
+test('the published list holds public keys only and gains a quantum-safe key and a spare RSA key', async t=>{
   const issuer = await open(t);
-  issuer.begin(await issuer.newKey());
+  await issuer.begin('app');
   const one = await list(issuer);
   assert.deepEqual(one.keys.map(k=>k.kty), ['RSA']);
-  issuer.publishBoth();
+  issuer.publishNew();
   const two = await list(issuer);
-  assert.deepEqual(two.keys.map(k=>[k.kty,k.alg,k.use]), [['RSA','RS256','sig'],['AKP','ML-DSA-44','sig']]);
+  assert.deepEqual(two.keys.map(k=>[k.kty,k.alg,k.use]), [['RSA','RS256','sig'],['AKP','ML-DSA-44','sig'],['RSA','RS256','sig']]);
   assert.equal(Buffer.from(two.keys[1].pub,'base64url').length, 1312);
   for (const key of two.keys) for (const secret of ['d','p','q','dp','dq','qi','priv']) assert.equal(key[secret], undefined);
   for (const path of ['/.well-known/jwks.json']) assert.deepEqual(await (await fetch(issuer.settings.issuer+path)).json(), two);
@@ -31,7 +31,7 @@ test('the published list holds public keys only and grows from one key to two', 
 
 test('each kind of login differs from a good one in exactly one way', async t=>{
   const issuer = await open(t);
-  issuer.begin(await issuer.newKey()); issuer.publishBoth();
+  await issuer.begin('app'); issuer.publishNew();
   const keys = createLocalJWKSet(await list(issuer));
   const verify = token => jwtVerify(token, keys, {issuer:issuer.settings.issuer, audience:issuer.settings.audience});
   const good = await issuer.login('rsa');
@@ -39,6 +39,7 @@ test('each kind of login differs from a good one in exactly one way', async t=>{
   assert.equal((await verify((await issuer.login('quantum')).token)).protectedHeader.alg, 'ML-DSA-44');
   assert.equal((await issuer.login('quantum')).signature, 2420);
   await verify((await issuer.login('padded')).token);
+  await verify((await issuer.login('spare')).token);
   await assert.rejects(verify((await issuer.login('expired')).token), {code:'ERR_JWT_EXPIRED'});
   const fake = await issuer.login('fake');
   assert.deepEqual(decodeProtectedHeader(fake.token), decodeProtectedHeader(good.token));
@@ -50,7 +51,7 @@ test('each kind of login differs from a good one in exactly one way', async t=>{
 
 test('extra claims are added but cannot replace the standard ones', async t=>{
   const issuer = await open(t, {audience:'orders', claims:{role:'admin', email:'test@example.com'}});
-  issuer.begin(await issuer.newKey());
+  await issuer.begin('app');
   const {payload} = await jwtVerify((await issuer.login('rsa')).token, createLocalJWKSet(await list(issuer)), {audience:'orders'});
   assert.equal(payload.role, 'admin');
   for (const claims of [{iss:'x'},{aud:'x'},{sub:'x'},{iat:1},{exp:9999999999},{nbf:1},[1],'x',{big:'x'.repeat(2100)}])
@@ -59,13 +60,13 @@ test('extra claims are added but cannot replace the standard ones', async t=>{
 
 test('a page view of the key list does not count as the app reading it', async t=>{
   const issuer = await open(t);
-  issuer.begin(await issuer.newKey());
+  await issuer.begin('app');
   const [page] = await once(get(issuer.settings.jwksUrl, {headers:{'sec-fetch-mode':'navigate'}}),'response');
   page.resume();
   assert.equal(issuer.wasRead(), false);
   await list(issuer);
   assert.equal(issuer.wasRead(), true);
-  issuer.publishBoth();
+  issuer.publishNew();
   assert.equal(issuer.wasRead(), false);
 });
 

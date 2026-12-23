@@ -37,7 +37,9 @@ test('passing and unproven results never offer a fix or claim security', ()=>{
   assert.match(explain(resultFor([200,200,401,200,401,401],'rsa')).headline,/does not break/);
   const old = {mode:'both', verdict:'NOT_PROVEN', setup:null, checks:logins.map(({id},i)=>i?{id,status:null,meaning:null,result:'unproven',reason:'OLD_LIST'}:{id,status:200,meaning:'accepted',result:'pass'})};
   assert.match(explain(old).headline,/has not read the new key list/);
-  const all = JSON.stringify([ready,explain(old)]);
+  const kept = {...old, checks:old.checks.map(check=>check.reason?{...check,reason:'NOT_USED'}:check)};
+  assert.match(explain(kept).headline,/does not use it/);
+  const all = JSON.stringify([ready,explain(old),explain(kept)]);
   assert.doesNotMatch(all,/\bsecure\b|production|quantum-proof|guarantee/i);
 });
 

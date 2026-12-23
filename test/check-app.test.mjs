@@ -11,6 +11,7 @@ import * as strict from '../examples/apps/strict.mjs';
 import * as smallHeaders from '../examples/apps/small-headers.mjs';
 import * as careless from '../examples/apps/careless.mjs';
 import * as cached from '../examples/apps/cached.mjs';
+import * as keepsOld from '../examples/apps/keeps-old.mjs';
 
 const quick = {every:20, limit:400};
 async function issuerFor(t, options={}) {
@@ -92,14 +93,51 @@ test('restarting the test copy during the wait lets the run continue', async t=>
   assert.equal(events.at(-1).result.verdict, 'READY');
 });
 
+// Reading the list is not enough. Some apps fetch it, fail to understand it and carry on with the old one until they restart.
+test('an app that fetches the new list but keeps using the old one never passes', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, keepsOld, issuer);
+  for (const mode of ['rsa','both']) {
+    const {result, events} = await finish(app.url, issuer, mode);
+    assert.equal(result.verdict, 'NOT_PROVEN', mode);
+    assert.deepEqual(result.checks.slice(1).map(c=>c.reason), Array(5).fill('NOT_USED'));
+    assert.ok(events.some(e=>e.type==='waiting' && e.for==='new-list' && e.fetched));
+  }
+});
+
+test('restarting that app during the wait shows that it breaks', async t=>{
+  const issuer = await issuerFor(t);
+  const {jwksUrl, issuer:name, audience} = issuer.settings;
+  let app = await keepsOld.start({port:0, jwksUrl, issuer:name, audience}), last, waits = 0;
+  const port = Number(new URL(app.url).port);
+  for await (const event of checkApp({target:parseTarget(app.url), issuer, mode:'rsa', wait:{every:20,limit:5000}})) {
+    last = event;
+    if (event.type!=='waiting') continue;
+    // Stays closed for a few rounds, as a real restart does.
+    if (++waits===1) await app.close();
+    if (waits===5) app = await keepsOld.start({port, jwksUrl, issuer:name, audience});
+  }
+  await app.close();
+  assert.equal(last.result.verdict, 'NOT_READY');
+  assert.deepEqual(last.result.checks.map(c=>c.status), [200,401,401,401,401,401]);
+});
+
+test('another app that fetches the list cannot stand in for the one being checked', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, cached, issuer);
+  const poll = setInterval(()=>fetch(issuer.settings.jwksUrl).then(r=>r.text(),()=>{}),5);
+  t.after(()=>clearInterval(poll));
+  assert.equal((await finish(app.url, issuer, 'rsa')).result.verdict, 'NOT_PROVEN');
+});
+
 test('a second run uses a new quantum-safe key name and starts again from one key', async t=>{
   const issuer = await issuerFor(t);
   const app = await appFor(t, both, issuer);
   const first = await finish(app.url, issuer), second = await finish(app.url, issuer);
   const lists = r => r.events.filter(e=>e.type==='keys').map(e=>e.list);
-  assert.deepEqual(lists(first).map(l=>l.length), [1,2]);
-  assert.deepEqual(lists(second).map(l=>l.length), [1,2]);
-  assert.notEqual(lists(first)[1][1], lists(second)[1][1]);
+  assert.deepEqual(lists(first).map(l=>l.length), [1,3]);
+  assert.deepEqual(lists(second).map(l=>l.length), [1,3]);
+  for (const i of [1,2]) assert.notEqual(lists(first)[1][i], lists(second)[1][i]);
   assert.equal(second.result.verdict, 'READY');
 });
 

@@ -51,14 +51,14 @@ function circuit({ result, text }) {
       i ? el('i', 'drop') : null,
       el('i', 'pulse'), failed && place !== 'through' ? el('i', 'burst') : null,
       el('span', 'gate g1 ' + (place === 'at-size' ? 'no' : pq ? 'pq' : 'rsa') + hit('at-size'), pq ? 'ML-DSA-44' : 'RS256'),
-      el('span', 'gate g2 ' + (place === 'at-list' ? tones[check.result === 'pass' ? 'unproven' : check.result] : place === 'through' ? 'ok' : 'mut') + hit('at-list'), check.id === 'before' ? '1 key' : '2 keys'),
+      el('span', 'gate g2 ' + (place === 'at-list' ? tones[check.result === 'pass' ? 'unproven' : check.result] : place === 'through' ? 'ok' : 'mut') + hit('at-list'), check.id === 'before' ? '1 key' : '3 keys'),
       el('span', 'gate g3 ' + (quiet ? 'mut' : tones[check.result]) + (place === '' || place === 'through' ? hit(place) : ''), answerOf(check)));
     wire.style.setProperty('--wait', i * -0.37 + 's');
     const row = button('', 'row' + (i === 5 ? ' tail' : ''), () => choose(i));
     row.append(el('span', 'name', el('b', '', logins[i].name), el('span', 'small', wanted(check.id, result.mode))), wire, mark([tone, word], 'result'));
     return row;
   });
-  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', 'ML-DSA-44')), el('span', 'small', result.checks[1].reason ? 'Never read' : 'Read by the app'));
+  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', 'ML-DSA-44')), el('span', 'small', { OLD_LIST: 'Never read', NOT_USED: 'Read, not used' }[result.checks[1].reason] ?? 'Used by the app'));
   function choose(i) {
     rows.forEach((row, k) => row.setAttribute('aria-pressed', String(k === i)));
     const check = result.checks[i], words = text.checks[i];
@@ -104,7 +104,7 @@ function render(data, sample) {
   }));
   $('#warning').className = 'callout ' + (ready ? 'plain' : '');
   $('#warning span').textContent = text.warning;
-  $('#fix-note').textContent = (sample ? 'Sample report. The app is made up, but the logins and answers are real. ' : '') + 'QuantumShift sees only the app’s answers, so the place where a login stops is the most likely one.';
+  $('#fix-note').textContent = (sample ? 'Sample report. The app is made up, but the logins and answers are real. ' : '') + 'QuantumShift sees only the app’s answers, so the place where a login stops is the most likely one. The new list also holds a spare RSA key. A login signed with it shows whether the app uses that list.';
   $('#fix-body').hidden = false;
   shown = result;
 }
