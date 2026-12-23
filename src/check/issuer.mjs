@@ -48,7 +48,7 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
   server.listen(port,'127.0.0.1');
   try { await once(server,'listening'); }
   catch (error) {
-    if (error.code==='EADDRINUSE') throw Error('Port '+port+' is already in use. Close the other program or choose another port with --issuer-port.');
+    if (error.code==='EADDRINUSE') throw Error('Port '+port+' is already in use. QuantumShift may already be running. Close it, or choose another port with --issuer-port.');
     throw error;
   }
   const origin = 'http://127.0.0.1:'+server.address().port;
