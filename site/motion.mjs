@@ -6,7 +6,7 @@ export const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const ease = (k) => 1 - Math.pow(1 - clamp(k), 3);
 /* Runs draw(seconds) while the canvas is on screen. With Reduce Motion on, draws one finished frame. */
-export function play(cv, draw, rest) {
+export function play(cv, draw, rest, fast = false) {
   const x = cv.getContext('2d'),
     t0 = performance.now(),
     mq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,9 +15,11 @@ export function play(cv, draw, rest) {
     id = 0,
     last = 0,
     seen = true,
-    dead = false;
+    dead = false,
+    sharp = fast ? 1.25 : 1.5,
+    slow = 0;
   const size = () => {
-    const d = Math.min(window.devicePixelRatio || 1, 1.5);
+    const d = Math.min(window.devicePixelRatio || 1, sharp);
     w = cv.clientWidth;
     h = cv.clientHeight;
     if (!w || !h) return;
@@ -34,7 +36,14 @@ export function play(cv, draw, rest) {
   const tick = (n) => {
     id = 0;
     if (dead || !seen || mq.matches) return;
-    if (n - last > 30) {
+    if (n - last > (fast ? 12 : 30)) {
+      // A slow computer gets a softer picture instead of a stuttering one.
+      slow = fast && n - last > 30 && n - last < 200 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow > 30 && sharp > 0.6) {
+        slow = 0;
+        sharp *= 0.75;
+        size();
+      }
       last = n;
       paint((n - t0) / 1000);
     }
@@ -186,276 +195,3 @@ export const swap = (el) => {
       { duration: 380, easing: 'cubic-bezier(.2,.7,.1,1)' },
     );
 };
-/* A public key as a solid block, one small cube for each byte. Light travels through the gaps. Drag or point to turn it. */
-export function blocks(cv, list, opt = {}) {
-  const D = [
-      [1, 0, 0],
-      [-1, 0, 0],
-      [0, 1, 0],
-      [0, 0, 1],
-      [0, 0, -1],
-    ],
-    lv = [0.09, 0.19, 0.34, 0.55],
-    host = opt.host || cv;
-  let tx = 0,
-    ty = 0,
-    rx = 0,
-    ry = 0;
-  const move = (e) => {
-      const r = host.getBoundingClientRect();
-      tx = (e.clientX - r.left) / r.width - 0.5;
-      ty = (e.clientY - r.top) / r.height - 0.5;
-    },
-    leave = () => {
-      tx = ty = 0;
-    };
-  host.addEventListener('pointermove', move);
-  host.addEventListener('pointerleave', leave);
-  const B = list.map((o) => {
-    const [nx, ny, nz] = o.size,
-      n = o.bytes.length,
-      cubes = [],
-      id = (x, y, z) =>
-        x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz ? -1 : nx * nz * (ny - 1 - y) + nx * (nz - 1 - z) + (nx - 1 - x);
-    for (let y = 0; y < ny; y++)
-      for (let z = 0; z < nz; z++)
-        for (let x = 0; x < nx; x++) {
-          const i = id(x, y, z);
-          if (i >= n) continue;
-          const s = ((i * 7919) % 997) / 997,
-            q = ((i * 5023) % 991) / 991,
-            a = s * 6.283,
-            far = 9 + q * 12,
-            d = Math.hypot(x - nx + 1, y - ny + 1, z - nz + 1);
-          const c = {
-            i,
-            x: x - (nx - 1) / 2,
-            y: y - (ny - 1) / 2,
-            z: z - (nz - 1) / 2,
-            s,
-            t: +o.bytes[i],
-            fx: Math.cos(a) * far,
-            fy: (q - 0.35) * 16,
-            fz: Math.sin(a) * far,
-            w: (x / nx + y / ny + z / nz) / 3,
-            bad: 0,
-          };
-          if (o.crack !== undefined && d < 5.6 + s * 1.6) {
-            c.bad = 1 - d / 9;
-            c.px = (x - nx * 0.55) * 0.34 * c.bad + (s - 0.5) * 0.9;
-            c.py = (y - ny * 0.55) * 0.34 * c.bad + (q - 0.5) * 0.9;
-            c.pz = (z - nz * 0.55) * 0.34 * c.bad + (s - q) * 0.7;
-          }
-          cubes.push(c);
-        }
-    const by = new Map(cubes.map((c) => [c.i, c]));
-    for (const c of cubes) {
-      const X = c.x + (nx - 1) / 2,
-        Y = c.y + (ny - 1) / 2,
-        Z = c.z + (nz - 1) / 2;
-      c.open = D.map(([a, b, d]) => {
-        const m = by.get(id(X + a, Y + b, Z + d));
-        return !m || !!c.bad || !!m.bad;
-      });
-      c.shut = D.map(([a, b, d]) => !by.has(id(X + a, Y + b, Z + d)));
-      c.edge = c.open.some(Boolean);
-    }
-    return { ...o, cubes, from: still() ? o.level : (o.start ?? o.level), to: o.level, at: 0, split: Number(o.crack ?? 0), torn: Number(o.crack ?? 0), wave: null };
-  });
-  const p = play(
-    cv,
-    (x, w, h, t) => {
-      rx += (tx - rx) * 0.07;
-      ry += (ty - ry) * 0.07;
-      const th = 0.72 + (still() ? 0 : Math.sin(t * 0.28) * 0.34 + Math.min(1, (window.scrollY || 0) * 0.0011)) + rx * 0.9,
-        ph = 0.56 + ry * 0.35,
-        u = Math.min(h / 18.6, w / (opt.span || 32));
-      const ct = Math.cos(th),
-        st = Math.sin(th),
-        cp = Math.cos(ph),
-        sp = Math.sin(ph),
-        sweep = ((t * 0.2) % 1.5) - 0.25;
-      const flat = (X, Y, Z) => {
-        const a = X * ct + Z * st,
-          b = -X * st + Z * ct;
-        return [a, -(Y * cp - b * sp), Y * sp + b * cp];
-      };
-      const quad = (n, k) => {
-        const o = [n[0] * 0.5, n[1] * 0.5, n[2] * 0.5],
-          e = n[0]
-            ? [
-                [0, 1, 0],
-                [0, 0, 1],
-              ]
-            : n[1]
-              ? [
-                  [1, 0, 0],
-                  [0, 0, 1],
-                ]
-              : [
-                  [1, 0, 0],
-                  [0, 1, 0],
-                ];
-        return [
-          [-1, -1],
-          [1, -1],
-          [1, 1],
-          [-1, 1],
-        ].map(([a, b]) => {
-          const q = flat(
-            o[0] + (e[0][0] * a + e[1][0] * b) * k,
-            o[1] + (e[0][1] * a + e[1][1] * b) * k,
-            o[2] + (e[0][2] * a + e[1][2] * b) * k,
-          );
-          return [q[0] * u, q[1] * u];
-        });
-      };
-      const faces = D.map((n, i) => ({
-        i,
-        on: flat(...n)[2] > 0.001,
-        full: quad(n, 0.5),
-        in: quad(n, 0.41),
-        sh: n[1] ? 1 : flat(...n)[0] > 0 ? 0.56 : 0.78,
-      })).filter((f) => f.on);
-      const fill = (q, a, b, c) => {
-        x.fillStyle = c;
-        x.beginPath();
-        x.moveTo(a + q[0][0], b + q[0][1]);
-        x.lineTo(a + q[1][0], b + q[1][1]);
-        x.lineTo(a + q[2][0], b + q[2][1]);
-        x.lineTo(a + q[3][0], b + q[3][1]);
-        x.fill();
-      };
-      for (const o of B) {
-        // The crack opens or closes a little in every frame.
-        o.split = still() ? o.torn : o.split + (o.torn - o.split) * 0.09;
-        const age = t - o.at,
-          split = o.split < 0.02 ? 0 : o.split,
-          pass = o.wave && !still() ? (t - o.wave.at) * 1.1 - 0.15 : 9,
-          moving = o.from !== o.to && age < 2.1 && (o.from < 0.02 || o.to < 0.02),
-          ox = w * o.cx,
-          oy = h * 0.5,
-          draw = [];
-        for (const c of o.cubes) {
-          if (!moving && !(split ? c.edge : c.shut.some(Boolean))) continue;
-          const k = still() ? 1 : ease((age - c.s * 0.8 - c.w * 0.4) / 0.85),
-            L = o.from + (o.to - o.from) * k;
-          if (L < 0.02) continue;
-          const off = moving ? (o.to > o.from ? 1 - k : k) : 0,
-            jit = c.bad && !still() ? Math.sin(t * 2.1 + c.s * 40) * 0.12 * c.bad : 0,
-            gap = c.bad ? split : 0;
-          const q = flat(
-            c.x + c.fx * off + (gap && gap * (c.px + jit)),
-            c.y + c.fy * off + (gap && gap * (c.py + jit)),
-            c.z + c.fz * off + (gap && gap * c.pz),
-          );
-          draw.push([q[2], q[0] * u + ox, q[1] * u + oy, c, L, off]);
-        }
-        if (o.to < 0.02) {
-          const [hx, hy, hz] = o.size.map((v) => v / 2),
-            v = (a, b, c) => {
-              const q = flat(a * hx, b * hy, c * hz);
-              return [q[0] * u + ox, q[1] * u + oy];
-            };
-          x.strokeStyle = rgb(o.color, 0.6 * (still() ? 1 : clamp((age - 0.7) / 0.8)));
-          x.lineWidth = 1;
-          x.setLineDash([4, 5]);
-          x.beginPath();
-          for (const [a, b] of [
-            [
-              [1, 1, 1],
-              [-1, 1, 1],
-            ],
-            [
-              [-1, 1, 1],
-              [-1, 1, -1],
-            ],
-            [
-              [-1, 1, -1],
-              [1, 1, -1],
-            ],
-            [
-              [1, 1, -1],
-              [1, 1, 1],
-            ],
-            [
-              [1, 1, 1],
-              [1, -1, 1],
-            ],
-            [
-              [-1, 1, 1],
-              [-1, -1, 1],
-            ],
-            [
-              [1, 1, -1],
-              [1, -1, -1],
-            ],
-            [
-              [1, -1, 1],
-              [-1, -1, 1],
-            ],
-            [
-              [1, -1, 1],
-              [1, -1, -1],
-            ],
-          ]) {
-            x.moveTo(...v(...a));
-            x.lineTo(...v(...b));
-          }
-          x.stroke();
-          x.setLineDash([]);
-        }
-        draw.sort((a, b) => a[0] - b[0]);
-        for (const [, X, Y, c, L, off] of draw) {
-          const band = Math.exp(-Math.pow((c.w - sweep) / 0.09, 2)),
-            loose = off > 0.01 || (c.bad && split),
-            hit = pass < 1.3 ? Math.exp(-Math.pow((c.w - pass) / 0.13, 2)) : 0,
-            plain = c.bad && split ? mix(o.color, COL.no, clamp(0.35 + c.bad) * split) : opt.scan ? mix(o.color, [232, 236, 255], band) : o.color,
-            col = hit > 0.02 ? mix(plain, o.wave.color, hit) : plain,
-            open = split ? c.open : c.shut,
-            glow = Math.max(band, hit);
-          for (const f of faces) {
-            if (!loose && !open[f.i]) continue;
-            if (!loose) fill(f.full, X, Y, rgb(col, (0.42 + 0.58 * glow) * L));
-            fill(f.in, X, Y, rgb(col, clamp((lv[c.t] + 0.62 * glow + (loose ? 0.28 * (c.bad ? split : 1) : 0)) * f.sh) * L));
-          }
-        }
-      }
-    },
-    1.6,
-  );
-  return {
-    set: (i, v) => {
-      const o = B[i];
-      if (o.to === v) return;
-      o.from = o.to;
-      o.to = v;
-      o.at = p.now();
-      p.redraw();
-    },
-    // Breaks a block open, or makes it whole again.
-    crack: (i, v) => {
-      B[i].torn = v;
-      p.redraw();
-    },
-    // Sends one band of colour through a block.
-    pulse: (i, color) => {
-      B[i].wave = { color, at: p.now() };
-    },
-    stop: () => {
-      p.stop();
-      host.removeEventListener('pointermove', move);
-      host.removeEventListener('pointerleave', leave);
-    },
-  };
-}
-export const rsaBlock = (bytes, cx, level, start) => ({ bytes, size: [8, 4, 8], color: COL.rsa, cx, level, start });
-export const pqBlock = (bytes, cx, level, start, crack) => ({
-  bytes,
-  size: [11, 11, 11],
-  color: COL.pq,
-  cx,
-  level,
-  start,
-  crack,
-});

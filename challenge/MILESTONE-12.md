@@ -1,5 +1,7 @@
 # Milestone 12 · The lockout story
 
+The look of these parts changed again later that day. See [Milestone 13](MILESTONE-13.md).
+
 Work done 23 December 2026 with Claude, not Codex · Claude Opus 5.6 · effort setting not shown to the owner
 
 **The Home page now shows the real failure from Milestone 11, and visitors can cause it themselves on a sample app.**
@@ -52,4 +54,4 @@ The scenes share one small drawing file, [`site/iso.mjs`](../site/iso.mjs). No p
 ## Limits and unknowns
 
 - These changes were not run on Windows by the tool that made them.
-- The GitHub link was not opened during this work, because GitHub could not be read from there.
+- The GitHub link was opened later the same day in the owner's browser, and it works.

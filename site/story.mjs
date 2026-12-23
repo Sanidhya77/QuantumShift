@@ -48,7 +48,7 @@ export function story(canvas, progress) {
     turnY += (aimY - turnY) * 0.06;
     const now = moment(shown);
     const angle = 0.72 + (quiet ? 0 : Math.sin(t * 0.25) * 0.05 + (shown - 3) * 0.045) + turnX * 0.3, tilt = 0.56 + turnY * 0.16;
-    const unit = Math.min(w / 29, h / 25), v = view(x, w * 0.5 - unit * 0.6, h * 0.5 + unit * (w < 480 ? 4 : 2.2), unit, angle, tilt);
+    const unit = Math.min(w / 29, h / 25), v = view(x, w * 0.5 - unit * 0.6, h * 0.5 + unit * (w < 480 ? 4 : 2.2), unit, angle, tilt, -0.56);
     const { cube, line } = v;
 
     // The road to the door, and the line that the app reads the key list through.

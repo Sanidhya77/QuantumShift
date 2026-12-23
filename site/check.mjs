@@ -1,7 +1,8 @@
 // The Check screen. Rows, scanner and log follow the real events of a run.
 import { $, el, icon, results, verdicts } from './dom.mjs';
 import { expectation, logins } from './decide.mjs';
-import { COL, blocks, field, pqBlock, still } from './motion.mjs';
+import { COL, field, still } from './motion.mjs';
+import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
 import { signature } from './scenes.mjs';
 import { checkEvents, restartSample, sampleInput, store } from './store.mjs';

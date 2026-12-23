@@ -22,7 +22,7 @@ export function madeUp(canvas, kind, get) {
     rsa = toward(rsa, kind === 'rejects' && landed ? 0 : kind === 'both' && stage === 2 ? 0.45 : 1);
     pq = toward(pq, kind === 'both' && stage ? 1 : 0, 0.07);
     bad = toward(bad, kind === 'rejects' && landed ? 1 : 0, 0.14);
-    const unit = Math.min(w / 10, h / 8.6), v = view(x, w * 0.6, h * 0.63, unit, 0.72 + (place(canvas) - 0.5) * 0.7, 0.56);
+    const unit = Math.min(w / 10, h / 8.6), v = view(x, w * 0.6, h * 0.63, unit, 0.72 + (place(canvas) - 0.5) * 0.7, 0.56, -0.56);
     const color = mix(COL.pq, COL.no, bad * 0.8), size = 0.94;
     x.lineWidth = 1.25;
     v.line([-8.4, 0, 0], [-2.8, 0, 0], path, 0.5, [2, 5]);
@@ -55,7 +55,7 @@ export function signer(canvas, get) {
     unsure = toward(unsure, who === 2 ? 1 : 0, 0.1);
     yours = toward(yours, who === 1 ? 1 : who === 2 ? 0.5 : 0, 0.1);
     scroll = toward(scroll, scrollY, 0.2);
-    const unit = Math.min(w / 27, h / 17), v = view(x, w * 0.5, h * 0.55, unit, 0.72 + (place(canvas) - 0.5) * 0.4, 0.56), tight = w < 460;
+    const unit = Math.min(w / 27, h / 17), v = view(x, w * 0.5, h * 0.55, unit, 0.72 + (place(canvas) - 0.5) * 0.4, 0.56, -0.56), tight = w < 460;
     const edge = -1.2 - 11.6 * left, own = mix(COL.pq, ink, 0.1);
     x.lineWidth = 1.4;
     v.line([-6, 0, 0], [3, 0, 0], path, 0.55, [3, 6]);
@@ -85,7 +85,7 @@ export function reach(canvas, get) {
     bright.forEach((value, i) => { bright[i] = toward(value, i === which ? 1 : 0); });
     const [keys, live, network, result] = bright;
     scroll = toward(scroll, scrollY, 0.2);
-    const unit = Math.min(w / 26, h / 22.5), v = view(x, w * 0.46, h * 0.66, unit, 0.72 + (place(canvas) - 0.5) * 0.35, 0.56);
+    const unit = Math.min(w / 26, h / 22.5), v = view(x, w * 0.46, h * 0.66, unit, 0.72 + (place(canvas) - 0.5) * 0.35, 0.56, -0.56);
     x.lineWidth = 1.4;
     v.line([-5, 0, 0], [2, 0, 0], path, 0.5 + 0.4 * network, [3, 6]);
     const fence = [[-11, -5], [9.5, -5], [9.5, 7], [-11, 7]].map(([X, Z]) => [X, -0.5, Z]);
@@ -116,7 +116,7 @@ export function reach(canvas, get) {
 }
 
 /* The last strip of the page is built from squares as it comes up, and taken apart again on the way back. */
-export function edge(canvas) {
+export function edge(canvas, color = COL.pq) {
   let grown = 0;
   return play(canvas, (x, w, h) => {
     const step = Math.max(16, Math.round(w / 64)), rows = Math.ceil(h / step), box = canvas.getBoundingClientRect();
@@ -124,7 +124,7 @@ export function edge(canvas) {
     for (let r = 0; r < rows; r++) for (let c = 0; c * step < w; c++) {
       const i = r * 131 + c, k = clamp((grown * 1.25 - (r + chance(i, 2) * 1.6) / (rows + 1)) * 4), size = step * k;
       if (k < 0.05 || chance(i, 6) > 1.12 - r / rows * 0.75) continue;
-      x.fillStyle = rgb(COL.pq, 0.35 + 0.65 * k * (chance(i, 4) > r / rows * 0.8 ? 1 : 0.5));
+      x.fillStyle = rgb(color, 0.35 + 0.65 * k * (chance(i, 4) > r / rows * 0.8 ? 1 : 0.5));
       x.fillRect(c * step + (step - size) / 2, h - (r + 1) * step + (step - size) / 2, size + 0.5, size + 0.5);
     }
   }, 0);

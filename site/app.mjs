@@ -2,6 +2,7 @@
 import { $ } from './dom.mjs';
 import { reveal } from './motion.mjs';
 import { wipe } from './scenes.mjs';
+import { buttons } from './squares.mjs';
 import { refresh, store } from './store.mjs';
 import * as home from './home.mjs';
 import * as check from './check.mjs';
@@ -59,6 +60,7 @@ addEventListener('click', event => {
   press = { x: box.left + box.width / 2, y: box.top + box.height / 2, at: performance.now() };
 }, true);
 history.scrollRestoration = 'manual';
+buttons(document);
 
 try { await refresh(); }
 catch { /* The Check screen says what to do when a check cannot start. */ }

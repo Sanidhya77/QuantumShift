@@ -1,9 +1,13 @@
 // The Home page: three small pictures of the change, each with its own choices.
 import { $, choices, el, icon, mark } from './dom.mjs';
-import { blocks, field, pqBlock, rsaBlock, swap } from './motion.mjs';
+import { COL, clamp, field, still, swap } from './motion.mjs';
+import { blocks, pqBlock, rsaBlock } from './blocks.mjs';
+import { smooth } from './iso.mjs';
 import { pqBytes, rsaBytes } from './keys.mjs';
 import { attack, erode } from './scenes.mjs';
 import { edge, madeUp, reach, signer } from './pictures.mjs';
+import { film } from './film.mjs';
+import { flood, word } from './squares.mjs';
 import { follow, story } from './story.mjs';
 
 const yes = true, no = false;
@@ -73,6 +77,25 @@ function showStep(i) {
   tale?.redraw();
 }
 
+// How far a tall section has moved past the window: 0 when it arrives at the top, 1 when its end arrives at the bottom.
+const passed = section => { const box = section.getBoundingClientRect(); return box.height > innerHeight + 1 ? clamp(-box.top / (box.height - innerHeight)) : 0; };
+const opening = $('#film'), found = $('#found');
+// The words of the opening come and go with the scroll. Without motion they simply stand below each other.
+// Words that are out of sight stay readable for a screen reader, but a mouse can't press their buttons.
+const show = (node, k) => { node.style.opacity = k.toFixed(3); node.classList.toggle('away', k < 0.3); };
+function speak() {
+  const text = $('#found-text');
+  if (still()) { for (const node of [text, ...['open', 'inside', 'wall'].map(id => $('#film-' + id))]) { node.removeAttribute('style'); node.classList.remove('away'); } return; }
+  const p = passed(opening), [full, gone] = flooded();
+  show(text, smooth(0.8, 1, full) * (1 - smooth(0.02, 0.2, gone)));
+  for (const [id, from, to, end, leave] of [['open', -2, -1, 0.05, 0.14], ['inside', 0.25, 0.33, 0.4, 0.46], ['wall', 0.69, 0.76, 0.82, 0.86]]) {
+    const node = $('#film-' + id), come = smooth(from, to, p), go = smooth(end, leave, p);
+    show(node, come * (1 - go));
+    node.style.transform = 'translate3d(0,' + ((1 - come) * 60 - go * 90).toFixed(1) + 'px,0)';
+  }
+}
+const flooded = () => { const box = found.getBoundingClientRect(); return [clamp((innerHeight - box.top) / (innerHeight * 1.05)), clamp((innerHeight * 0.98 - box.bottom) / (innerHeight * 0.9))]; };
+
 // The row nearest to the middle of the window lights up its part of the picture.
 function showPart() {
   const middle = innerHeight * 0.5, far = touched.map(row => { const box = row.getBoundingClientRect(); return Math.abs(box.top + box.height / 2 - middle); });
@@ -100,13 +123,31 @@ pickStage(1);
 
 export function open() {
   if (keys) return;
+  const actions = $('#film-open .actions');
+  film($('#film-scene'), () => passed(opening), () => actions.offsetTop + actions.offsetHeight);
+  addEventListener('scroll', speak, { passive: true });
+  addEventListener('resize', speak);
+  speak();
+  // Going back with the Tab key brings the first buttons back into sight.
+  $('#film-open').addEventListener('focusin', event => { if (event.currentTarget.classList.contains('away')) scrollTo({ top: 0, behavior: 'instant' }); });
+  flood($('#found-flood'), flooded);
+  const arrived = () => flooded()[0] > 0.9 ? 1 : 0, ground = [11, 14, 19];
+  word($('#word-refused'), 'Refused', { color: ground, ground: COL.pq, crumble: () => 0.75, get: arrived });
+  word($('#word-accepted'), 'Accepted', { color: ground, ground: COL.pq, get: arrived });
+  // How far a card has come up over the one before it.
+  const up = canvas => clamp((innerHeight - canvas.closest('.card').getBoundingClientRect().top) / innerHeight), half = canvas => up(canvas) > 0.45 ? 1 : 0;
+  const [check, fix, change] = ['check', 'fix', 'switch'].map(name => $('#word-' + name));
+  word(check, 'Check', { color: ground, ground: COL.rsa, get: () => half(check) });
+  word(fix, 'Fix', { color: ground, ground: COL.pq, get: () => half(fix), crumble: () => up(fix) > 0.97 ? 0 : 1 });
+  word(change, 'Switch', { color: COL.pq, from: COL.rsa, get: () => half(change), turned: () => clamp((up(change) - 0.6) / 0.4) });
+  word($('#sign'), 'QuantumShift', { color: COL.pq, cell: 30, get: () => { const box = $('#sign').getBoundingClientRect(); return box.top < innerHeight - box.height * 0.35 ? 1 : 0; } });
   field($('#home-field'), 'two');
   keys = blocks($('#home-keys'), [rsaBlock(rsaBytes, 0.2, 1, 0), pqBlock(pqBytes, 0.7, 1, 0)]);
   small = cards.map(({ canvas, kind }) => madeUp(canvas, kind, () => stage));
   tale = story($('#story-scene'), follow(steps, showStep, far => rail.style.setProperty('--far', far.toFixed(4))));
   who = signer($('#need-scene'), () => need);
   touch = reach($('#touch-scene'), () => part);
-  edge($('#closing-edge'));
+  for (const canvas of document.querySelectorAll('[data-edge]')) edge(canvas, canvas.dataset.edge === 'ground' ? ground : COL[canvas.dataset.edge]);
   addEventListener('scroll', showPart, { passive: true });
   showPart();
   scene = attack($('#risk-scene'), rsaBytes, () => risk);

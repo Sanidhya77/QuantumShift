@@ -62,6 +62,23 @@ try {
     if (pictures) await page.screenshot({path:pictures+'/switch.png',fullPage:true});
   });
 
+  await visit('the opening turns into 401, and its words never cover each other',{},async(page,$)=>{
+    await page.goto(site.origin);
+    const strong = () => page.evaluate(()=>['open','inside','wall'].filter(id=>Number(getComputedStyle(document.querySelector('#film-'+id)).opacity)>0.5));
+    const go = part => page.evaluate(part=>{ const film=document.querySelector('#film'); scrollTo({top:film.offsetTop+(film.offsetHeight-innerHeight)*part,behavior:'instant'}); },part);
+    const seen = [];
+    for (const part of [0,0.36,0.79,0.36,0]) { await go(part); await page.waitForTimeout(120); seen.push((await strong()).join()); }
+    assert.deepEqual(seen,['open','inside','wall','inside','open']);
+    // A button that is out of sight can't be pressed by accident, and Tab brings it back.
+    await go(0.79);
+    await page.waitForTimeout(120);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.pitch .primary')).pointerEvents),'none');
+    await page.evaluate(()=>document.querySelector('.pitch .primary').focus({preventScroll:true}));
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('#film-open')).opacity==='1');
+    // The keys have exactly as many bytes as the wall has places, and RSA's 256 spell the answer.
+    assert.deepEqual(await page.evaluate(async()=>{ const {digits,total,wall}=await import('/film.mjs'); return [false,true].map(tall=>[total,wall(tall).places.length,new Set(wall(tall).places.map(String)).size,digits(tall).cells.length]); }),[[1568,1568,1568,256],[1568,1568,1568,256]]);
+  });
+
   await visit('the story follows the reader, and its lockout can be run for real',{},async(page,$)=>{
     await page.goto(site.origin);
     await $('text=See what can go wrong').click();
@@ -84,6 +101,8 @@ try {
     // The lit row under "What it touches" follows the reader in both directions.
     const lit = async n => { await $('#touch-facts > div').nth(n).evaluate(row=>row.scrollIntoView({block:'center',behavior:'instant'})); await page.waitForFunction(n=>document.querySelectorAll('#touch-facts > div')[n].className==='on',n); };
     for (const n of [0,2,1]) await lit(n);
+    await $('#found').evaluate(part=>scrollTo({top:part.offsetTop+100,behavior:'instant'}));
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('#found-text')).opacity==='1');
     await $('text=Break a sample app yourself').click();
     await $('#restart').waitFor();
     assert.equal(new URL(page.url()).hash,'#/check');
@@ -165,6 +184,7 @@ try {
     await page.goto(site.origin);
     const focused = () => page.evaluate(()=>document.activeElement.innerText || document.activeElement.id);
     const tabTo = async text => { for (let i=0;i<60;i++) { await page.keyboard.press('Tab'); if ((await focused())===text) return; } assert.fail('Cannot reach '+text); };
+    await tabTo('Break a sample app yourself');
     await tabTo('Switched');
     await page.keyboard.press('Space');
     assert.deepEqual(await $('#home-apps .state').allInnerTexts(),['Can log in','Login fails','Login fails']);

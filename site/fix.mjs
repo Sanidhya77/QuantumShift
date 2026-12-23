@@ -1,7 +1,8 @@
 // The Fix screen. It shows the last result of the person's own app, or of the sample app.
 import { $, el, icon, mark, results, verdicts } from './dom.mjs';
 import { expectation, logins } from './decide.mjs';
-import { blocks, field, pqBlock, swap } from './motion.mjs';
+import { field, swap } from './motion.mjs';
+import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
 import { checkEvents, sampleInput, store } from './store.mjs';
 import { again, startSample } from './check.mjs';

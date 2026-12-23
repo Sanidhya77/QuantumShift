@@ -41,29 +41,16 @@
 </div></header>
 
 <main data-view="home">
-<section class="hero-home">
-<canvas id="home-field" aria-hidden="true"></canvas>
-<div class="wrap split">
-<div class="pitch">
-<h1 tabindex="-1" data-r="0">Add quantum‑safe keys without breaking your logins</h1>
-<p class="lead" data-r="1">QuantumShift tests your own app on your computer. It shows what would fail, how to fix it, and when it is safe to switch.</p>
-<div class="actions" data-r="2"><a class="button primary" href="#/check">Check my app</a><a class="button" href="#story">See what can go wrong</a></div>
+<section class="film" id="film">
+<div class="film-stage">
+<canvas id="film-scene" role="img" aria-label="Two test keys made of 1,568 small cubes, one for each byte. As you scroll they fly apart, close into a violet wall, and the 256 RSA cubes spell 401, the answer for a refused login."></canvas>
+<div class="wrap film-open pitch" id="film-open">
+<h1 tabindex="-1">Add quantum‑safe keys without breaking your logins</h1>
+<p class="lead">QuantumShift tests your own app on your computer. It shows what would fail, how to fix it, and when it is safe to switch.</p>
+<div class="actions"><a class="button primary" href="#/check">Check my app</a><a class="button" href="#story">See what can go wrong</a></div>
 </div>
-<div class="panel wide" data-r="2">
-<div class="tabs" id="stages" role="group" aria-label="Stage of the change"></div>
-<div class="keys">
-<div class="key-names">
-<div><b class="rsa">RSA key</b><code>256 bytes</code><span id="rsa-role"></span></div>
-<div><b class="pq">Quantum-safe key</b><code>ML-DSA-44, 1,312 bytes</code><span id="pq-role"></span></div>
-</div>
-<canvas id="home-keys" role="img" aria-label="Two test keys as blocks of small cubes. The RSA key has 256 cubes and the quantum-safe key has 1,312."></canvas>
-<p class="small">Two real test public keys, drawn to scale. One cube is one byte.</p>
-</div>
-<div class="apps">
-<div class="trio" id="home-apps" aria-live="polite"></div>
-<p class="small">Three made-up apps. Choose a stage above to see who can still log in.</p>
-</div>
-</div>
+<div class="film-inside" id="film-inside"><h2>Every cube is one byte</h2><p>1,568 of them make two real test keys. The violet one is quantum‑safe, the cream one is RSA.</p></div>
+<div class="film-wall" id="film-wall"><div class="wrap"><h2>One new key can lock everyone out</h2><p>401 means the login was refused.<span class="moving"> The 256 bytes of the RSA key spell it here.</span></p></div></div>
 </div>
 </section>
 
@@ -82,8 +69,41 @@
 <li data-tone="ok" data-state="Logins still work"><div class="step"><p class="when">Monday, 10:06</p><h3>The app quietly says no</h3><p class="soft">It fetches the new list, finds a kind of key it doesn’t know and throws the whole list away. No alarm goes off.</p><dl class="inside"><div><dt>Keys in the list</dt><dd class="pq">RSA and quantum-safe</dd></div><div><dt>Keys the app remembers</dt><dd class="un new">RSA, from the old list</dd></div><div><dt>Normal RSA login</dt><dd class="ok">Still accepted</dd></div></dl></div></li>
 <li data-tone="un" data-state="Restarting"><div class="step"><p class="when">Thursday, 03:00</p><h3>Then the app restarts</h3><p class="soft">It could be an update or a crash. The app forgets the RSA key and has to read the list again.</p><dl class="inside"><div><dt>Keys in the list</dt><dd class="pq">RSA and quantum-safe</dd></div><div><dt>Keys the app remembers</dt><dd class="no new">Nothing</dd></div><div><dt>Normal RSA login</dt><dd class="un new">No answer yet</dd></div></dl></div></li>
 <li data-tone="no" data-state="Nobody can log in"><div class="step"><p class="when">Thursday, 03:01</p><h3>Nobody can log in</h3><p class="soft">It throws the list away again, and now it trusts no key at all. The change that caused this was three days ago.</p><dl class="inside"><div><dt>Keys in the list</dt><dd class="pq">RSA and quantum-safe</dd></div><div><dt>Keys the app remembers</dt><dd class="no">Nothing</dd></div><div><dt>Normal RSA login</dt><dd class="no new">Refused</dd></div></dl></div></li>
-<li data-tone="ok" data-state="Live app is safe"><div class="step"><p class="when">Back on Monday</p><h3>QuantumShift finds it first</h3><p class="soft">It makes the same change on a test copy, notices that the app never used the new list, and asks you to restart it.</p><dl class="inside"><div><dt>Login to the test copy</dt><dd class="no new">Refused</dd></div><div><dt>Login to your live app</dt><dd class="ok">Accepted</dd></div></dl><p class="small">PyJWT 2.3.0 and 2.4.0 failed this way in our test. Versions 2.5.0 and 2.15.1 passed.</p><a class="button primary" href="#/lockout">Break a sample app yourself</a></div></li>
+<li data-tone="ok" data-state="Live app is safe"><div class="step"><p class="when">Back on Monday</p><h3>QuantumShift finds it first</h3><p class="soft">It makes the same change on a test copy on Monday, sees that the app never used the new list, and asks you to restart the copy.</p></div></li>
 </ol>
+</div>
+</div></section>
+
+<section class="found" id="found">
+<div class="found-stage"><canvas class="flood" id="found-flood" aria-hidden="true"></canvas>
+<div class="wrap found-text" id="found-text">
+<h2>The copy breaks. Your app doesn’t.</h2>
+<dl>
+<div><dt>Login to the test copy</dt><dd><span>Refused</span><canvas id="word-refused" aria-hidden="true"></canvas></dd></div>
+<div><dt>Login to your live app</dt><dd><span>Accepted</span><canvas id="word-accepted" aria-hidden="true"></canvas></dd></div>
+</dl>
+<div class="found-foot"><p>PyJWT 2.3.0 and 2.4.0 failed this way in our test. Versions 2.5.0 and 2.15.1 passed.</p><a class="button dark big" href="#/lockout">Break a sample app yourself</a></div>
+</div></div>
+</section>
+
+<section class="band three-apps" id="apps"><canvas id="home-field" aria-hidden="true"></canvas><div class="wrap stack">
+<div class="intro" data-r="0">
+<h2>Add one key. Who can still log in?</h2>
+<p class="soft">Three made‑up apps read the same key list. Choose a stage and see what each one does with the new key.</p>
+</div>
+<div class="panel" data-r="1">
+<div class="tabs" id="stages" role="group" aria-label="Stage of the change"></div>
+<div class="desk">
+<div class="keys">
+<div class="key-names">
+<div><b class="rsa">RSA key</b><code>256 bytes</code><span id="rsa-role"></span></div>
+<div><b class="pq">Quantum-safe key</b><code>ML-DSA-44, 1,312 bytes</code><span id="pq-role"></span></div>
+</div>
+<canvas id="home-keys" role="img" aria-label="Two test keys as blocks of small cubes. The RSA key has 256 cubes and the quantum-safe key has 1,312."></canvas>
+<p class="small">Two real test public keys, drawn to scale. One cube is one byte.</p>
+</div>
+<div class="trio" id="home-apps" aria-live="polite"></div>
+</div>
 </div>
 </div></section>
 
@@ -127,36 +147,37 @@
 </div>
 </div></section>
 
-<section class="band" id="how"><div class="wrap stack">
-<h2 data-r="0">Check, fix, then switch</h2>
-<div class="three">
-<div data-r="1">
+<section class="pile" id="how">
+<h2 class="unseen">Check, fix, then switch</h2>
+<div class="card cream"><canvas class="edge" data-edge="rsa" aria-hidden="true"></canvas><div class="wrap">
+<h3><span class="unseen">Check</span><canvas id="word-check" aria-hidden="true"></canvas></h3>
+<div class="card-foot">
+<div><p>Point a test copy of your app at QuantumShift. It adds a quantum-safe key and tries real logins. Your app can use any programming language.</p><a class="button dark big" href="#/check">Open the check screen</a></div>
 <div class="panel sketch mono" aria-hidden="true">
 <div><p>RSA login<b class="ok">200</b></p><div class="run full rsa"><i class="pulse"></i></div></div>
 <div><p>RSA login, new key added<b class="no">401</b></p><div class="run half rsa later"><i class="pulse"></i></div></div>
 <div><p>Quantum-safe login<b class="no">401</b></p><div class="run half pq last"><i class="pulse"></i></div></div>
 </div>
-<h3>Check</h3>
-<p class="soft">Point a test copy of your app at QuantumShift. It adds a quantum-safe key and tries real logins. Your app can use any programming language.</p>
-<a class="more" href="#/check">Open the check screen</a>
 </div>
-<div data-r="3">
-<div class="panel sketch list mono" aria-hidden="true"><p class="quiet">Key list</p><p class="rsa">&nbsp; RSA &nbsp;RS256</p><p class="pq" data-r="8">+ AKP &nbsp;ML-DSA-44</p><p class="no" data-r="13">Report service rejects the whole list</p></div>
-<h3>Fix</h3>
-<p class="soft">Read a short report. It names the first login that failed, the likely cause and what to change. Run it again to confirm.</p>
-<a class="more" href="#/sample">See a sample report</a>
+</div></div>
+<div class="card violet"><canvas class="edge" data-edge="pq" aria-hidden="true"></canvas><div class="wrap">
+<h3><span class="unseen">Fix</span><canvas id="word-fix" aria-hidden="true"></canvas></h3>
+<div class="card-foot">
+<div><p>Read a short report. It names the first login that failed, the likely cause and what to change. Run it again to confirm.</p><a class="button dark big" href="#/sample">See a sample report</a></div>
+<div class="panel sketch list mono" aria-hidden="true"><p class="quiet">Key list</p><p class="rsa">&nbsp; RSA &nbsp;RS256</p><p class="pq">+ AKP &nbsp;ML-DSA-44</p><p class="no">Report service rejects the whole list</p></div>
 </div>
-<div data-r="5">
+</div></div>
+<div class="card"><canvas class="edge" data-edge="ground" aria-hidden="true"></canvas><div class="wrap">
+<h3><span class="unseen">Switch</span><canvas id="word-switch" aria-hidden="true"></canvas></h3>
+<div class="card-foot">
+<div><p>Get a schedule for adding the new key, switching to it and removing the old one, with a way back at every step.</p><a class="button primary big" href="#/switch">Plan a switch</a></div>
 <div class="panel sketch" aria-hidden="true">
-<div><b class="rsa">RSA key</b><div class="lane-rsa" data-x="7"><i></i><i></i></div></div>
-<div><b class="pq">Quantum-safe key</b><div class="lane-pq" data-x="12"><i></i><i></i></div></div>
-</div>
-<h3>Switch</h3>
-<p class="soft">Get a schedule for adding the new key, switching to it and removing the old one, with a way back at every step.</p>
-<a class="more" href="#/switch">Plan a switch</a>
+<div><b class="rsa">RSA key</b><div class="lane-rsa" data-x="3"><i></i><i></i></div></div>
+<div><b class="pq">Quantum-safe key</b><div class="lane-pq" data-x="8"><i></i><i></i></div></div>
 </div>
 </div>
-</div></section>
+</div></div>
+</section>
 
 <section class="band" id="need"><div class="wrap split">
 <div data-r="0">
@@ -182,9 +203,9 @@
 </dl>
 </div></section>
 
-<section class="closing"><canvas class="edge" id="closing-edge" aria-hidden="true"></canvas><div class="wrap">
+<section class="closing"><canvas class="edge" data-edge="pq" aria-hidden="true"></canvas><div class="wrap">
 <div data-r="0"><h2>Start with one app</h2><p>Choose the oldest app that accepts your logins. It is the most likely to break.</p></div>
-<a class="button dark" href="#/check">Check my app</a>
+<a class="button dark big" href="#/check">Check my app</a>
 </div></section>
 </main>
 
@@ -297,7 +318,7 @@
 <div class="save"><p class="soft">These times are an estimate from the two numbers you entered. QuantumShift has not tested them on your setup. Add a few minutes if your servers’ clocks differ.</p><button class="button primary" type="button" id="save-plan">Save plan</button></div>
 </div>
 </main>
-<footer><div class="wrap foot">
+<footer><div class="sign" data-view="home"><canvas id="sign" aria-hidden="true"></canvas></div><div class="wrap foot">
 <span class="brand"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</span>
 <span>Built for the GeeksforGeeks Build with Codex challenge</span>
 <a class="maker" href="https://github.com/Sanidhya77" target="_blank" rel="noopener"><svg class="brand-icon" aria-hidden="true"><use href="#github"/></svg>Made by Sanidhya77</a>

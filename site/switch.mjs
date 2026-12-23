@@ -1,6 +1,7 @@
 // The Switch screen. The clock, the lanes and the words all come from plan.mjs.
 import { $, el, saveFile } from './dom.mjs';
-import { blocks, field, pqBlock, rsaBlock, still } from './motion.mjs';
+import { field, still } from './motion.mjs';
+import { blocks, pqBlock, rsaBlock } from './blocks.mjs';
 import { pqBytes, rsaBytes } from './keys.mjs';
 import { store } from './store.mjs';
 import { cacheTimes, clock, duration, loginTimes, markdown, minuteAt, moments, placeOf, signAt, stateAt, steps } from './plan.mjs';
