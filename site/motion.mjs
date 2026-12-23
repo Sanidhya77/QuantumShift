@@ -146,35 +146,35 @@ export function field(cv, kind, get) {
     },
   };
 }
-/* Elements marked data-r rise in, data-x lines draw from the left. Nothing is hidden if this never runs. */
+/* Elements marked data-r come in from the side that the reader scrolls towards, every time. data-x lines draw from the left once. Nothing is hidden if this never runs. */
 export function reveal(root) {
   if (!root || still()) return () => {};
-  const io = new IntersectionObserver((es) =>
-    es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      const el = e.target,
-        line = el.hasAttribute('data-x'),
-        delay = 70 * Number(el.getAttribute(line ? 'data-x' : 'data-r') || 0);
-      if (line)
-        el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-          duration: 900,
-          delay,
-          easing: 'cubic-bezier(.2,.7,.1,1)',
-          fill: 'backwards',
-        });
-      else
-        el.animate(
-          [
-            { opacity: 0, transform: 'translateY(22px)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          { duration: 750, delay, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' },
-        );
-    }),
-  );
-  root.querySelectorAll('[data-r],[data-x]').forEach((el) => io.observe(el));
-  return () => io.disconnect();
+  const easing = 'cubic-bezier(.2,.7,.1,1)', seen = new WeakSet();
+  let last = scrollY, up = false;
+  const turn = () => {
+    if (scrollY !== last) up = scrollY < last;
+    last = scrollY;
+  };
+  addEventListener('scroll', turn, { passive: true });
+  const io = new IntersectionObserver((entries) => {
+    turn();
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      const line = target.hasAttribute('data-x'), again = seen.has(target), order = Number(target.getAttribute(line ? 'data-x' : 'data-r') || 0);
+      seen.add(target);
+      if (line) {
+        io.unobserve(target);
+        target.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 900, delay: 70 * order, easing, fill: 'backwards' });
+      } else {
+        target.animate([{ opacity: 0, transform: 'translateY(' + (up ? -34 : 34) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay: again ? 0 : 70 * order, easing, fill: 'backwards' });
+      }
+    }
+  });
+  root.querySelectorAll('[data-r],[data-x]').forEach((node) => io.observe(node));
+  return () => {
+    io.disconnect();
+    removeEventListener('scroll', turn);
+  };
 }
 export const swap = (el) => {
   if (el && !still())

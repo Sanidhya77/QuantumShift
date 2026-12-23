@@ -60,7 +60,7 @@
 <p class="small">Two real test public keys, drawn to scale. One cube is one byte.</p>
 </div>
 <div class="apps">
-<div id="home-apps" aria-live="polite"></div>
+<div class="trio" id="home-apps" aria-live="polite"></div>
 <p class="small">Three made-up apps. Choose a stage above to see who can still log in.</p>
 </div>
 </div>
@@ -75,13 +75,14 @@
 <div class="tale">
 <div class="stage"><canvas id="story-scene" role="img" aria-label="An app, its key list and people logging in. As you read on, a quantum-safe key joins the list, the app fails to read it, restarts, and refuses every login."></canvas>
 <p class="story-clock" id="story-clock" aria-hidden="true"></p><div id="story-chip" aria-hidden="true"></div></div>
+<div class="rail" id="story-rail" aria-hidden="true"><i></i></div>
 <ol class="steps-text" id="story-steps">
-<li data-when="Monday, 10:00" data-tone="ok" data-state="Logins work"><p class="when">Monday, 10:00</p><h3>Everything works</h3><p class="soft">Your server signs each login with an RSA key. Your app remembers the list of keys it trusts, and lets people in.</p></li>
-<li data-when="Monday, 10:05" data-tone="ok" data-state="Logins work"><p class="when">Monday, 10:05</p><h3>You add a quantum-safe key</h3><p class="soft">It joins the list beside the RSA key. You don’t sign with it yet, so nothing should change.</p></li>
-<li data-when="Monday, 10:06" data-tone="ok" data-state="Logins still work"><p class="when">Monday, 10:06</p><h3>The app quietly says no</h3><p class="soft">It fetches the new list, finds a kind of key it doesn’t know and throws the whole list away. It still remembers the RSA key, so logins work and no alarm goes off.</p></li>
-<li data-when="Thursday, 03:00" data-tone="un" data-state="Restarting"><p class="when">Thursday, 03:00</p><h3>Then the app restarts</h3><p class="soft">It could be an update or a crash. The app forgets the RSA key and has to read the list again.</p></li>
-<li data-when="Thursday, 03:01" data-tone="no" data-state="Nobody can log in"><p class="when">Thursday, 03:01</p><h3>Nobody can log in</h3><p class="soft">It throws the list away again, and now it trusts no key at all. Even normal RSA logins are refused. The change that caused this was three days ago.</p></li>
-<li data-when="Back on Monday" data-tone="ok" data-state="Live app is safe"><p class="when">Back on Monday</p><h3>QuantumShift finds it first</h3><p class="soft">It makes the same change on a test copy, notices that the app never used the new list, and asks you to restart it. Only the test copy breaks.</p><p class="small">PyJWT 2.3.0 and 2.4.0 failed this way in our test. Versions 2.5.0 and 2.15.1 passed.</p><a class="button primary" href="#/lockout">Break a sample app yourself</a></li>
+<li data-tone="ok" data-state="Logins work"><div class="step"><p class="when">Monday, 10:00</p><h3>Everything works</h3><p class="soft">Your server signs each login with an RSA key. Your app remembers the list of keys it trusts, and lets people in.</p><dl class="inside"><div><dt>Keys in the list</dt><dd class="rsa">RSA</dd></div><div><dt>Keys the app remembers</dt><dd class="rsa">RSA</dd></div><div><dt>Normal RSA login</dt><dd class="ok">Accepted</dd></div></dl></div></li>
+<li data-tone="ok" data-state="Logins work"><div class="step"><p class="when">Monday, 10:05</p><h3>You add a quantum-safe key</h3><p class="soft">It joins the list beside the RSA key. You don’t sign with it yet, so nothing should change.</p><dl class="inside"><div><dt>Keys in the list</dt><dd class="pq new">RSA and quantum-safe</dd></div><div><dt>Keys the app remembers</dt><dd class="rsa">RSA</dd></div><div><dt>Normal RSA login</dt><dd class="ok">Accepted</dd></div></dl></div></li>
+<li data-tone="ok" data-state="Logins still work"><div class="step"><p class="when">Monday, 10:06</p><h3>The app quietly says no</h3><p class="soft">It fetches the new list, finds a kind of key it doesn’t know and throws the whole list away. No alarm goes off.</p><dl class="inside"><div><dt>Keys in the list</dt><dd class="pq">RSA and quantum-safe</dd></div><div><dt>Keys the app remembers</dt><dd class="un new">RSA, from the old list</dd></div><div><dt>Normal RSA login</dt><dd class="ok">Still accepted</dd></div></dl></div></li>
+<li data-tone="un" data-state="Restarting"><div class="step"><p class="when">Thursday, 03:00</p><h3>Then the app restarts</h3><p class="soft">It could be an update or a crash. The app forgets the RSA key and has to read the list again.</p><dl class="inside"><div><dt>Keys in the list</dt><dd class="pq">RSA and quantum-safe</dd></div><div><dt>Keys the app remembers</dt><dd class="no new">Nothing</dd></div><div><dt>Normal RSA login</dt><dd class="un new">No answer yet</dd></div></dl></div></li>
+<li data-tone="no" data-state="Nobody can log in"><div class="step"><p class="when">Thursday, 03:01</p><h3>Nobody can log in</h3><p class="soft">It throws the list away again, and now it trusts no key at all. The change that caused this was three days ago.</p><dl class="inside"><div><dt>Keys in the list</dt><dd class="pq">RSA and quantum-safe</dd></div><div><dt>Keys the app remembers</dt><dd class="no">Nothing</dd></div><div><dt>Normal RSA login</dt><dd class="no new">Refused</dd></div></dl></div></li>
+<li data-tone="ok" data-state="Live app is safe"><div class="step"><p class="when">Back on Monday</p><h3>QuantumShift finds it first</h3><p class="soft">It makes the same change on a test copy, notices that the app never used the new list, and asks you to restart it.</p><dl class="inside"><div><dt>Login to the test copy</dt><dd class="no new">Refused</dd></div><div><dt>Login to your live app</dt><dd class="ok">Accepted</dd></div></dl><p class="small">PyJWT 2.3.0 and 2.4.0 failed this way in our test. Versions 2.5.0 and 2.15.1 passed.</p><a class="button primary" href="#/lockout">Break a sample app yourself</a></div></li>
 </ol>
 </div>
 </div></section>
@@ -163,7 +164,7 @@
 <p class="quiet">It depends on who signs your logins.</p>
 <div class="choices" id="needs" role="group" aria-label="Who signs your logins?"></div>
 </div>
-<div class="panel wide answer" data-r="2"><div id="need-answer" aria-live="polite">
+<div class="panel wide answer clip" data-r="2"><canvas id="need-scene" role="img" aria-label="A login travels from the place that signs it to your app. A dashed line goes around what you run yourself."></canvas><div id="need-answer" aria-live="polite">
 <h3></h3>
 <p class="soft"></p>
 <p class="rule"><b class="pq">Do this now:</b> <span></span></p>
@@ -171,8 +172,9 @@
 </div></section>
 
 <section class="band" id="touch"><div class="wrap split">
-<h2 data-r="0">What it touches, and what it leaves alone</h2>
-<dl class="facts wide narrow">
+<div class="touch"><h2 data-r="0">What it touches, and what it leaves alone</h2>
+<canvas id="touch-scene" role="img" aria-label="QuantumShift and a test copy of your app exchange logins inside this computer. Your live app stands outside, and nothing reaches it."></canvas></div>
+<dl class="facts wide narrow" id="touch-facts">
 <div data-r="1"><dt>Your keys</dt><dd>Never asked for. QuantumShift makes throwaway test keys.</dd></div>
 <div data-r="2"><dt>Your live app</dt><dd>Never changed. You run the check on a test copy.</dd></div>
 <div data-r="3"><dt>Your network</dt><dd>Test logins travel between QuantumShift and the test copy on your computer.</dd></div>
@@ -180,7 +182,7 @@
 </dl>
 </div></section>
 
-<section class="closing"><div class="wrap">
+<section class="closing"><canvas class="edge" id="closing-edge" aria-hidden="true"></canvas><div class="wrap">
 <div data-r="0"><h2>Start with one app</h2><p>Choose the oldest app that accepts your logins. It is the most likely to break.</p></div>
 <a class="button dark" href="#/check">Check my app</a>
 </div></section>

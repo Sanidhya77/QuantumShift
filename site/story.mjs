@@ -1,23 +1,13 @@
 // "The lockout nobody sees coming": a scene that follows the reader through six steps.
 // Everything is built from small cubes. Time moves the logins, and scrolling moves the story.
-import { COL, clamp, mix, play, rgb, still } from './motion.mjs';
-
-const smooth = (from, to, v) => { const k = clamp((v - from) / (to - from)); return k * k * (3 - 2 * k); };
-const chance = (i, seed) => { const v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); };
+import { COL, clamp, mix, play, still } from './motion.mjs';
+import { chance, grey, ink, path, slab, smooth, stream, view } from './iso.mjs';
 
 // Where things stand. The two axes run to the right and up, and to the right and down.
 const app = { x: 3, z: 3, half: 5 };
 const list = { rsa: { x: 0, z: -13 }, pq: { x: 7, z: -13 } };
-const door = app.x - app.half, road = -17, travel = 2.6, every = 0.86;
+const door = app.x - app.half, road = -17;
 
-function slab([nx, ny, nz], cx, cy, cz) {
-  const cubes = [];
-  for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) {
-    const i = cubes.length;
-    cubes.push({ i, x: cx + x - (nx - 1) / 2, y: cy + y, z: cz + z - (nz - 1) / 2, tone: 0.5 + 0.5 * chance(i, 3), far: chance(i, 5), side: chance(i, 7) - 0.5, lift: chance(i, 9) });
-  }
-  return cubes;
-}
 const rsaKey = slab([4, 2, 4], list.rsa.x, 0.5, list.rsa.z), pqKey = slab([5, 5, 5], list.pq.x, 0.5, list.pq.z);
 const memory = slab([4, 2, 4], app.x, 4, app.z), copyRsa = slab([3, 1, 3], 0, 0, 0), copyPq = slab([3, 3, 3], 0, 0, 0);
 const wall = [];
@@ -57,29 +47,17 @@ export function story(canvas, progress) {
     turnX += (aimX - turnX) * 0.06;
     turnY += (aimY - turnY) * 0.06;
     const now = moment(shown);
-    const angle = 0.72 + (quiet ? 0 : Math.sin(t * 0.25) * 0.05) + turnX * 0.3, tilt = 0.56 + turnY * 0.16;
-    const ca = Math.cos(angle), sa = Math.sin(angle), ct = Math.cos(tilt), st = Math.sin(tilt);
-    const unit = Math.min(w / 29, h / 25), ox = w * 0.5 - unit * 0.6, oy = h * 0.5 + unit * (w < 480 ? 4 : 2.2);
-    const flat = (X, Y, Z) => { const a = X * ca + Z * sa, b = -X * sa + Z * ca; return [ox + a * unit, oy - (Y * ct - b * st) * unit, Y * st + b * ct]; };
-
-    const cubes = [];
-    const cube = (X, Y, Z, size, color, light) => { if (light > 0.02 && size > 0.02) cubes.push([...flat(X, Y, Z), size, color, light]); };
-    const line = (a, b, color, light, dash) => {
-      x.strokeStyle = rgb(color, light);
-      x.setLineDash(dash ?? []);
-      x.beginPath();
-      x.moveTo(...flat(...a).slice(0, 2));
-      x.lineTo(...flat(...b).slice(0, 2));
-      x.stroke();
-    };
+    const angle = 0.72 + (quiet ? 0 : Math.sin(t * 0.25) * 0.05 + (shown - 3) * 0.045) + turnX * 0.3, tilt = 0.56 + turnY * 0.16;
+    const unit = Math.min(w / 29, h / 25), v = view(x, w * 0.5 - unit * 0.6, h * 0.5 + unit * (w < 480 ? 4 : 2.2), unit, angle, tilt);
+    const { cube, line } = v;
 
     // The road to the door, and the line that the app reads the key list through.
     x.lineWidth = 1.5;
-    line([road, 0, app.z], [door - 0.8, 0, app.z], [107, 119, 142], 0.55, [3, 7]);
-    line([app.x, 0, list.rsa.z + 3.5], [app.x, 0, app.z - 6], [107, 119, 142], 0.55, [3, 7]);
+    line([road, 0, app.z], [door - 0.8, 0, app.z], path, 0.55, [3, 7]);
+    line([app.x, 0, list.rsa.z + 3.5], [app.x, 0, app.z - 6], path, 0.55, [3, 7]);
 
     // The app: a low wall, a door and a floor of small lights that go out when it restarts.
-    const shell = mix(COL.pq, [167, 177, 194], now.testing * 0.75), trouble = !now.lets && !now.down && shown < 5.05 ? 1 : 0;
+    const shell = mix(COL.pq, grey, now.testing * 0.75), trouble = !now.lets && !now.down && shown < 5.05 ? 1 : 0;
     for (const [X, Y, Z] of wall) cube(X, Y, Z, 0.9, mix(shell, COL.no, trouble * 0.8), (Y ? 0.75 : 0.5) * (1 - now.dark * 0.72));
     for (const [X, Z, row, own] of lights) {
       const off = clamp((now.dark * 1.5 - row) * 4), blink = quiet ? 0.4 : 0.5 + 0.5 * Math.sin(t * (1 + own * 2) + own * 40);
@@ -112,22 +90,7 @@ export function story(canvas, progress) {
     }
 
     // Logins on the road. They glow green inside, or break at the door.
-    const clock = quiet ? 5.1 : t;
-    for (let j = Math.floor((clock - travel - 1.6) / every); j <= Math.floor(clock / every); j++) {
-      const age = clock - j * every;
-      if (j < 0 || age < 0 || age > travel + 1.5) continue;
-      const pq = now.testing > 0.5 && ((j % 6) + 6) % 6 === 2, color = pq ? COL.pq : COL.rsa;
-      if (age < travel) {
-        const X = road + (door - 0.6 - road) * (age / travel), appear = clamp(age * 3);
-        for (let c = 0; c < 3; c++) cube(X - c * 1.05, 0.1, app.z, 0.86 - c * 0.12, color, (0.95 - c * 0.25) * appear);
-      } else if (now.lets) {
-        const after = (age - travel) / 1.5, X = door - 0.6 + 5.6 * Math.min(1, after * 1.8);
-        for (let c = 0; c < 3; c++) cube(X - c * 1.05, 0.1, app.z, 0.86 - c * 0.12, mix(color, COL.ok, clamp(after * 5)), (0.95 - c * 0.2) * (1 - after));
-      } else {
-        const after = (age - travel) / 1.5, fall = after * after;
-        for (let c = 0; c < 12; c++) cube(door - 1 - (1 + 7 * chance(c + j * 13, 2)) * after, 0.3 + 5.5 * chance(c + j * 13, 4) * after - 6 * fall, app.z + (chance(c + j * 13, 6) - 0.5) * 7 * after, 0.56 * (1 - after), COL.no, 0.95 * (1 - fall));
-      }
-    }
+    stream(v, { from: road, door, z: app.z, clock: quiet ? 5.1 : t + shown * 4, color: j => now.testing > 0.5 && ((j % 6) + 6) % 6 === 2 ? COL.pq : COL.rsa, passes: now.lets });
 
     // Six results stand in front of the test copy, in the order of the real check.
     outcomes.forEach((name, i) => {
@@ -141,28 +104,14 @@ export function story(canvas, progress) {
     x.lineWidth = 1.25;
     for (const [a, b] of [[[-1, 0, -1], [1, 0, -1]], [[1, 0, -1], [1, 0, 1]], [[1, 0, -1], [1, 1, -1]]]) line(corner(...a), corner(...b), frame, faint, [4, 5]);
 
-    cubes.sort((a, b) => a[2] - b[2]);
-    const corners = (size, faces) => faces.map(points => points.map(([a, b, c]) => { const [X, Y] = flat(a * size / 2, b * size / 2, c * size / 2); return [X - ox, Y - oy]; }));
-    const cache = new Map();
-    for (const [X, Y, , size, color, light] of cubes) {
-      const key = Math.round(size * 50);
-      if (!cache.has(key)) cache.set(key, corners(key / 50, [[[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [-1, 1, -1], [-1, 1, 1], [-1, -1, 1]], [[-1, -1, 1], [-1, 1, 1], [1, 1, 1], [1, -1, 1]]]));
-      cache.get(key).forEach((points, i) => {
-        x.fillStyle = rgb(color, clamp(light) * [1, 0.74, 0.5][i]);
-        x.beginPath();
-        points.forEach(([a, b], n) => x[n ? 'lineTo' : 'moveTo'](X + a, Y + b));
-        x.fill();
-      });
-    }
+    v.paint();
     for (const [a, b] of [[[-1, 0, -1], [-1, 0, 1]], [[-1, 0, 1], [1, 0, 1]], [[-1, 0, -1], [-1, 1, -1]], [[-1, 0, 1], [-1, 1, 1]], [[1, 0, 1], [1, 1, 1]], [[-1, 1, -1], [1, 1, -1]], [[1, 1, -1], [1, 1, 1]], [[1, 1, 1], [-1, 1, 1]], [[-1, 1, 1], [-1, 1, -1]]]) line(corner(...a), corner(...b), frame, faint, [4, 5]);
-    x.setLineDash([]);
 
     // Names, so that nobody has to guess what the blocks are.
     const small = w < 480;
     x.font = '600 ' + (small ? 12 : 14) + 'px Archivo, sans-serif';
     x.textAlign = 'center';
-    const label = (text, at, color, light = 1) => { if (light < 0.03) return; const [X, Y] = flat(...at); x.fillStyle = rgb(color, light); x.fillText(text, Math.max(x.measureText(text).width / 2 + 4, Math.min(w - x.measureText(text).width / 2 - 4, X)), Y); };
-    const ink = [238, 241, 246];
+    const label = (text, at, color, light = 1) => v.label(text, at, color, light, w);
     label('Key list', [list.rsa.x - 0.5, 4, list.rsa.z], ink);
     label('Quantum-safe key', [list.pq.x + 0.5, 7.4, list.pq.z], COL.pq, now.added);
     label('Your app', [app.x + 3.2, 0, app.z + 9.4], ink, 1 - clamp(now.testing * 2));
@@ -174,19 +123,31 @@ export function story(canvas, progress) {
 }
 
 // Reads how far the reader is: 2.5 means half way through the third step.
-export function follow(steps, onStep) {
-  const line = () => matchMedia('(max-width: 900px)').matches ? 0.74 : 0.5;
+// Also tells the page how far each step has come in and gone out, so that the words move both ways with the scroll.
+export function follow(steps, onStep, onMove) {
+  const narrow = matchMedia('(max-width: 900px)');
   let current = -1;
   const progress = () => {
-    const at = innerHeight * line();
+    const at = innerHeight * (narrow.matches ? 0.74 : 0.5);
     let p = 0;
     steps.forEach((step, i) => { const box = step.getBoundingClientRect(); if (box.top <= at) p = i + clamp((at - box.top) / box.height, 0, 0.999); });
     // Without motion, each step shows its most telling picture.
     return still() ? Math.floor(p) + [0.95, 0.95, 0.6, 0.45, 0.95, 0.95][Math.floor(p)] : p;
   };
-  const check = () => { const step = Math.floor(progress()); if (step !== current) { current = step; onStep(step); } };
+  const check = () => {
+    // The place where a step stays while its scene plays. It lets the whole step pass before it fades.
+    const p = progress(), step = Math.floor(p), first = steps[0].firstElementChild, late = narrow.matches ? 0.4 : 0, top = parseFloat(getComputedStyle(first).top) - 8;
+    for (const node of steps) {
+      const box = node.firstElementChild.getBoundingClientRect(), quiet = still();
+      node.style.setProperty('--in', quiet ? 1.5 : clamp((innerHeight * 0.98 - box.top) / (innerHeight * 0.42), 0, 1.5).toFixed(3));
+      node.style.setProperty('--out', quiet ? 0 : clamp(((top - box.top) / box.height - late) / (0.75 - late * 0.6)).toFixed(3));
+    }
+    onMove(p / steps.length);
+    if (step !== current) { current = step; onStep(step); }
+  };
   addEventListener('scroll', check, { passive: true });
   addEventListener('resize', check);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', check);
   check();
   return progress;
 }

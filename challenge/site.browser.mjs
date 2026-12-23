@@ -73,6 +73,17 @@ try {
       seen.push(await clock());
     }
     assert.deepEqual(seen,['Monday, 10:00: Logins work','Monday, 10:05: Logins work','Monday, 10:06: Logins still work','Thursday, 03:00: Restarting','Thursday, 03:01: Nobody can log in','Back on Monday: Live app is safe']);
+    // The story also plays backwards, and the words of a step stay beside its scene.
+    const reached = () => $('#story-rail b').evaluateAll(nodes=>nodes.map(node=>node.className).join(' ').trim());
+    assert.equal(await reached(),'ok ok ok un no ok');
+    await $('#story-steps li').nth(2).evaluate(step=>step.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.waitForFunction(()=>document.querySelectorAll('#story-steps li')[2].classList.contains('on'));
+    assert.equal(await reached(),'ok ok ok');
+    const box = await $('#story-steps .on .step').boundingBox();
+    assert.ok(box.y>=0 && box.y+box.height<=900,'the whole step is on screen');
+    // The lit row under "What it touches" follows the reader in both directions.
+    const lit = async n => { await $('#touch-facts > div').nth(n).evaluate(row=>row.scrollIntoView({block:'center',behavior:'instant'})); await page.waitForFunction(n=>document.querySelectorAll('#touch-facts > div')[n].className==='on',n); };
+    for (const n of [0,2,1]) await lit(n);
     await $('text=Break a sample app yourself').click();
     await $('#restart').waitFor();
     assert.equal(new URL(page.url()).hash,'#/check');

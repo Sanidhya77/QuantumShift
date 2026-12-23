@@ -67,7 +67,7 @@ h3{font-size:23px;line-height:1.25}
 .intro{display:flex;flex-wrap:wrap;gap:14px 64px;align-items:baseline}
 .intro h2{flex:1 1 400px}
 .intro p{flex:1.15 1 460px;min-width:0}
-.hero-home{position:relative;overflow:hidden}
+.hero-home{position:relative;overflow:hidden;overflow:clip}
 #home-field{position:absolute;left:0;bottom:0;width:100%;height:430px;-webkit-mask-image:linear-gradient(transparent,#000 38%);mask-image:linear-gradient(transparent,#000 38%)}
 .hero-home .wrap{position:relative;padding-top:64px;padding-bottom:104px;gap:48px 64px}
 .pitch{display:flex;flex-direction:column;gap:24px;padding-top:clamp(0px,3vw,36px)}
@@ -84,20 +84,25 @@ h3{font-size:23px;line-height:1.25}
 .key-names>*>*{display:block}
 .key-names code{font-size:13px;color:var(--quiet)}
 .key-names span{font-size:15px}
-#home-keys{width:100%;height:clamp(230px,24vw,300px)}
+#home-keys{width:100%;height:clamp(190px,min(24vw,29vh),300px)}
+.hero-home .tabs{position:sticky;top:0;z-index:1;background:var(--panel);border-radius:6px 6px 0 0}
 .apps{padding:0 var(--inset) 12px}
 .apps .small{padding:10px 0 8px;border-top:1px solid var(--line)}
-.app{display:flex;align-items:center;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
-.app>:first-child{flex:0 1 218px;min-width:0;line-height:1.4}
-.app .small{display:block;padding:0;border:0;font-size:15px}
-.app .state{flex:none;min-width:108px;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:16px;font-weight:600}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.app{display:flex;flex-direction:column;padding:6px 12px 16px;border-left:1px solid var(--line)}
+.app:first-child{border:0;padding-left:0}
+.app:last-child{padding-right:0}
+.app canvas{width:100%;height:clamp(132px,12vw,164px)}
+.app>div{flex:1;line-height:1.35}
+.app b{display:block}
+.app .small{display:block;padding:2px 0 0;border:0;font-size:15px}
+.app .state{display:flex;align-items:center;gap:8px;padding-top:10px;font-size:16px;font-weight:600}
 .run{flex:1 1 24px;min-width:0;height:12px;position:relative;--reach:100%;--stop:transparent;color:var(--rsa)}
 .run.pq{color:var(--pq)}
 .run::before{content:'';position:absolute;left:0;right:0;top:5px;height:2px;background:var(--line)}
 .run::after{content:'';position:absolute;left:calc(var(--reach) - 3px);top:0;width:3px;height:12px;background:var(--stop)}
 .run.half{--reach:50%;--stop:var(--no)}
 .run.full{--stop:var(--ok)}
-.app .run.full{--stop:transparent}
 .pulse{position:absolute;left:0;right:calc(100% - var(--reach,100%));top:0;bottom:0}
 .pulse::before{content:'';position:absolute;top:50%;left:0;width:8px;height:8px;margin-top:-4px;background:currentColor;animation:run 2.6s linear infinite;animation-delay:var(--wait,0s)}
 .burst{position:absolute;top:50%;left:var(--reach);width:4px;height:4px;margin:-2px 0 0 -4px;opacity:0;color:var(--no);animation:burst 2.6s linear infinite;animation-delay:var(--wait,0s)}
@@ -111,8 +116,8 @@ h3{font-size:23px;line-height:1.25}
 .choices button::before{content:'';width:12px;height:12px;flex:none;border:2px solid var(--edge);transition:background .25s,border-color .25s}
 .choices button:hover,.choices [aria-pressed=true]{color:#fff}
 .choices [aria-pressed=true]::before{background:var(--pq);border-color:var(--pq)}
-.answer{padding:clamp(24px,3.4vw,44px);display:flex;flex-direction:column;justify-content:center;min-height:362px}
-.answer>div{display:flex;flex-direction:column;gap:18px}
+.answer>div{display:flex;flex-direction:column;gap:14px;min-height:262px;padding:22px clamp(20px,2.8vw,36px) 28px}
+#need-scene{width:100%;height:clamp(210px,21vw,270px);border-bottom:1px solid var(--line);background:var(--ground)}
 .answer h3{font-size:27px;line-height:1.18;letter-spacing:-.3px}
 .answer p{max-width:34em}
 .rule{border-top:1px solid var(--line);padding-top:18px}
@@ -130,6 +135,15 @@ h3{font-size:23px;line-height:1.25}
 .facts dd{flex:1 1 300px;min-width:0;max-width:46em;color:var(--soft)}
 .facts.narrow>div{gap:4px 24px}
 .facts.narrow dt{flex-basis:130px}
+.touch{position:sticky;top:0;align-self:flex-start;display:flex;flex-direction:column;gap:12px;padding-top:12px;background:var(--ground)}
+#touch-scene{width:100%;height:clamp(290px,30vw,390px)}
+#touch-facts>div{position:relative;padding:28px 0 28px 20px}
+#touch-facts>div::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--pq);transform:scaleY(0);transition:transform .45s cubic-bezier(.2,.7,.1,1)}
+#touch-facts .on::before{transform:none}
+#touch-facts dt,#touch-facts dd{transition:color .35s}
+#touch-facts dd{color:var(--quiet)}
+#touch-facts .on dt{color:var(--pq)}
+#touch-facts .on dd{color:var(--ink)}
 #risk .small{padding-bottom:14px}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:44px 40px}
 .three>div{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -146,7 +160,8 @@ h3{font-size:23px;line-height:1.25}
 .erode{display:block;width:100%;height:auto;aspect-ratio:3.4}
 .dates>div>div{padding:20px 24px 0 0}
 .dates strong{display:block;font-size:40px;font-weight:600;font-stretch:112%;letter-spacing:-.8px;line-height:1.1;padding-bottom:10px}
-.closing{background:var(--pq);color:var(--ground)}
+.closing{position:relative;margin-top:60px;background:var(--pq);color:var(--ground)}
+.edge{position:absolute;left:0;bottom:100%;width:100%;height:110px;pointer-events:none}
 .closing .wrap{display:flex;flex-wrap:wrap;gap:24px 64px;align-items:center;padding-top:56px;padding-bottom:56px}
 .closing .wrap>div{flex:1 1 440px;min-width:0}
 .closing p{font-size:18px;padding-top:8px}
@@ -158,19 +173,35 @@ h3{font-size:23px;line-height:1.25}
 footer{border-top:1px solid var(--line)}
 .foot{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding-top:24px;padding-bottom:24px;font-size:15px;color:var(--quiet)}
 
-/* The story. The picture stays in place while the text moves past it. */
-.tale{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:0 clamp(24px,4vw,56px)}
-.stage{grid-column:2;grid-row:1;position:sticky;top:0;height:100vh;height:100svh}
+/* The story. The picture and the words of a step stay in place for a while. --in and --out follow the scroll, in both directions. */
+.tale{display:grid;grid-template-columns:14px minmax(0,.8fr) minmax(0,1.2fr);gap:0 clamp(18px,2.4vw,32px)}
+.stage{grid-column:3;grid-row:1;position:sticky;top:0;height:100vh;height:100svh}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.steps-text{grid-column:1;grid-row:1}
-.steps-text li{position:relative;min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;opacity:.42;transition:opacity .35s}
-.steps-text .on{opacity:1}
-.steps-text h3{font-size:clamp(25px,2.7vw,34px);line-height:1.12;letter-spacing:-.5px}
-.steps-text .soft{font-size:18px}
-.steps-text .button{margin-top:8px}
-.when{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.story-clock{position:absolute;left:0;top:11vh;font-size:clamp(20px,2.4vw,30px);font-weight:600;font-stretch:112%;font-variant-numeric:tabular-nums}
-#story-chip{position:absolute;right:0;top:11vh}
+.story-clock{display:none}
+#story-chip{position:absolute;right:0;top:9vh}
+.rail{grid-column:1;grid-row:1;position:sticky;top:19vh;height:58vh;width:14px;display:flex;flex-direction:column;justify-content:space-between}
+.rail::before,.rail i{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--line)}
+.rail i{background:var(--pq);transform-origin:top;transform:scaleY(var(--far,0))}
+.rail b{position:relative;width:14px;height:14px;border:2px solid var(--edge);background:var(--ground);transition:background .3s,border-color .3s,transform .3s}
+.rail .ok{background:var(--ok);border-color:var(--ok)}.rail .un{background:var(--un);border-color:var(--un)}.rail .no{background:var(--no);border-color:var(--no);transform:scale(1.3)}
+.steps-text{grid-column:2;grid-row:1}
+.steps-text li{min-height:112vh}
+.step{position:sticky;top:19vh;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.step>*:not(h3),.step h3 span,.inside div{--k:clamp(0,(var(--in,1.5) - var(--d,.1))*2.4,1);opacity:calc(var(--k)*(1 - var(--out,0)));transform:translate3d(0,calc((1 - var(--k))*46px - var(--out,0)*34px),0)}
+.step h3{font-size:clamp(26px,2.7vw,35px);line-height:1.12;letter-spacing:-.5px}
+.step h3 span{display:inline-block}
+.step .soft{--d:.22;font-size:18px}
+.when{--d:0;color:var(--pq);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.inside{--d:.3;align-self:stretch;margin-top:8px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.inside div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:11px 16px;font-size:16px}
+.inside div+div{border-top:1px solid var(--line)}
+.inside div:nth-child(1){--d:.38}.inside div:nth-child(2){--d:.5}.inside div:nth-child(3){--d:.62}
+.inside dt{color:var(--quiet)}
+.inside dd{display:flex;align-items:center;gap:9px;font-weight:600}
+.inside dd::before{content:'';width:9px;height:9px;background:currentColor}
+.on .inside .new::before{animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 currentColor}70%,100%{box-shadow:0 0 0 9px transparent}}
+.step>.small{--d:.66}.step>.button{--d:.72;margin-top:2px}
 .story>.wrap{padding-bottom:0}
 
 /* Shared by Check, Fix and Switch */
@@ -377,13 +408,20 @@ input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var
 
 @media (max-width:900px){
   .tale{display:block}
-  .stage{height:46vh;height:46svh;margin:0 calc(var(--gutter)*-1);background:var(--ground);border-bottom:1px solid var(--line);z-index:2}
-  .story-clock,#story-chip{top:14px}
-  .story-clock{left:var(--gutter)}
+  .stage{height:46vh;height:46svh;margin:0 calc(var(--gutter)*-1);background:var(--ground);z-index:2}
+  .story-clock,#story-chip{display:block;top:14px}
+  .story-clock{position:absolute;left:var(--gutter);font-size:19px;font-weight:600;font-stretch:112%}
   #story-chip{right:var(--gutter)}
-  .steps-text li{min-height:62vh;padding:24px 0}
+  .rail{top:46vh;top:46svh;z-index:3;height:3px;width:auto;margin:0 calc(var(--gutter)*-1)}
+  .rail::before,.rail i{left:0;right:0;width:auto;height:3px}
+  .rail i{transform-origin:left;transform:scaleX(var(--far,0))}
+  .rail b{display:none}
+  .steps-text li{min-height:104vh;padding-top:26px}
+  .step{top:calc(46vh + 26px);top:calc(46svh + 26px)}
+  .step .when{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
-@media (max-width:860px){.hero .object{width:100%;opacity:.32}}
+@media (max-width:900px) and (max-height:700px){.touch{position:static}}
+@media (max-width:860px){.touch{z-index:1}.hero .object{width:100%;opacity:.32}}
 @media (max-width:760px){
   .row,.rows .row{grid-template-columns:minmax(0,1fr) auto;padding:10px 14px}
   .row .wire,.row .track{grid-column:1/-1;grid-row:2}
@@ -392,8 +430,13 @@ input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var
   .setup li{padding:6px 8px}
 }
 @media (max-width:560px){
-  .run:not(.sketch .run),.setup .ico{display:none}
-  .app>:first-child{flex:1 1 0}
+  .setup .ico{display:none}
+  .trio{grid-template-columns:minmax(0,1fr)}
+  .app,.app:first-child,.app:last-child{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:0 16px;padding:8px 0;border:0}
+  .app+.app{border-top:1px solid var(--line)}
+  .app canvas{grid-row:1/3;height:112px}
+  .app>div{align-self:end}
+  .app .state{align-self:start;padding-top:4px}
   .lines>div{grid-template-columns:64px minmax(0,1fr) auto;gap:0 10px}
   .lines>div>:nth-child(2){display:none}
   .lines>div>:nth-child(3){grid-column:2}
