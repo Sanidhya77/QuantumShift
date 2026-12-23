@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuantumShift report screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#0b0e13;color-scheme:dark}
+a{color:#b4c0ff}a:hover{color:#ffffff}
+button,input{font:inherit}p{text-wrap:pretty}
+button:hover,a:hover{filter:brightness(1.12)}
+:focus-visible{outline:2px solid #ffffff;outline-offset:3px}
+.pulse{position:absolute;top:50%;left:0;width:8px;height:8px;margin-top:-4px;animation:run 2.6s linear infinite}
+@keyframes run{0%{left:0;opacity:0}10%{opacity:1}88%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
+.hit{animation:hit 2.6s linear infinite}
+@keyframes hit{0%,84%{box-shadow:0 0 0 0 currentColor}88%{box-shadow:0 0 0 5px currentColor}100%{box-shadow:0 0 0 0 transparent}}
+.burst{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -4px;opacity:0;animation:burst 2.6s linear infinite}
+@keyframes burst{0%,86%{opacity:0;box-shadow:0 0 currentColor,0 0 currentColor,0 0 currentColor,0 0 currentColor,0 0 currentColor,0 0 currentColor}88%{opacity:1}100%{opacity:0;box-shadow:-14px -15px currentColor,-26px -6px currentColor,-20px 9px currentColor,-9px 17px currentColor,-34px 3px currentColor,-5px -20px currentColor}}
+.log{animation:logIn .3s cubic-bezier(.2,.7,.1,1) backwards}@keyframes logIn{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
+.caret{display:inline-block;width:9px;height:17px;background:#93a4ff;vertical-align:-3px;animation:caret 1s steps(2,jump-none) infinite}@keyframes caret{0%{opacity:1}100%{opacity:0}}
+.lg{display:grid;grid-template-columns:68px 52px minmax(0,1fr) auto;gap:0 16px}
+.row{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 150px;align-items:center;column-gap:20px;width:100%;box-sizing:border-box;padding:0 20px;min-height:66px;border:0;background:transparent;color:inherit;text-align:left}
+.row.rc{grid-template-columns:minmax(0,246px) minmax(0,1fr) 124px}button.row{cursor:pointer}button.row:hover{background:#171d28}
+@media (max-width:760px){.row,.row.rc{grid-template-columns:minmax(0,1fr) auto;padding:10px 14px}.row .wire{grid-column:1 / -1;grid-row:2}.row .drop{display:none}.caps{display:none}}
+@media (max-width:560px){.lane,.tick{display:none!important}.who{flex:1 1 0!important}.lg{grid-template-columns:56px minmax(0,1fr) auto;gap:0 10px}.lg>:nth-child(2){display:none}}
+.obj{position:absolute;right:clamp(0px,2vw,40px);top:0;width:52%;height:100%}@media (max-width:860px){.obj{width:100%;opacity:.32}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}.hit,.log,.caret{animation:none}.burst{display:none}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; color: #eef1f6; background: #0b0e13; font-size: 17px; line-height: 1.5; min-height: 100vh">
+<header style="border-bottom: 1px solid #2a3240"><div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(18px, 3.2vw, 40px); padding-right: clamp(18px, 3.2vw, 40px); box-sizing: border-box; padding-top: 10px; padding-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 36px">
+<sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Main.dc.html"  style="display: flex; align-items: center; gap: 11px; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 19px; color: #eef1f6; text-decoration: none; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; margin-right: auto"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40" fill="none" style="flex: none"><path fill="#c9d2ff" d="M19 1 36 10.5v12L30 19v-5L19 8 8 14v12l11 6v7L2 29.5v-19Z"/><path fill="#93a4ff" d="m19 12 7 4v8l-7 4-7-4v-8Z"/><path fill="#c9d2ff" d="m23 30 6-3.5 10 5.8-6 3.5Z"/></svg>QuantumShift</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Main }}"  style="display: flex; align-items: center; gap: 11px; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 19px; color: #eef1f6; text-decoration: none; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; margin-right: auto"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40" fill="none" style="flex: none"><path fill="#c9d2ff" d="M19 1 36 10.5v12L30 19v-5L19 8 8 14v12l11 6v7L2 29.5v-19Z"/><path fill="#93a4ff" d="m19 12 7 4v8l-7 4-7-4v-8Z"/><path fill="#c9d2ff" d="m23 30 6-3.5 10 5.8-6 3.5Z"/></svg>QuantumShift</button></sc-if>
+<nav aria-label="Steps" style="display: flex; align-items: center"><sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Check.dc.html"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #0b0e13; color: #eef1f6; border: 2px solid #6b778e">Check</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Check }}"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #0b0e13; color: #eef1f6; border: 2px solid #6b778e">Check</button></sc-if><span aria-hidden="true" style="flex: 0 1 34px; min-width: 8px; height: 2px; background: #6b778e"></span><sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Report.dc.html" aria-current="step" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #93a4ff; color: #0b0e13; border: 2px solid #93a4ff">Fix</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Report }}" aria-current="step" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #93a4ff; color: #0b0e13; border: 2px solid #93a4ff">Fix</button></sc-if><span aria-hidden="true" style="flex: 0 1 34px; min-width: 8px; height: 2px; background: #6b778e"></span><sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Switch.dc.html"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #0b0e13; color: #eef1f6; border: 2px solid #6b778e">Switch</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Switch }}"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #0b0e13; color: #eef1f6; border: 2px solid #6b778e">Switch</button></sc-if></nav>
+</div></header>
+<section style="position: relative; overflow: hidden; border-bottom: 1px solid #2a3240">
+<canvas ref="{{ fieldRef }}" aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 78%); mask-image: linear-gradient(90deg, transparent 40%, #000 78%)"></canvas>
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(18px, 3.2vw, 40px); padding-right: clamp(18px, 3.2vw, 40px); box-sizing: border-box; position: relative; padding-top: 44px; padding-bottom: 44px"><canvas ref="{{ keyRef }}" aria-hidden="true" class="obj"></canvas><div style="position: relative">
+<div data-r="0" style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; color: #a7b1c2; padding-bottom: 20px"><span style="color: #eef1f6; font-weight: 600">Report service</span><span>Test copy on this computer</span><span>Checked 23 December, 12:24</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: flex-end">
+<div style="flex: 1.5 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
+<div data-r="1"><span style="display: inline-flex; align-items: center; gap: 8px; background: #35191a; color: #ff8273; border-radius: 3px; padding: 5px 11px; font-size: 15px; font-weight: 600; white-space: nowrap"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#ff8273" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"/></svg>Not ready</span></div>
+<h1 data-r="2" style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -0.9px; text-wrap: balance; max-width: 13em">Adding the new key stops everyone logging in</h1>
+<p data-r="3" style="margin: 0; font-size: 19px; color: #c6cedb; max-width: 29em">The app accepted a normal login. It refused the same login as soon as the key list grew from one key to two.</p>
+<div data-r="4" style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px"><sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Check.dc.html"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-family: inherit; font-size: 17px; font-weight: 600; text-decoration: none; box-sizing: border-box; cursor: pointer; white-space: nowrap; background: #93a4ff; color: #0b0e13; border: 0">Run again</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Check }}"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-family: inherit; font-size: 17px; font-weight: 600; text-decoration: none; box-sizing: border-box; cursor: pointer; white-space: nowrap; background: #93a4ff; color: #0b0e13; border: 0">Run again</button></sc-if><button type="button" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-family: inherit; font-size: 17px; font-weight: 600; text-decoration: none; box-sizing: border-box; cursor: pointer; white-space: nowrap; background: #0b0e13; color: #eef1f6; border: 1px solid #6b778e">Save report</button></div>
+</div>
+</div>
+</div></div></section>
+<main style="max-width: 1200px; margin: 0 auto; padding-left: clamp(18px, 3.2vw, 40px); padding-right: clamp(18px, 3.2vw, 40px); box-sizing: border-box; padding-top: 36px; padding-bottom: 72px">
+<section data-r="3" style="background: #12161e; border: 1px solid #2a3240; border-radius: 6px; box-sizing: border-box; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; gap: 1px; background: #2a3240; border-bottom: 1px solid #2a3240"><div style="flex: 1 1 0; min-width: 84px; background: #12161e; padding: 18px clamp(12px, 1.6vw, 20px); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: #62d6a9"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#62d6a9" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg><span style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 34px; line-height: 1">2</span><span style="font-size: 17px; color: #eef1f6">passed</span></div><div style="flex: 1 1 0; min-width: 84px; background: #12161e; padding: 18px clamp(12px, 1.6vw, 20px); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: #ff8273"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#ff8273" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"/></svg><span style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 34px; line-height: 1">{{ failed }}</span><span style="font-size: 17px; color: #eef1f6">failed</span></div><div style="flex: 1 1 0; min-width: 84px; background: #12161e; padding: 18px clamp(12px, 1.6vw, 20px); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: #f2bd62"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="#f2bd62" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M4 8h8"/></svg><span style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 34px; line-height: 1">{{ unsure }}</span><span style="font-size: 17px; color: #eef1f6">not proven</span></div></div>
+<div style="padding: 24px 20px 8px; display: flex; flex-wrap: wrap; gap: 6px 28px; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 23px; line-height: 1.22; letter-spacing: -0.2px">Where each login stops</h2><p style="margin: 0; font-size: 15px; color: #a7b1c2">Choose a login to see what happened to it.</p></div>
+<div class="row caps" aria-hidden="true" style="min-height: 40px; font-size: 15px; color: #a7b1c2"><span>Login sent</span><span style="position: relative; display: block; height: 24px"><span style="position: absolute; left: 15%; transform: translateX(-50%); white-space: nowrap">Signed with</span><span style="position: absolute; left: 51%; transform: translateX(-50%); white-space: nowrap">Keys in the list</span><span style="position: absolute; left: 87%; transform: translateX(-50%); white-space: nowrap">App answers</span></span><span>Result</span></div>
+<button type="button" class="row" onClick="{{ pick.r0 }}" aria-pressed="{{ on.r0 }}" style="background: {{ bg.r0 }}; transition: background .25s">
+<span style="line-height: 1.4"><span style="display: block; font-weight: 600">RSA login, before the change</span><span style="display: block; font-size: 15px; color: #a7b1c2">Should answer 200</span></span>
+<span class="wire" style="position: relative; display: block; height: 66px"><span style="position: absolute; left: 0; top: calc(50% - 1px); height: 2px; width: 100%; background: #e9dfc8"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 100%"><span class="pulse" style="background: #e9dfc8; animation-delay: 0.00s"></span></span><span class="" style="animation-delay: 0.00s; position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #e9dfc8; color: #e9dfc8; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">RS256</span><span class="" style="animation-delay: 0.00s; position: absolute; left: 51%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #62d6a9; color: #62d6a9; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">1 key</span><span class="" style="animation-delay: 0.00s; position: absolute; left: 87%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #62d6a9; color: #62d6a9; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">200</span></span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; color: #62d6a9"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#62d6a9" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg>Passed</span>
+</button>
+<div class="row" style="min-height: 58px"><span style="line-height: 1.4; font-weight: 600; color: #93a4ff">New key added to the list</span>
+<span class="wire" aria-hidden="true" style="position: relative; display: block; height: 58px"><span style="position: absolute; left: 0; top: calc(50% - 1px); width: 51%; height: 2px; background: #93a4ff"></span><span class="drop" style="position: absolute; left: calc(51% - 1px); top: 50%; bottom: 0; width: 2px; background: #93a4ff"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 51%"><span class="pulse" style="background: #93a4ff"></span></span><span style="position: absolute; left: 51%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #93a4ff"></span><span class="" style="animation-delay: 0.00s; position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #93a4ff; color: #93a4ff; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">ML-DSA-44</span></span>
+<span style="font-size: 15px; color: #a7b1c2">Joins as pq-1</span></div>
+<button type="button" class="row" onClick="{{ pick.r1 }}" aria-pressed="{{ on.r1 }}" style="background: {{ bg.r1 }}; transition: background .25s">
+<span style="line-height: 1.4"><span style="display: block; font-weight: 600">RSA login, after the new key</span><span style="display: block; font-size: 15px; color: #a7b1c2">Should answer 200</span></span>
+<span class="wire" style="position: relative; display: block; height: 66px"><span style="position: absolute; left: 0; top: calc(50% - 1px); height: 2px; width: 51%; background: #e9dfc8"></span><span style="position: absolute; left: 51%; right: 0; top: calc(50% - 1px); border-top: 2px dashed #6b778e"></span><span class="drop" style="position: absolute; left: calc(51% - 1px); top: 0; height: 100%; width: 2px; background: #93a4ff"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 51%"><span class="pulse" style="background: #e9dfc8; animation-delay: -0.37s"></span></span><span class="" style="animation-delay: 0.00s; position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #e9dfc8; color: #e9dfc8; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">RS256</span><span class="burst" style="left: calc(51% - 34px); color: #ff8273; animation-delay: -0.37s"></span><span class="hit" style="animation-delay: -0.37s; position: absolute; left: 51%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #ff8273; color: #ff8273; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">2 keys</span><span class="" style="animation-delay: 0.00s; position: absolute; left: 87%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #ff8273; color: #ff8273; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">401</span></span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; color: #ff8273"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#ff8273" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M4 4l8 8M12 4l-8 8"/></svg>Failed</span>
+</button>
+<button type="button" class="row" onClick="{{ pick.r2 }}" aria-pressed="{{ on.r2 }}" style="background: {{ bg.r2 }}; transition: background .25s">
+<span style="line-height: 1.4"><span style="display: block; font-weight: 600">Quantum-safe login</span><span style="display: block; font-size: 15px; color: #a7b1c2">{{ q.want }}</span></span>
+<span class="wire" style="position: relative; display: block; height: 66px"><span style="position: absolute; left: 0; top: calc(50% - 1px); height: 2px; width: 51%; background: #93a4ff"></span><span style="position: absolute; left: 51%; right: 0; top: calc(50% - 1px); border-top: 2px dashed #6b778e"></span><span class="drop" style="position: absolute; left: calc(51% - 1px); top: 0; height: 100%; width: 2px; background: #93a4ff"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 51%"><span class="pulse" style="background: #93a4ff; animation-delay: -0.74s"></span></span><span class="" style="animation-delay: 0.00s; position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #93a4ff; color: #93a4ff; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">ML-DSA-44</span><span class="burst" style="left: calc(51% - 34px); color: #ff8273; animation-delay: -0.74s"></span><span class="hit" style="animation-delay: -0.74s; position: absolute; left: 51%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #ff8273; color: #ff8273; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">2 keys</span><span class="" style="animation-delay: 0.00s; position: absolute; left: 87%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #ff8273; color: #ff8273; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">401</span></span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; color: {{ q.fg }}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="{{ q.fg }}" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M3.5 8.5l3 3 6-7" style="opacity: {{ q.ok }}"/><path d="M4 4l8 8M12 4l-8 8" style="opacity: {{ q.no }}"/><path d="M4 8h8" style="opacity: {{ q.un }}"/></svg>{{ q.word }}</span>
+</button>
+<button type="button" class="row" onClick="{{ pick.r3 }}" aria-pressed="{{ on.r3 }}" style="background: {{ bg.r3 }}; transition: background .25s">
+<span style="line-height: 1.4"><span style="display: block; font-weight: 600">Larger login request</span><span style="display: block; font-size: 15px; color: #a7b1c2">Should not be too large</span></span>
+<span class="wire" style="position: relative; display: block; height: 66px"><span style="position: absolute; left: 0; top: calc(50% - 1px); height: 2px; width: 51%; background: #e9dfc8"></span><span style="position: absolute; left: 51%; right: 0; top: calc(50% - 1px); border-top: 2px dashed #6b778e"></span><span class="drop" style="position: absolute; left: calc(51% - 1px); top: 0; height: 100%; width: 2px; background: #93a4ff"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 51%"><span class="pulse" style="background: #e9dfc8; animation-delay: -1.11s"></span></span><span class="" style="animation-delay: 0.00s; position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #e9dfc8; color: #e9dfc8; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">RS256</span><span class="" style="animation-delay: -1.11s; position: absolute; left: 51%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #a7b1c2; color: #a7b1c2; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">2 keys</span><span class="" style="animation-delay: 0.00s; position: absolute; left: 87%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #a7b1c2; color: #a7b1c2; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">401</span></span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; color: #62d6a9"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#62d6a9" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M3.5 8.5l3 3 6-7"/></svg>Passed</span>
+</button>
+<button type="button" class="row" onClick="{{ pick.r4 }}" aria-pressed="{{ on.r4 }}" style="background: {{ bg.r4 }}; transition: background .25s">
+<span style="line-height: 1.4"><span style="display: block; font-weight: 600">Expired login</span><span style="display: block; font-size: 15px; color: #a7b1c2">Should be refused</span></span>
+<span class="wire" style="position: relative; display: block; height: 66px"><span style="position: absolute; left: 0; top: calc(50% - 1px); height: 2px; width: 51%; background: #e9dfc8"></span><span style="position: absolute; left: 51%; right: 0; top: calc(50% - 1px); border-top: 2px dashed #6b778e"></span><span class="drop" style="position: absolute; left: calc(51% - 1px); top: 0; height: 100%; width: 2px; background: #93a4ff"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 51%"><span class="pulse" style="background: #e9dfc8; animation-delay: -1.48s"></span></span><span class="" style="animation-delay: 0.00s; position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #e9dfc8; color: #e9dfc8; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">RS256</span><span class="" style="animation-delay: -1.48s; position: absolute; left: 51%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #f2bd62; color: #f2bd62; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">2 keys</span><span class="" style="animation-delay: 0.00s; position: absolute; left: 87%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #a7b1c2; color: #a7b1c2; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">401</span></span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; color: #f2bd62"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#f2bd62" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M4 8h8"/></svg>Not proven</span>
+</button>
+<button type="button" class="row" onClick="{{ pick.r5 }}" aria-pressed="{{ on.r5 }}" style="background: {{ bg.r5 }}; transition: background .25s">
+<span style="line-height: 1.4"><span style="display: block; font-weight: 600">Fake login</span><span style="display: block; font-size: 15px; color: #a7b1c2">Should be refused</span></span>
+<span class="wire" style="position: relative; display: block; height: 66px"><span style="position: absolute; left: 0; top: calc(50% - 1px); height: 2px; width: 51%; background: #e9dfc8"></span><span style="position: absolute; left: 51%; right: 0; top: calc(50% - 1px); border-top: 2px dashed #6b778e"></span><span class="drop" style="position: absolute; left: calc(51% - 1px); top: 0; height: 50%; width: 2px; background: #93a4ff"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 51%"><span class="pulse" style="background: #e9dfc8; animation-delay: -1.85s"></span></span><span class="" style="animation-delay: 0.00s; position: absolute; left: 15%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #e9dfc8; color: #e9dfc8; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">RS256</span><span class="" style="animation-delay: -1.85s; position: absolute; left: 51%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #f2bd62; color: #f2bd62; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">2 keys</span><span class="" style="animation-delay: 0.00s; position: absolute; left: 87%; top: 50%; transform: translate(-50%, -50%); background: #0b0e13; border: 2px solid #a7b1c2; color: #a7b1c2; border-radius: 3px; padding: 5px 9px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.3; white-space: nowrap">401</span></span>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; color: #f2bd62"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#f2bd62" stroke-width="2.2" stroke-linecap="square" style="flex: none"><path d="M4 8h8"/></svg>Not proven</span>
+</button>
+<div style="border-top: 1px solid #2a3240; background: #0b0e13; margin-top: 10px; padding: clamp(20px, 2.6vw, 32px) 20px; min-height: 236px; box-sizing: border-box">
+<div ref="{{ infoRef }}" aria-live="polite" style="display: flex; flex-wrap: wrap; gap: 28px 56px">
+<div style="flex: 1.2 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px"><h3 style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 25px; line-height: 1.2; letter-spacing: -0.3px; text-wrap: balance">{{ info.title }}</h3><p style="margin: 0; color: #c6cedb; max-width: 36em">{{ info.text }}</p><p style="margin: 0; max-width: 36em"><b style="font-weight: 600; color: #93a4ff">Next:</b> {{ info.next }}</p></div>
+<dl style="flex: 1 1 340px; min-width: 0; margin: 0; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 14px">
+<sc-for list="{{ info.trace }}" as="l" hint-placeholder-count="4">
+<div style="display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid #2a3240"><dt style="flex: 0 0 104px; color: #a7b1c2">{{ l.k }}</dt><dd style="margin: 0; min-width: 0; color: {{ l.c }}">{{ l.v }}</dd></div>
+</sc-for>
+</dl>
+</div>
+</div>
+</section>
+<section style="padding-top: 64px">
+<div data-r="0" style="display: flex; flex-wrap: wrap; gap: 12px 64px; align-items: baseline; padding-bottom: 32px"><h2 style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 36px; line-height: 1.12; letter-spacing: -0.6px; text-wrap: balance; font-size: 32px; flex: 1 1 300px">Fix this first</h2><p style="margin: 0; flex: 1.8 1 480px; min-width: 0; color: #c6cedb"><b style="font-weight: 600; color: #eef1f6">Likely cause:</b> the app’s login library rejects the whole key list when it finds a key type it does not know.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px 0"><div data-r="1" style="display: flex; flex-direction: column; gap: 10px; padding-right: 28px"><div aria-hidden="true" style="position: relative; height: 40px; margin-right: -28px"><div data-x="4" style="position: absolute; left: 0; right: 0; top: 19px; height: 2px; background: #93a4ff; transform-origin: left"></div><div style="position: absolute; left: 0; top: 0; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid #93a4ff; border-radius: 3px; background: #0b0e13; color: #93a4ff; display: flex; align-items: center; justify-content: center; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 18px">1</div></div><h3 style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 19px; padding-top: 6px">Update the login library</h3><p style="margin: 0; color: #c6cedb">Or use one that skips keys it does not know.</p></div><div data-r="3" style="display: flex; flex-direction: column; gap: 10px; padding-right: 28px"><div aria-hidden="true" style="position: relative; height: 40px; margin-right: -28px"><div data-x="8" style="position: absolute; left: 0; right: 0; top: 19px; height: 2px; background: #93a4ff; transform-origin: left"></div><div style="position: absolute; left: 0; top: 0; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid #93a4ff; border-radius: 3px; background: #0b0e13; color: #93a4ff; display: flex; align-items: center; justify-content: center; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 18px">2</div></div><h3 style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 19px; padding-top: 6px">Restart the test copy</h3><p style="margin: 0; color: #c6cedb">It must read the key list again.</p></div><div data-r="5" style="display: flex; flex-direction: column; gap: 10px; padding-right: 28px"><div aria-hidden="true" style="position: relative; height: 40px; margin-right: -28px"><div style="position: absolute; left: 0; top: 0; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid #93a4ff; border-radius: 3px; background: #93a4ff; color: #0b0e13; display: flex; align-items: center; justify-content: center; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 18px">3</div></div><h3 style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 19px; padding-top: 6px">Run the same six checks</h3><p style="margin: 0; color: #c6cedb">The second login should now answer 200.</p></div></div>
+<div data-r="6" style="display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; background: #30240f; border-radius: 4px; padding: 16px 20px; margin-top: 40px"><span style="flex: 1 1 380px; display: flex; gap: 14px; align-items: flex-start; color: #f2bd62; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#f2bd62" stroke-width="2" stroke-linecap="square" style="flex: none; margin-top: 4px"><path d="M8 2.5v6.5M8 13v.2"/></svg><span>Do not add a quantum-safe key to your live key list until this app passes.</span></span></div>
+</section>
+<p style="margin: 0; padding-top: 28px; font-size: 15px; color: #a7b1c2">Sample report. The Report service is a made-up app.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1895}}'>
+const PQ_BYTES = "0220202120010311122322132033302301012300330321122301130323211302300232031332232130323322131201310323212112131011021121131210323312231112111220133220030110010323320031211022130321120310031213302012212010231310201133023000312221013212132221021100221021303012212230322003003312123320122223200210210211102102031331322121023331003332202323232111020212331122201211312121021123022223010122010123203030232030323103121022130211101313131313213220221023211023100312201330331021332300011130312011313000103112301003211001330133231312010022331200230223303001010001030233232320002122212323120232302233102033230023321012130330323320222102003123131212303330112132120232222221332323022131130222231112131002321101200302301113002202130122003213001011121202133330302033321121211221033230102033003021120230330133001102020130010012330211333032022032120200130011001020030003122122231233202111022032303312310110122113111130013210102130133301330221013322123132233200233230123231012201120133222310033323103300121120121210222003212200032130301022212220112100120022322212210331312221003230121022013233123103200101213213102013031032131311111330021013322233230122011030020100022301330201030001232113002131220332121233332301121233012010113213220000233231011331320230120120023233011333130211110333032201030330123112213313321121100010003122211032", RSA_BYTES = "2032221033202223301110113031312333022030011232031001300200021201023323103203201302020222212022310010303033320311002201032131123122021333111111311302221232012131203113211022032223133110112333231022113200110112130330031023100230032311010102230011101001233133";
+const COL = { pq: [147,164,255], rsa: [233,223,200], no: [255,130,115], ok: [98,214,169], un: [242,189,98] };
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rgb = (c, k) => 'rgb(' + c.map((v, i) => Math.round(v * k + [11,14,19][i] * (1 - k))).join(',') + ')';
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (k) => 1 - Math.pow(1 - clamp(k), 3);
+/* Runs draw(seconds) while the canvas is on screen. With Reduce Motion on, draws one finished frame. */
+function play(cv, draw, rest) {
+  const x = cv.getContext('2d'), t0 = performance.now(), mq = matchMedia('(prefers-reduced-motion: reduce)');
+  let w = 0, h = 0, id = 0, last = 0, seen = true, dead = false;
+  const size = () => { const d = Math.min(window.devicePixelRatio || 1, 1.5); w = cv.clientWidth; h = cv.clientHeight; if (!w || !h) return; cv.width = Math.round(w * d); cv.height = Math.round(h * d); x.setTransform(d, 0, 0, d, 0, 0); };
+  const paint = (t) => { if (w && h) { x.clearRect(0, 0, w, h); draw(x, w, h, t); } };
+  const tick = (n) => { id = 0; if (dead || !seen || mq.matches) return; if (n - last > 30) { last = n; paint((n - t0) / 1000); } id = requestAnimationFrame(tick); };
+  const go = () => { if (dead) return; if (mq.matches) paint(rest); else if (seen && !id) id = requestAnimationFrame(tick); };
+  const ro = new ResizeObserver(() => { size(); paint(mq.matches ? rest : (performance.now() - t0) / 1000); });
+  const io = new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; go(); });
+  size(); paint(mq.matches ? rest : 0); ro.observe(cv); io.observe(cv); mq.addEventListener('change', go); go();
+  return { redraw: () => { if (mq.matches) paint(rest); }, now: () => (performance.now() - t0) / 1000, stop: () => { dead = true; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); mq.removeEventListener('change', go); } };
+}
+/* A lattice of points with two waves crossing it, like the two-slit picture in physics. */
+function field(cv, kind, get) {
+  const ptr = { x: 0, y: 0, a: 0, on: false }, host = cv.parentElement;
+  const move = (e) => { const r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width; ptr.y = (e.clientY - r.top) / r.height; ptr.on = true; };
+  const leave = () => { ptr.on = false; };
+  host.addEventListener('pointermove', move); host.addEventListener('pointerleave', leave);
+  const p = play(cv, (x, w, h, t) => {
+    const rows = 24, cols = Math.max(30, Math.min(74, Math.round(w / 17))), edge = get ? get() : 0.5;
+    ptr.a += ((ptr.on ? 1 : 0) - ptr.a) * 0.08;
+    const pu = (ptr.x - 0.5) * 9, pz = clamp((ptr.y - 0.1) / 0.85) * 6, scan = ((t * 0.16) % 1.3) - 0.15;
+    for (let j = 0; j < rows; j++) {
+      const z = j / (rows - 1), y0 = h * (0.12 + 0.82 * Math.pow(z, 1.55)), wide = 0.92 + 0.6 * z;
+      for (let i = 0; i < cols; i++) {
+        const u = i / (cols - 1) - 0.5, X = w * (0.5 + u * wide); if (X < -6 || X > w + 6) continue;
+        const gx = u * 10, gz = z * 6, r1 = Math.hypot(gx + 2.3, gz - 0.4), r2 = Math.hypot(gx - 2.3, gz - 0.4);
+        let a = (Math.sin(r1 * 2.9 - t * 1.5) + Math.sin(r2 * 2.9 - t * 1.5)) * 0.5;
+        if (ptr.a > 0.01) { const r3 = Math.hypot(gx - pu, gz - pz); a += ptr.a * 0.9 * Math.sin(r3 * 4 - t * 4) * Math.exp(-r3 * 0.9); }
+        let c, b = clamp(a * 0.5 + 0.5), pos = X / w;
+        if (kind === 'break') { const q = Math.exp(-Math.pow((gx - 1.4) / 1.7, 2) - Math.pow((gz - 3.2) / 1.5, 2)); a += q * Math.sin(i * 7.3 + j * 3.1 + Math.floor(t * 7)) * 0.9; b = clamp(b + q * 0.5); c = mix(COL.pq, COL.no, clamp(q * 1.5)); }
+        else if (kind === 'scan') { const q = Math.exp(-Math.pow((pos - scan) / 0.05, 2)); b = clamp(b * 0.75 + q); c = mix(COL.pq, [225,230,255], q); }
+        else c = mix(COL.rsa, COL.pq, clamp((pos - edge) * 5 + 0.5));
+        const s = (1.1 + 3 * z) * (0.55 + 0.75 * b), k = clamp((0.14 + 1.0 * b * b) * (0.32 + 0.72 * z));
+        x.fillStyle = rgb(c, k); x.fillRect(X - s / 2, y0 - a * h * 0.06 * (0.35 + z) - s / 2, s, s);
+      }
+    }
+  }, 5.2);
+  return { ...p, stop: () => { p.stop(); host.removeEventListener('pointermove', move); host.removeEventListener('pointerleave', leave); } };
+}
+/* Elements marked data-r rise in, data-x lines draw from the left. Nothing is hidden if this never runs. */
+function reveal(root) {
+  if (!root || still()) return () => {};
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const el = e.target, line = el.hasAttribute('data-x'), delay = 70 * Number(el.getAttribute(line ? 'data-x' : 'data-r') || 0);
+    if (line) el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 900, delay, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
+    else el.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
+  }));
+  root.querySelectorAll('[data-r],[data-x]').forEach((el) => io.observe(el));
+  return () => io.disconnect();
+}
+const swap = (el) => { if (el && !still()) el.animate([{ opacity: 0, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.1,1)' }); };
+/* A public key as a solid block, one small cube for each byte. Light travels through the gaps. Drag or point to turn it. */
+function blocks(cv, list, opt = {}) {
+  const D = [[1,0,0],[-1,0,0],[0,1,0],[0,0,1],[0,0,-1]], lv = [0.09, 0.19, 0.34, 0.55], host = opt.host || cv;
+  let tx = 0, ty = 0, rx = 0, ry = 0;
+  const move = (e) => { const r = host.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5; }, leave = () => { tx = ty = 0; };
+  host.addEventListener('pointermove', move); host.addEventListener('pointerleave', leave);
+  const B = list.map((o) => {
+    const [nx, ny, nz] = o.size, n = o.bytes.length, cubes = [], id = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz ? -1 : nx * nz * (ny - 1 - y) + nx * (nz - 1 - z) + (nx - 1 - x));
+    for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) {
+      const i = id(x, y, z); if (i >= n) continue;
+      const s = ((i * 7919) % 997) / 997, q = ((i * 5023) % 991) / 991, a = s * 6.283, far = 9 + q * 12, d = Math.hypot(x - nx + 1, y - ny + 1, z - nz + 1);
+      const c = { i, x: x - (nx - 1) / 2, y: y - (ny - 1) / 2, z: z - (nz - 1) / 2, s, t: +o.bytes[i], fx: Math.cos(a) * far, fy: (q - 0.35) * 16, fz: Math.sin(a) * far, w: (x / nx + y / ny + z / nz) / 3, bad: 0 };
+      if (o.crack && d < 5.6 + s * 1.6) { c.bad = 1 - d / 9; c.px = (x - nx * 0.55) * 0.34 * c.bad + (s - 0.5) * 0.9; c.py = (y - ny * 0.55) * 0.34 * c.bad + (q - 0.5) * 0.9; c.pz = (z - nz * 0.55) * 0.34 * c.bad + (s - q) * 0.7; }
+      cubes.push(c);
+    }
+    const by = new Map(cubes.map((c) => [c.i, c]));
+    for (const c of cubes) { const X = c.x + (nx - 1) / 2, Y = c.y + (ny - 1) / 2, Z = c.z + (nz - 1) / 2; c.open = D.map(([a, b, d]) => { const m = by.get(id(X + a, Y + b, Z + d)); return !m || !!c.bad || !!m.bad; }); c.edge = c.open.some(Boolean); }
+    return { ...o, cubes, from: still() ? o.level : o.start ?? o.level, to: o.level, at: 0 };
+  });
+  const p = play(cv, (x, w, h, t) => {
+    rx += (tx - rx) * 0.07; ry += (ty - ry) * 0.07;
+    const th = 0.72 + (still() ? 0 : Math.sin(t * 0.28) * 0.34 + Math.min(1, (window.scrollY || 0) * 0.0011)) + rx * 0.9, ph = 0.56 + ry * 0.35, u = Math.min(h / 18.6, w / (opt.span || 32));
+    const ct = Math.cos(th), st = Math.sin(th), cp = Math.cos(ph), sp = Math.sin(ph), sweep = ((t * 0.2) % 1.5) - 0.25;
+    const flat = (X, Y, Z) => { const a = X * ct + Z * st, b = -X * st + Z * ct; return [a, -(Y * cp - b * sp), Y * sp + b * cp]; };
+    const quad = (n, k) => { const o = [n[0] * 0.5, n[1] * 0.5, n[2] * 0.5], e = n[0] ? [[0,1,0],[0,0,1]] : n[1] ? [[1,0,0],[0,0,1]] : [[1,0,0],[0,1,0]]; return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a, b]) => { const q = flat(o[0] + (e[0][0] * a + e[1][0] * b) * k, o[1] + (e[0][1] * a + e[1][1] * b) * k, o[2] + (e[0][2] * a + e[1][2] * b) * k); return [q[0] * u, q[1] * u]; }); };
+    const faces = D.map((n, i) => ({ i, on: flat(...n)[2] > 0.001, full: quad(n, 0.5), in: quad(n, 0.41), sh: n[1] ? 1 : flat(...n)[0] > 0 ? 0.56 : 0.78 })).filter((f) => f.on);
+    const fill = (q, a, b, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(a + q[0][0], b + q[0][1]); x.lineTo(a + q[1][0], b + q[1][1]); x.lineTo(a + q[2][0], b + q[2][1]); x.lineTo(a + q[3][0], b + q[3][1]); x.fill(); };
+    for (const o of B) {
+      const age = t - o.at, moving = o.from !== o.to && age < 2.1 && (o.from < 0.02 || o.to < 0.02), ox = w * o.cx, oy = h * 0.5, draw = [];
+      for (const c of o.cubes) {
+        if (!moving && !c.edge) continue;
+        const k = still() ? 1 : ease((age - c.s * 0.8 - c.w * 0.4) / 0.85), L = o.from + (o.to - o.from) * k; if (L < 0.02) continue;
+        const off = moving ? (o.to > o.from ? 1 - k : k) : 0, jit = c.bad && !still() ? Math.sin(t * 2.1 + c.s * 40) * 0.12 * c.bad : 0;
+        const q = flat(c.x + c.fx * off + (c.bad ? c.px + jit : 0), c.y + c.fy * off + (c.bad ? c.py + jit : 0), c.z + c.fz * off + (c.bad ? c.pz : 0));
+        draw.push([q[2], q[0] * u + ox, q[1] * u + oy, c, L, off]);
+      }
+      if (o.to < 0.02) {
+        const [hx, hy, hz] = o.size.map((v) => v / 2), v = (a, b, c) => { const q = flat(a * hx, b * hy, c * hz); return [q[0] * u + ox, q[1] * u + oy]; };
+        x.strokeStyle = rgb(o.color, 0.6 * (still() ? 1 : clamp((age - 0.7) / 0.8))); x.lineWidth = 1; x.setLineDash([4, 5]); x.beginPath();
+        for (const [a, b] of [[[1,1,1],[-1,1,1]],[[-1,1,1],[-1,1,-1]],[[-1,1,-1],[1,1,-1]],[[1,1,-1],[1,1,1]],[[1,1,1],[1,-1,1]],[[-1,1,1],[-1,-1,1]],[[1,1,-1],[1,-1,-1]],[[1,-1,1],[-1,-1,1]],[[1,-1,1],[1,-1,-1]]]) { x.moveTo(...v(...a)); x.lineTo(...v(...b)); }
+        x.stroke(); x.setLineDash([]);
+      }
+      draw.sort((a, b) => a[0] - b[0]);
+      for (const [, X, Y, c, L, off] of draw) {
+        const band = Math.exp(-Math.pow((c.w - sweep) / 0.09, 2)), loose = off > 0.01 || c.bad, col = c.bad ? mix(o.color, COL.no, clamp(0.35 + c.bad)) : opt.scan ? mix(o.color, [232,236,255], band) : o.color;
+        for (const f of faces) {
+          if (!loose && !c.open[f.i]) continue;
+          if (!loose) fill(f.full, X, Y, rgb(col, (0.42 + 0.58 * band) * L));
+          fill(f.in, X, Y, rgb(col, clamp((lv[c.t] + 0.62 * band + (loose ? 0.28 : 0)) * f.sh) * L));
+        }
+      }
+    }
+  }, 1.6);
+  return { set: (i, v) => { const o = B[i]; if (o.to === v) return; o.from = o.to; o.to = v; o.at = p.now(); p.redraw(); }, stop: () => { p.stop(); host.removeEventListener('pointermove', move); host.removeEventListener('pointerleave', leave); } };
+}
+const rsaBlock = (bytes, cx, level, start) => ({ bytes, size: [8, 4, 8], color: COL.rsa, cx, level, start }), pqBlock = (bytes, cx, level, start, crack) => ({ bytes, size: [11, 11, 11], color: COL.pq, cx, level, start, crack });
+class Component extends DCLogic {
+rootRef = (el) => { if (this.rv) this.rv(); this.rv = el ? reveal(el) : null; };
+state = { r: 1 };
+fieldRef = (el) => { if (this.f) this.f.stop(); this.f = el ? field(el, 'break') : null; };
+keyRef = (el) => { if (this.kb) this.kb.stop(); this.kb = el ? blocks(el, [pqBlock(PQ_BYTES, 0.6, 1, 0, true)], { span: 24, host: el.parentElement }) : null; };
+infoRef = (el) => { this.nf = el; };
+componentDidMount() { this.was = this.state.r; }
+componentDidUpdate() { if (this.was !== this.state.r) { this.was = this.state.r; swap(this.nf); } }
+checks(mode) { return [
+  ['RSA login, before the change', 'Should answer 200', 'ok', '#e9dfc8'], ['RSA login, after the new key', 'Should answer 200', 'no', '#e9dfc8'],
+  ['Quantum-safe login', mode ? 'Should answer 200' : 'Should be refused', mode ? 'no' : 'un', '#93a4ff'], ['Larger login request', 'Should not be too large', 'ok', '#e9dfc8'],
+  ['Expired login', 'Should be refused', 'un', '#e9dfc8'], ['Fake login', 'Should be refused', 'un', '#e9dfc8']]; }
+look(k) { return { ok: k === 'ok' ? 1 : 0, no: k === 'no' ? 1 : 0, un: k === 'un' ? 1 : 0, fg: { ok: '#62d6a9', no: '#ff8273', un: '#f2bd62' }[k], word: { ok: 'Passed', no: 'Failed', un: 'Not proven' }[k] }; }
+renderVals() {
+  const up = this.props.go, mode = this.props.mode ?? 1, r = this.state.r, list = this.checks(mode), { rootRef, fieldRef, keyRef, infoRef } = this;
+  const each = (f) => Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => ['r' + i, f(i)]));
+  const tr = (sig, keys, code, c, more) => [['Request', 'GET /api/me'], ['Signed with', sig], ['Key list', keys], ...(more ? [more] : []), ['Answer', code]].map(([k, v]) => ({ k, v, c: k === 'Answer' ? c : k === 'Signed with' ? (sig[0] === 'M' ? '#93a4ff' : '#e9dfc8') : '#eef1f6' }));
+  const info = [
+    { title: 'The test setup works', text: 'With one key in the list, the app reads it and lets the login in. This is how things are today.', next: 'compare it with the login below, which is exactly the same.', trace: tr('RS256, key rsa-1', 'rsa-1', '200 accepted', '#62d6a9') },
+    { title: 'The same login is now refused', text: 'Nothing about this login changed. The only difference is a second key in the list, and the app gives up on the whole list.', next: 'fix this one first. It would lock out people who are already signed in.', trace: tr('RS256, key rsa-1', 'rsa-1, pq-1', '401 refused', '#ff8273') },
+    mode ? { title: 'It cannot read the new kind of login', text: 'The app never gets as far as checking the quantum-safe signature, because it rejected the key list first.', next: 'fix the login above, then run this one again.', trace: tr('ML-DSA-44, key pq-1', 'rsa-1, pq-1', '401 refused', '#ff8273') }
+      : { title: 'Refused, but for the wrong reason', text: 'You said this app should not accept quantum-safe logins yet. It refused this one, but it now refuses every login.', next: 'fix the login above, then run this one again.', trace: tr('ML-DSA-44, key pq-1', 'rsa-1, pq-1', '401 refused', '#f2bd62') },
+    { title: 'The bigger request gets through', text: 'A quantum-safe signature is 2,420 bytes, against 256 for RSA. This test pads a login to that size. The server did not call it too large.', next: 'nothing to do here. The 401 comes from the key list, not the size.', trace: tr('RS256, key rsa-1', 'rsa-1, pq-1', '401, not 431', '#62d6a9', ['Size', 'Padded like ML-DSA-44']) },
+    { title: 'Refused, but this proves nothing yet', text: 'An expired login should be refused. The app now refuses every login, so this result does not show that it checks the time.', next: 'fix the second login, then run this one again.', trace: tr('RS256, key rsa-1', 'rsa-1, pq-1', '401 refused', '#f2bd62') },
+    { title: 'Refused, but this proves nothing yet', text: 'A login signed by a stranger should be refused. The app now refuses every login, so this result does not show that it checks the signature.', next: 'fix the second login, then run this one again.', trace: tr('RS256, a key not in the list', 'rsa-1, pq-1', '401 refused', '#f2bd62') }
+  ][r];
+  return {
+    rootRef, fieldRef, keyRef, infoRef, nested: !!up, solo: !up, go: up || {}, info,
+    failed: mode ? '2' : '1', unsure: mode ? '2' : '3', q: { ...this.look(list[2][2]), want: list[2][1] },
+    pick: each((i) => () => this.setState({ r: i })), on: each((i) => i === r), bg: each((i) => (i === r ? '#1c2433' : 'transparent'))
+  };
+}
+}
+</script>
+</body>
+</html>

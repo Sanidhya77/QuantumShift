@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuantumShift switch plan screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#0b0e13;color-scheme:dark}
+a{color:#b4c0ff}a:hover{color:#ffffff}
+button,input{font:inherit}p{text-wrap:pretty}
+button:hover,a:hover{filter:brightness(1.12)}
+:focus-visible{outline:2px solid #ffffff;outline-offset:3px}
+.pulse{position:absolute;top:50%;left:0;width:8px;height:8px;margin-top:-4px;animation:run 2.6s linear infinite}
+@keyframes run{0%{left:0;opacity:0}10%{opacity:1}88%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
+.hit{animation:hit 2.6s linear infinite}
+@keyframes hit{0%,84%{box-shadow:0 0 0 0 currentColor}88%{box-shadow:0 0 0 5px currentColor}100%{box-shadow:0 0 0 0 transparent}}
+.burst{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -4px;opacity:0;animation:burst 2.6s linear infinite}
+@keyframes burst{0%,86%{opacity:0;box-shadow:0 0 currentColor,0 0 currentColor,0 0 currentColor,0 0 currentColor,0 0 currentColor,0 0 currentColor}88%{opacity:1}100%{opacity:0;box-shadow:-14px -15px currentColor,-26px -6px currentColor,-20px 9px currentColor,-9px 17px currentColor,-34px 3px currentColor,-5px -20px currentColor}}
+.log{animation:logIn .3s cubic-bezier(.2,.7,.1,1) backwards}@keyframes logIn{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
+.caret{display:inline-block;width:9px;height:17px;background:#93a4ff;vertical-align:-3px;animation:caret 1s steps(2,jump-none) infinite}@keyframes caret{0%{opacity:1}100%{opacity:0}}
+.lg{display:grid;grid-template-columns:68px 52px minmax(0,1fr) auto;gap:0 16px}
+.row{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 150px;align-items:center;column-gap:20px;width:100%;box-sizing:border-box;padding:0 20px;min-height:66px;border:0;background:transparent;color:inherit;text-align:left}
+.row.rc{grid-template-columns:minmax(0,246px) minmax(0,1fr) 124px}button.row{cursor:pointer}button.row:hover{background:#171d28}
+@media (max-width:760px){.row,.row.rc{grid-template-columns:minmax(0,1fr) auto;padding:10px 14px}.row .wire{grid-column:1 / -1;grid-row:2}.row .drop{display:none}.caps{display:none}}
+@media (max-width:560px){.lane,.tick{display:none!important}.who{flex:1 1 0!important}.lg{grid-template-columns:56px minmax(0,1fr) auto;gap:0 10px}.lg>:nth-child(2){display:none}}
+.obj{position:absolute;right:clamp(0px,2vw,40px);top:0;width:52%;height:100%}@media (max-width:860px){.obj{width:100%;opacity:.32}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}.hit,.log,.caret{animation:none}.burst{display:none}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; color: #eef1f6; background: #0b0e13; font-size: 17px; line-height: 1.5; min-height: 100vh">
+<header style="border-bottom: 1px solid #2a3240"><div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(18px, 3.2vw, 40px); padding-right: clamp(18px, 3.2vw, 40px); box-sizing: border-box; padding-top: 10px; padding-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 36px">
+<sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Main.dc.html"  style="display: flex; align-items: center; gap: 11px; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 19px; color: #eef1f6; text-decoration: none; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; margin-right: auto"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40" fill="none" style="flex: none"><path fill="#c9d2ff" d="M19 1 36 10.5v12L30 19v-5L19 8 8 14v12l11 6v7L2 29.5v-19Z"/><path fill="#93a4ff" d="m19 12 7 4v8l-7 4-7-4v-8Z"/><path fill="#c9d2ff" d="m23 30 6-3.5 10 5.8-6 3.5Z"/></svg>QuantumShift</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Main }}"  style="display: flex; align-items: center; gap: 11px; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 19px; color: #eef1f6; text-decoration: none; min-height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; margin-right: auto"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40" fill="none" style="flex: none"><path fill="#c9d2ff" d="M19 1 36 10.5v12L30 19v-5L19 8 8 14v12l11 6v7L2 29.5v-19Z"/><path fill="#93a4ff" d="m19 12 7 4v8l-7 4-7-4v-8Z"/><path fill="#c9d2ff" d="m23 30 6-3.5 10 5.8-6 3.5Z"/></svg>QuantumShift</button></sc-if>
+<nav aria-label="Steps" style="display: flex; align-items: center"><sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Check.dc.html"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #0b0e13; color: #eef1f6; border: 2px solid #6b778e">Check</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Check }}"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #0b0e13; color: #eef1f6; border: 2px solid #6b778e">Check</button></sc-if><span aria-hidden="true" style="flex: 0 1 34px; min-width: 8px; height: 2px; background: #6b778e"></span><sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Report.dc.html"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #0b0e13; color: #eef1f6; border: 2px solid #6b778e">Fix</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Report }}"  style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #0b0e13; color: #eef1f6; border: 2px solid #6b778e">Fix</button></sc-if><span aria-hidden="true" style="flex: 0 1 34px; min-width: 8px; height: 2px; background: #6b778e"></span><sc-if value="{{ solo }}" hint-placeholder-val="{{ true }}"><a href="Switch.dc.html" aria-current="step" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #93a4ff; color: #0b0e13; border: 2px solid #93a4ff">Switch</a></sc-if><sc-if value="{{ nested }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ go.Switch }}" aria-current="step" style="display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 16px; box-sizing: border-box; border-radius: 3px; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; background: #93a4ff; color: #0b0e13; border: 2px solid #93a4ff">Switch</button></sc-if></nav>
+</div></header>
+<section style="position: relative; overflow: hidden; border-bottom: 1px solid #2a3240">
+<canvas ref="{{ fieldRef }}" aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 78%); mask-image: linear-gradient(90deg, transparent 40%, #000 78%)"></canvas>
+<div style="max-width: 1200px; margin: 0 auto; padding-left: clamp(18px, 3.2vw, 40px); padding-right: clamp(18px, 3.2vw, 40px); box-sizing: border-box; position: relative; padding-top: 64px; padding-bottom: 64px"><canvas ref="{{ keyRef }}" aria-hidden="true" class="obj"></canvas><div style="position: relative">
+<div data-r="0" style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; color: #a7b1c2; padding-bottom: 20px"><span style="color: #eef1f6; font-weight: 600">Report service</span><span>Test copy on this computer</span><span>Plan not tested yet</span></div>
+<h1 data-r="1" style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.08; letter-spacing: -0.9px; text-wrap: balance; max-width: 9em">Plan a switch you can undo</h1>
+<p data-r="2" style="margin: 0; padding-top: 12px; font-size: 19px; color: #c6cedb; max-width: 25em">Enter two times from your own setup. If your apps differ, use the longest. Then watch the change happen.</p>
+</div></div></section>
+<main style="max-width: 1200px; margin: 0 auto; padding-left: clamp(18px, 3.2vw, 40px); padding-right: clamp(18px, 3.2vw, 40px); box-sizing: border-box; padding-top: 36px; padding-bottom: 72px">
+<div data-r="2" style="display: flex; flex-wrap: wrap; gap: 28px 64px; padding-bottom: 36px"><div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="cache" style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline; font-weight: 600"><span>Apps keep the key list for</span><span style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 24px; white-space: nowrap">{{ cache }} min</span></label><input id="cache" type="range" min="5" max="60" step="5" value="{{ cache }}" onChange="{{ setCache }}" style="width: 100%; height: 44px; margin: 0; accent-color: #93a4ff"><span style="font-size: 15px; color: #a7b1c2">Add up every cache, including a proxy.</span></div><div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="life" style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline; font-weight: 600"><span>A login lasts for</span><span style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 24px; white-space: nowrap">{{ life }} min</span></label><input id="life" type="range" min="10" max="120" step="5" value="{{ life }}" onChange="{{ setLife }}" style="width: 100%; height: 44px; margin: 0; accent-color: #93a4ff"><span style="font-size: 15px; color: #a7b1c2">How long a token is valid after sign-in.</span></div></div>
+<section data-r="4" style="background: #12161e; border: 1px solid #2a3240; border-radius: 6px; box-sizing: border-box; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; padding: 22px clamp(18px, 2.4vw, 28px)">
+<div style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -1px; min-width: 168px; font-variant-numeric: tabular-nums">{{ clock }}</div>
+<div style="flex: 1 1 260px; min-width: 0"><h2 style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 23px; line-height: 1.22; letter-spacing: -0.2px">{{ now.title }}</h2><div style="font-size: 15px; color: #a7b1c2">Sample day, starting at 10:00</div></div>
+<button type="button" onClick="{{ toggle }}" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-family: inherit; font-size: 17px; font-weight: 600; text-decoration: none; box-sizing: border-box; cursor: pointer; white-space: nowrap; background: #93a4ff; color: #0b0e13; border: 0; min-width: 128px">{{ playText }}</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 1px; background: #2a3240; border-top: 1px solid #2a3240; border-bottom: 1px solid #2a3240"><div style="flex: 1 1 200px; min-width: 0; background: #12161e; padding: 18px 20px"><div style="font-size: 15px; color: #a7b1c2">New logins are signed with</div><div style="padding-top: 4px; font-weight: 600; font-size: 18px; color: {{ now.key }}">{{ now.sign }}</div></div><div style="flex: 1 1 200px; min-width: 0; background: #12161e; padding: 18px 20px"><div style="font-size: 15px; color: #a7b1c2">Keys in the list</div><div style="padding-top: 4px; font-weight: 600; font-size: 18px; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 16px">{{ now.list }}</div></div><div style="flex: 1 1 200px; min-width: 0; background: #12161e; padding: 18px 20px"><div style="font-size: 15px; color: #a7b1c2">If something breaks</div><div style="padding-top: 4px; font-weight: 600; font-size: 18px; color: {{ now.safe }}">{{ now.back }}</div></div><div style="flex: 1 1 200px; min-width: 0; background: #12161e; padding: 18px 20px"><div style="font-size: 15px; color: #a7b1c2">If RSA were broken</div><div style="padding-top: 4px; font-weight: 600; font-size: 18px; color: {{ fake.c }}">{{ fake.t }}</div></div></div>
+<div style="padding: 26px clamp(18px, 2.4vw, 28px) 20px; overflow-x: auto"><div style="min-width: 760px; position: relative">
+<div style="position: relative; height: 52px"><div style="position: absolute; left: 12%; top: 0; line-height: 1.3"><span style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 20px">10:00</span><br><span style="font-size: 15px; color: #a7b1c2">Add the new key</span></div><div style="position: absolute; left: {{ x1 }}; top: 0; line-height: 1.3"><span style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 20px">{{ t1 }}</span><br><span style="font-size: 15px; color: #a7b1c2">Switch</span></div><div style="position: absolute; left: 80%; top: 0; line-height: 1.3"><span style="font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 20px">{{ t2 }}</span><br><span style="font-size: 15px; color: #a7b1c2">Remove RSA</span></div></div>
+<div style="position: relative; height: 262px; margin-top: 10px">
+<div style="position: absolute; left: 12%; top: 0; bottom: 0; width: 1px; background: #6b778e"></div><div style="position: absolute; left: {{ x1 }}; top: 0; bottom: 0; width: 1px; background: #6b778e"></div><div style="position: absolute; left: 80%; top: 0; bottom: 0; width: 1px; background: #6b778e"></div>
+<div style="display: flex; align-items: center; padding: 0 12px; box-sizing: border-box; white-space: nowrap; overflow: hidden; font-weight: 600; position: absolute; height: 42px; left: 0; top: 8px; width: {{ x1 }}; background: #e9dfc8; color: #0b0e13">RSA signs</div>
+<div style="display: flex; align-items: center; padding: 0 12px; box-sizing: border-box; white-space: nowrap; overflow: hidden; font-weight: 600; position: absolute; height: 42px; left: {{ x1 }}; top: 8px; width: {{ w2 }}; border: 2px solid #e9dfc8; color: #e9dfc8">Still accepted</div>
+<div style="display: flex; align-items: center; padding: 0 12px; box-sizing: border-box; white-space: nowrap; overflow: hidden; font-weight: 600; position: absolute; height: 42px; left: 12%; top: 58px; width: {{ w1 }}; border: 2px solid #93a4ff; color: #93a4ff">Published</div>
+<div style="display: flex; align-items: center; padding: 0 12px; box-sizing: border-box; white-space: nowrap; overflow: hidden; font-weight: 600; position: absolute; height: 42px; left: {{ x1 }}; top: 58px; right: 0; background: #93a4ff; color: #0b0e13">Quantum-safe signs</div>
+<sc-for list="{{ logins }}" as="g" hint-placeholder-count="12">
+<div aria-hidden="true" style="position: absolute; left: {{ g.x }}; top: {{ g.y }}; width: {{ g.w }}; height: 3px; background: {{ g.c }}; opacity: {{ g.o }}; transition: opacity .3s"><div style="position: absolute; left: 0; top: -3px; width: 9px; height: 9px; background: {{ g.c }}"></div></div>
+</sc-for>
+<div aria-hidden="true" style="position: absolute; left: {{ px }}; top: -8px; bottom: 0; width: 2px; margin-left: -1px; background: #ffffff"></div>
+</div>
+<input type="range" min="0" max="100" step="0.5" value="{{ p }}" onChange="{{ seek }}" aria-label="Move through the plan" style="display: block; width: 100%; height: 44px; margin: 0; accent-color: #ffffff">
+</div></div>
+<p style="margin: 0; padding: 0 clamp(18px, 2.4vw, 28px) 24px; font-size: 15px; color: #a7b1c2">Each thin line is one login, from sign-in until it expires. The RSA key can go only after the last cream line ends.</p>
+</section>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 32px 40px; padding-top: 44px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px; border-top: 2px solid {{ s.line }}; padding-top: 18px; transition: border-color .3s">
+<h3 style="margin: 0; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; font-stretch: 112%; font-weight: 600; font-size: 20px; line-height: 1.25">{{ s.title }}</h3>
+<div style="color: #c6cedb">{{ s.text }}</div>
+<div><b style="font-weight: 600; color: {{ s.fg }}">Way back:</b> {{ s.back }}</div>
+</div>
+</sc-for>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: center; margin-top: 40px; border-top: 1px solid #2a3240; padding-top: 24px">
+<p style="flex: 1 1 460px; min-width: 0; margin: 0; color: #c6cedb">These times are a first estimate. QuantumShift replays logins around each one before it calls the plan ready.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-family: inherit; font-size: 17px; font-weight: 600; text-decoration: none; box-sizing: border-box; cursor: pointer; white-space: nowrap; background: #0b0e13; color: #eef1f6; border: 1px solid #6b778e">Save plan</button><button type="button" style="display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-family: inherit; font-size: 17px; font-weight: 600; text-decoration: none; box-sizing: border-box; cursor: pointer; white-space: nowrap; background: #93a4ff; color: #0b0e13; border: 0">Test this plan</button></div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1635}}'>
+const PQ_BYTES = "0220202120010311122322132033302301012300330321122301130323211302300232031332232130323322131201310323212112131011021121131210323312231112111220133220030110010323320031211022130321120310031213302012212010231310201133023000312221013212132221021100221021303012212230322003003312123320122223200210210211102102031331322121023331003332202323232111020212331122201211312121021123022223010122010123203030232030323103121022130211101313131313213220221023211023100312201330331021332300011130312011313000103112301003211001330133231312010022331200230223303001010001030233232320002122212323120232302233102033230023321012130330323320222102003123131212303330112132120232222221332323022131130222231112131002321101200302301113002202130122003213001011121202133330302033321121211221033230102033003021120230330133001102020130010012330211333032022032120200130011001020030003122122231233202111022032303312310110122113111130013210102130133301330221013322123132233200233230123231012201120133222310033323103300121120121210222003212200032130301022212220112100120022322212210331312221003230121022013233123103200101213213102013031032131311111330021013322233230122011030020100022301330201030001232113002131220332121233332301121233012010113213220000233231011331320230120120023233011333130211110333032201030330123112213313321121100010003122211032", RSA_BYTES = "2032221033202223301110113031312333022030011232031001300200021201023323103203201302020222212022310010303033320311002201032131123122021333111111311302221232012131203113211022032223133110112333231022113200110112130330031023100230032311010102230011101001233133";
+const COL = { pq: [147,164,255], rsa: [233,223,200], no: [255,130,115], ok: [98,214,169], un: [242,189,98] };
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rgb = (c, k) => 'rgb(' + c.map((v, i) => Math.round(v * k + [11,14,19][i] * (1 - k))).join(',') + ')';
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (k) => 1 - Math.pow(1 - clamp(k), 3);
+/* Runs draw(seconds) while the canvas is on screen. With Reduce Motion on, draws one finished frame. */
+function play(cv, draw, rest) {
+  const x = cv.getContext('2d'), t0 = performance.now(), mq = matchMedia('(prefers-reduced-motion: reduce)');
+  let w = 0, h = 0, id = 0, last = 0, seen = true, dead = false;
+  const size = () => { const d = Math.min(window.devicePixelRatio || 1, 1.5); w = cv.clientWidth; h = cv.clientHeight; if (!w || !h) return; cv.width = Math.round(w * d); cv.height = Math.round(h * d); x.setTransform(d, 0, 0, d, 0, 0); };
+  const paint = (t) => { if (w && h) { x.clearRect(0, 0, w, h); draw(x, w, h, t); } };
+  const tick = (n) => { id = 0; if (dead || !seen || mq.matches) return; if (n - last > 30) { last = n; paint((n - t0) / 1000); } id = requestAnimationFrame(tick); };
+  const go = () => { if (dead) return; if (mq.matches) paint(rest); else if (seen && !id) id = requestAnimationFrame(tick); };
+  const ro = new ResizeObserver(() => { size(); paint(mq.matches ? rest : (performance.now() - t0) / 1000); });
+  const io = new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; go(); });
+  size(); paint(mq.matches ? rest : 0); ro.observe(cv); io.observe(cv); mq.addEventListener('change', go); go();
+  return { redraw: () => { if (mq.matches) paint(rest); }, now: () => (performance.now() - t0) / 1000, stop: () => { dead = true; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); mq.removeEventListener('change', go); } };
+}
+/* A lattice of points with two waves crossing it, like the two-slit picture in physics. */
+function field(cv, kind, get) {
+  const ptr = { x: 0, y: 0, a: 0, on: false }, host = cv.parentElement;
+  const move = (e) => { const r = cv.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width; ptr.y = (e.clientY - r.top) / r.height; ptr.on = true; };
+  const leave = () => { ptr.on = false; };
+  host.addEventListener('pointermove', move); host.addEventListener('pointerleave', leave);
+  const p = play(cv, (x, w, h, t) => {
+    const rows = 24, cols = Math.max(30, Math.min(74, Math.round(w / 17))), edge = get ? get() : 0.5;
+    ptr.a += ((ptr.on ? 1 : 0) - ptr.a) * 0.08;
+    const pu = (ptr.x - 0.5) * 9, pz = clamp((ptr.y - 0.1) / 0.85) * 6, scan = ((t * 0.16) % 1.3) - 0.15;
+    for (let j = 0; j < rows; j++) {
+      const z = j / (rows - 1), y0 = h * (0.12 + 0.82 * Math.pow(z, 1.55)), wide = 0.92 + 0.6 * z;
+      for (let i = 0; i < cols; i++) {
+        const u = i / (cols - 1) - 0.5, X = w * (0.5 + u * wide); if (X < -6 || X > w + 6) continue;
+        const gx = u * 10, gz = z * 6, r1 = Math.hypot(gx + 2.3, gz - 0.4), r2 = Math.hypot(gx - 2.3, gz - 0.4);
+        let a = (Math.sin(r1 * 2.9 - t * 1.5) + Math.sin(r2 * 2.9 - t * 1.5)) * 0.5;
+        if (ptr.a > 0.01) { const r3 = Math.hypot(gx - pu, gz - pz); a += ptr.a * 0.9 * Math.sin(r3 * 4 - t * 4) * Math.exp(-r3 * 0.9); }
+        let c, b = clamp(a * 0.5 + 0.5), pos = X / w;
+        if (kind === 'break') { const q = Math.exp(-Math.pow((gx - 1.4) / 1.7, 2) - Math.pow((gz - 3.2) / 1.5, 2)); a += q * Math.sin(i * 7.3 + j * 3.1 + Math.floor(t * 7)) * 0.9; b = clamp(b + q * 0.5); c = mix(COL.pq, COL.no, clamp(q * 1.5)); }
+        else if (kind === 'scan') { const q = Math.exp(-Math.pow((pos - scan) / 0.05, 2)); b = clamp(b * 0.75 + q); c = mix(COL.pq, [225,230,255], q); }
+        else c = mix(COL.rsa, COL.pq, clamp((pos - edge) * 5 + 0.5));
+        const s = (1.1 + 3 * z) * (0.55 + 0.75 * b), k = clamp((0.14 + 1.0 * b * b) * (0.32 + 0.72 * z));
+        x.fillStyle = rgb(c, k); x.fillRect(X - s / 2, y0 - a * h * 0.06 * (0.35 + z) - s / 2, s, s);
+      }
+    }
+  }, 5.2);
+  return { ...p, stop: () => { p.stop(); host.removeEventListener('pointermove', move); host.removeEventListener('pointerleave', leave); } };
+}
+/* Elements marked data-r rise in, data-x lines draw from the left. Nothing is hidden if this never runs. */
+function reveal(root) {
+  if (!root || still()) return () => {};
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const el = e.target, line = el.hasAttribute('data-x'), delay = 70 * Number(el.getAttribute(line ? 'data-x' : 'data-r') || 0);
+    if (line) el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 900, delay, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
+    else el.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' });
+  }));
+  root.querySelectorAll('[data-r],[data-x]').forEach((el) => io.observe(el));
+  return () => io.disconnect();
+}
+const swap = (el) => { if (el && !still()) el.animate([{ opacity: 0, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.1,1)' }); };
+/* A public key as a solid block, one small cube for each byte. Light travels through the gaps. Drag or point to turn it. */
+function blocks(cv, list, opt = {}) {
+  const D = [[1,0,0],[-1,0,0],[0,1,0],[0,0,1],[0,0,-1]], lv = [0.09, 0.19, 0.34, 0.55], host = opt.host || cv;
+  let tx = 0, ty = 0, rx = 0, ry = 0;
+  const move = (e) => { const r = host.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5; }, leave = () => { tx = ty = 0; };
+  host.addEventListener('pointermove', move); host.addEventListener('pointerleave', leave);
+  const B = list.map((o) => {
+    const [nx, ny, nz] = o.size, n = o.bytes.length, cubes = [], id = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz ? -1 : nx * nz * (ny - 1 - y) + nx * (nz - 1 - z) + (nx - 1 - x));
+    for (let y = 0; y < ny; y++) for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) {
+      const i = id(x, y, z); if (i >= n) continue;
+      const s = ((i * 7919) % 997) / 997, q = ((i * 5023) % 991) / 991, a = s * 6.283, far = 9 + q * 12, d = Math.hypot(x - nx + 1, y - ny + 1, z - nz + 1);
+      const c = { i, x: x - (nx - 1) / 2, y: y - (ny - 1) / 2, z: z - (nz - 1) / 2, s, t: +o.bytes[i], fx: Math.cos(a) * far, fy: (q - 0.35) * 16, fz: Math.sin(a) * far, w: (x / nx + y / ny + z / nz) / 3, bad: 0 };
+      if (o.crack && d < 5.6 + s * 1.6) { c.bad = 1 - d / 9; c.px = (x - nx * 0.55) * 0.34 * c.bad + (s - 0.5) * 0.9; c.py = (y - ny * 0.55) * 0.34 * c.bad + (q - 0.5) * 0.9; c.pz = (z - nz * 0.55) * 0.34 * c.bad + (s - q) * 0.7; }
+      cubes.push(c);
+    }
+    const by = new Map(cubes.map((c) => [c.i, c]));
+    for (const c of cubes) { const X = c.x + (nx - 1) / 2, Y = c.y + (ny - 1) / 2, Z = c.z + (nz - 1) / 2; c.open = D.map(([a, b, d]) => { const m = by.get(id(X + a, Y + b, Z + d)); return !m || !!c.bad || !!m.bad; }); c.edge = c.open.some(Boolean); }
+    return { ...o, cubes, from: still() ? o.level : o.start ?? o.level, to: o.level, at: 0 };
+  });
+  const p = play(cv, (x, w, h, t) => {
+    rx += (tx - rx) * 0.07; ry += (ty - ry) * 0.07;
+    const th = 0.72 + (still() ? 0 : Math.sin(t * 0.28) * 0.34 + Math.min(1, (window.scrollY || 0) * 0.0011)) + rx * 0.9, ph = 0.56 + ry * 0.35, u = Math.min(h / 18.6, w / (opt.span || 32));
+    const ct = Math.cos(th), st = Math.sin(th), cp = Math.cos(ph), sp = Math.sin(ph), sweep = ((t * 0.2) % 1.5) - 0.25;
+    const flat = (X, Y, Z) => { const a = X * ct + Z * st, b = -X * st + Z * ct; return [a, -(Y * cp - b * sp), Y * sp + b * cp]; };
+    const quad = (n, k) => { const o = [n[0] * 0.5, n[1] * 0.5, n[2] * 0.5], e = n[0] ? [[0,1,0],[0,0,1]] : n[1] ? [[1,0,0],[0,0,1]] : [[1,0,0],[0,1,0]]; return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a, b]) => { const q = flat(o[0] + (e[0][0] * a + e[1][0] * b) * k, o[1] + (e[0][1] * a + e[1][1] * b) * k, o[2] + (e[0][2] * a + e[1][2] * b) * k); return [q[0] * u, q[1] * u]; }); };
+    const faces = D.map((n, i) => ({ i, on: flat(...n)[2] > 0.001, full: quad(n, 0.5), in: quad(n, 0.41), sh: n[1] ? 1 : flat(...n)[0] > 0 ? 0.56 : 0.78 })).filter((f) => f.on);
+    const fill = (q, a, b, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(a + q[0][0], b + q[0][1]); x.lineTo(a + q[1][0], b + q[1][1]); x.lineTo(a + q[2][0], b + q[2][1]); x.lineTo(a + q[3][0], b + q[3][1]); x.fill(); };
+    for (const o of B) {
+      const age = t - o.at, moving = o.from !== o.to && age < 2.1 && (o.from < 0.02 || o.to < 0.02), ox = w * o.cx, oy = h * 0.5, draw = [];
+      for (const c of o.cubes) {
+        if (!moving && !c.edge) continue;
+        const k = still() ? 1 : ease((age - c.s * 0.8 - c.w * 0.4) / 0.85), L = o.from + (o.to - o.from) * k; if (L < 0.02) continue;
+        const off = moving ? (o.to > o.from ? 1 - k : k) : 0, jit = c.bad && !still() ? Math.sin(t * 2.1 + c.s * 40) * 0.12 * c.bad : 0;
+        const q = flat(c.x + c.fx * off + (c.bad ? c.px + jit : 0), c.y + c.fy * off + (c.bad ? c.py + jit : 0), c.z + c.fz * off + (c.bad ? c.pz : 0));
+        draw.push([q[2], q[0] * u + ox, q[1] * u + oy, c, L, off]);
+      }
+      if (o.to < 0.02) {
+        const [hx, hy, hz] = o.size.map((v) => v / 2), v = (a, b, c) => { const q = flat(a * hx, b * hy, c * hz); return [q[0] * u + ox, q[1] * u + oy]; };
+        x.strokeStyle = rgb(o.color, 0.6 * (still() ? 1 : clamp((age - 0.7) / 0.8))); x.lineWidth = 1; x.setLineDash([4, 5]); x.beginPath();
+        for (const [a, b] of [[[1,1,1],[-1,1,1]],[[-1,1,1],[-1,1,-1]],[[-1,1,-1],[1,1,-1]],[[1,1,-1],[1,1,1]],[[1,1,1],[1,-1,1]],[[-1,1,1],[-1,-1,1]],[[1,1,-1],[1,-1,-1]],[[1,-1,1],[-1,-1,1]],[[1,-1,1],[1,-1,-1]]]) { x.moveTo(...v(...a)); x.lineTo(...v(...b)); }
+        x.stroke(); x.setLineDash([]);
+      }
+      draw.sort((a, b) => a[0] - b[0]);
+      for (const [, X, Y, c, L, off] of draw) {
+        const band = Math.exp(-Math.pow((c.w - sweep) / 0.09, 2)), loose = off > 0.01 || c.bad, col = c.bad ? mix(o.color, COL.no, clamp(0.35 + c.bad)) : opt.scan ? mix(o.color, [232,236,255], band) : o.color;
+        for (const f of faces) {
+          if (!loose && !c.open[f.i]) continue;
+          if (!loose) fill(f.full, X, Y, rgb(col, (0.42 + 0.58 * band) * L));
+          fill(f.in, X, Y, rgb(col, clamp((lv[c.t] + 0.62 * band + (loose ? 0.28 : 0)) * f.sh) * L));
+        }
+      }
+    }
+  }, 1.6);
+  return { set: (i, v) => { const o = B[i]; if (o.to === v) return; o.from = o.to; o.to = v; o.at = p.now(); p.redraw(); }, stop: () => { p.stop(); host.removeEventListener('pointermove', move); host.removeEventListener('pointerleave', leave); } };
+}
+const rsaBlock = (bytes, cx, level, start) => ({ bytes, size: [8, 4, 8], color: COL.rsa, cx, level, start }), pqBlock = (bytes, cx, level, start, crack) => ({ bytes, size: [11, 11, 11], color: COL.pq, cx, level, start, crack });
+class Component extends DCLogic {
+rootRef = (el) => { if (this.rv) this.rv(); this.rv = el ? reveal(el) : null; };
+state = { cache: 10, life: 30, p: 52, on: false };
+fieldRef = (el) => { if (this.f) this.f.stop(); this.f = el ? field(el, 'two', () => 1.15 - this.state.p / 100 * 1.3) : null; };
+keyRef = (el) => { if (this.kb) this.kb.stop(); this.kb = el ? blocks(el, [rsaBlock(RSA_BYTES, 0.24, 1, 0), pqBlock(PQ_BYTES, 0.72, 0)], { host: el.parentElement }) : null; if (el) this.show(); };
+show() { const { cache: c, life: l, p } = this.state, x1 = 12 + Math.max(15, Math.min(50, 68 * c / (c + l))); if (this.kb) { this.kb.set(0, p < x1 ? 1 : p < 80 ? 0.45 : 0); this.kb.set(1, p < 12 ? 0 : p < x1 ? 0.6 : 1); } }
+componentDidUpdate() { this.show(); }
+componentDidMount() { if (!still()) { this.setState({ p: 0 }); this.tm = setTimeout(this.start, 900); } }
+componentWillUnmount() { this.halt(); }
+halt = () => { clearTimeout(this.tm); cancelAnimationFrame(this.id); this.id = 0; };
+start = () => { this.halt(); const from = this.state.p >= 100 ? 0 : this.state.p, t0 = performance.now(); let last = 0; this.setState({ on: true, p: from });
+  const tick = (n) => { const p = Math.min(100, from + (n - t0) / 95); if (n - last > 40 || p === 100) { last = n; this.setState({ p, on: p < 100 }); } if (p < 100) this.id = requestAnimationFrame(tick); }; this.id = requestAnimationFrame(tick); };
+toggle = () => { if (this.state.on) { this.halt(); this.setState({ on: false }); } else this.start(); };
+hold(v) { this.halt(); this.setState({ on: false, ...v }); if (this.f) setTimeout(this.f.redraw, 0); }
+renderVals() {
+  const { cache: c, life: l, p, on } = this.state, up = this.props.go, { rootRef, fieldRef, keyRef, toggle } = this;
+  const t = (m) => String(Math.floor((600 + m) / 60)).padStart(2, '0') + ':' + String((600 + m) % 60).padStart(2, '0');
+  const x1 = 12 + Math.max(15, Math.min(50, 68 * c / (c + l)));
+  const pos = (m) => m <= 0 ? Math.max(0, 12 + m * 1.2) : m <= c ? 12 + (x1 - 12) * m / c : m <= c + l ? x1 + (80 - x1) * (m - c) / l : Math.min(100, 80 + (m - c - l) * 20 / 15);
+  const at = p <= 12 ? (p - 12) / 1.2 : p <= x1 ? (p - 12) / (x1 - 12) * c : p <= 80 ? c + (p - x1) / (80 - x1) * l : c + l + (p - 80) / 20 * 15;
+  const k = p < 12 ? 0 : p < x1 ? 1 : p < 80 ? 2 : 3, R = '#e9dfc8', Q = '#93a4ff';
+  const now = [
+    { title: 'Before the change', sign: 'RSA key', key: R, list: 'rsa-1', back: 'Nothing to undo yet', safe: '#62d6a9' },
+    { title: 'Both keys are published', sign: 'RSA key', key: R, list: 'rsa-1, pq-1', back: 'Go back at once', safe: '#62d6a9' },
+    { title: 'New logins are quantum-safe', sign: 'Quantum-safe key', key: Q, list: 'rsa-1, pq-1', back: 'Go back at once', safe: '#62d6a9' },
+    { title: 'The RSA key is gone', sign: 'Quantum-safe key', key: Q, list: 'pq-1', back: 'Going back takes ' + c + ' min', safe: '#f2bd62' }
+  ][k];
+  const issued = [0, 1, 2, 3, 4, 5, 6].map((i) => [-9 + (c + 9) * i / 6, R]).concat([0, 1, 2, 3, 4].map((i) => [c + 0.02 * l + (l + 8) * i / 5, Q]));
+  return {
+    fake: k < 3 ? { t: 'Fake logins would work', c: '#f2bd62' } : at < c + l + c ? { t: 'Fakes stop within ' + c + ' min', c: '#f2bd62' } : { t: 'Fakes are refused', c: '#62d6a9' },
+    rootRef, fieldRef, keyRef, toggle, nested: !!up, solo: !up, go: up || {}, cache: c, life: l, p, px: p + '%', clock: t(Math.floor(at + 0.01)), now, playText: on ? 'Pause' : p >= 100 ? 'Play again' : 'Play',
+    t1: t(c), t2: t(c + l), x1: x1 + '%', w1: (x1 - 12) + '%', w2: (80 - x1) + '%',
+    logins: issued.map(([s, col], i) => { const a = pos(s), b = pos(s + l); return { x: a + '%', w: (b - a) + '%', y: (120 + i * 12) + 'px', c: col, o: p < a ? 0.16 : p >= b && b < 100 ? 0.34 : 1 }; }),
+    setCache: (e) => this.hold({ cache: Number(e.target.value) }), setLife: (e) => this.hold({ life: Number(e.target.value) }), seek: (e) => this.hold({ p: Number(e.target.value) }),
+    steps: [
+      { title: 'Add the new key at 10:00', text: 'Publish it beside the RSA key. Keep signing with RSA.', back: 'remove the new key. No login uses it yet.', fg: '#62d6a9' },
+      { title: 'Sign with the new key at ' + t(c), text: 'By now every app should have fetched both keys.', back: 'sign with RSA again, and keep both keys published.', fg: '#62d6a9' },
+      { title: 'Remove the RSA key at ' + t(c + l), text: 'The last RSA login has expired by this time.', back: 'publish the RSA key again, then wait ' + c + ' minutes before signing with it.', fg: '#f2bd62' }
+    ].map((s, i) => ({ ...s, line: k === i + 1 ? '#93a4ff' : '#2a3240' }))
+  };
+}
+}
+</script>
+</body>
+</html>
