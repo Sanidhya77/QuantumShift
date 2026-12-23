@@ -43,7 +43,7 @@ ${text.cause ? `<h2>Fix this first</h2>
 ${rows}
 </tbody></table></div>
 <h2>What this covers</h2>
-<p>QuantumShift sent these test logins to one test copy on one computer. The cause is a likely cause, because the app’s answers cannot show what happened inside it. This report does not cover other apps, other copies or your live system.</p>
+<p>QuantumShift sent these test logins to one test copy on one computer.${text.cause ? ' The cause is a likely one, because the app’s answers cannot show what happened inside it.' : ''} This report does not cover other apps, other copies or your live system.</p>
 </body>
 </html>
 `;

@@ -92,7 +92,7 @@ function render(data, sample) {
   hero(ready ? 'two' : 'break', pqBlock(pqBytes, 0.6, 1, 0, !ready));
   head([result.name, 'Test copy on this computer', 'Checked ' + when.format(new Date(result.at)).replace(' at ', ', ')], verdicts[result.verdict], text.headline, text.summary, actions);
   $('#tally').replaceChildren(...[['pass', 'passed'], ['fail', 'failed'], ['unproven', 'not proven']].map(([kind, word]) =>
-    el('div', results[kind][0], icon(results[kind][0]), el('strong', '', String(count(kind))), el('span', '', word))));
+    el('div', count(kind) ? results[kind][0] : 'quiet', icon(results[kind][0]), el('strong', '', String(count(kind))), el('span', '', word))));
   circuit(data);
   $('#first').hidden = !text.cause;
   $('#cause').textContent = text.cause ?? '';
