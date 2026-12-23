@@ -1,0 +1,36 @@
+// What the local server knows: the test settings and the last result of each kind.
+export const store = { settings: null, own: null, sample: null };
+export const offline = 'QuantumShift is not answering. Start it again with npm start, then reload this page.';
+
+export async function refresh() {
+  const response = await fetch('/api/state');
+  if (!response.ok) throw Error(offline);
+  Object.assign(store, await response.json());
+  return store;
+}
+
+// Sends one check and yields its events in order, as the server reports them.
+export async function* checkEvents(input, signal) {
+  let response;
+  try {
+    response = await fetch('/api/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal });
+  } catch (error) {
+    throw signal?.aborted ? error : Error(offline);
+  }
+  if (!response.ok) throw Object.assign(Error((await response.json()).error), { form: response.status === 400 });
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    const lines = (rest + value).split('\n');
+    rest = lines.pop();
+    for (const line of lines) {
+      const event = JSON.parse(line);
+      if (event.type === 'done' && event.text) store[input.sample ? 'sample' : 'own'] = { result: event.result, text: event.text };
+      yield event;
+    }
+  }
+}
+
+export const sampleInput = kind => ({ name: 'Sample', sample: kind, mode: 'both', audience: 'my-app', claims: {}, type: 'JWT' });

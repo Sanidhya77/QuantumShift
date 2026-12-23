@@ -10,6 +10,7 @@ import { regression } from './commands.mjs';
 import { retirement, retirementInputs } from './retirement.mjs';
 import { portable } from './portable/package.mjs';
 import { compatibility } from './compatibility.mjs';
+import { bodyLimit as limit, protect, readJson as body, sameOrigin } from './local-http.mjs';
 
 const files = new Map([
   ['/', ['index.html','text/html']],
@@ -25,7 +26,6 @@ const reviewId = z.string().regex(/^[a-f0-9]{20}$/);
 const exportRequest = packet.extend({
   scenario:z.enum(['rollback','retirement']), id:reviewId, retest:reviewId.nullable()
 });
-const limit = 32768;
 
 async function review({contract,plan}) {
   const original=await verify(contract,plan);
@@ -33,30 +33,16 @@ async function review({contract,plan}) {
   return {original,advice,regression:regression(original.rules)};
 }
 
-async function body(request) {
-  const chunks=[];
-  let size=0;
-  for await(const chunk of request) {
-    size+=chunk.length;
-    if(size>limit) throw new RangeError('body');
-    chunks.push(chunk);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-}
-
 export async function listen(port=0) {
   const contract=await readData(new URL('../examples/campus.json', import.meta.url));
   const plan=await readData(new URL('../examples/rollback.json', import.meta.url));
   let busy=false, example;
   const server=createServer({requestTimeout:15000,headersTimeout:10000},async (req,res)=>{
-    res.setHeader('Cache-Control','no-store');
-    res.setHeader('Referrer-Policy','no-referrer');
-    res.setHeader('X-Content-Type-Options','nosniff');
-    res.setHeader('Content-Security-Policy',"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'");
+    protect(res);
     const send=(status,data)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify(data));
     const fail=(status,error)=>send(status,{error});
     const host='127.0.0.1:'+server.address().port;
-    if(req.headers.host!==host || (req.headers.origin && req.headers.origin!=='http://'+host))
+    if(!sameOrigin(req,host))
       return fail(403,'Open the console using its printed local address.');
     const asset=files.get(req.url);
     if(req.method==='GET' && asset) {

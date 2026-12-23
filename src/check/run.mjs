@@ -19,7 +19,7 @@ export async function* checkApp({target, issuer, mode='both', wait={every:5000,l
   const failed = (code,status) => done('SETUP',{code, status:status ?? null});
 
   try {
-    issuer.begin(await issuer.newKey());
+    issuer.begin(await issuer.newKey(),target.origin);
     yield event('keys',{list:issuer.names()});
 
     const bare = await ask();
@@ -39,7 +39,7 @@ export async function* checkApp({target, issuer, mode='both', wait={every:5000,l
           const {token,alg,kid} = await issuer.login(kind);
           answer = await ask(token);
           yield event('probe',{alg, kid, status:answer.status});
-          if (isRead()) return {read:true, answer};
+          if (isRead(answer)) return {read:true, answer};
         }
         const waited = round(begin);
         if (waited>=wait.limit) return {read:false, answer};
@@ -48,7 +48,9 @@ export async function* checkApp({target, issuer, mode='both', wait={every:5000,l
       }
     }
 
-    const first = yield* untilRead('first-list',['rsa','unlisted'],issuer.wasEverRead);
+    // On a second run the app may still remember the RSA key. That counts only if the login works.
+    const hasFirstList = answer => issuer.wasRead() || (issuer.wasEverRead() && meaning(answer)==='accepted');
+    const first = yield* untilRead('first-list',['rsa','unlisted'],hasFirstList);
     if (!first.read) return yield failed('KEYS_NOT_READ',first.answer.status);
     const signIn = await issuer.login('rsa');
     const baseline = await ask(signIn.token);

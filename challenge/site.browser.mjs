@@ -1,0 +1,164 @@
+// Optional browser test of the site. Needs Playwright, which is not a dependency of this project.
+// QS_PLAYWRIGHT is the path of an installed playwright module. QS_CHROME is an optional browser path.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { listen } from '../src/site.mjs';
+import * as cached from '../examples/apps/cached.mjs';
+import * as both from '../examples/apps/both.mjs';
+
+const { chromium } = (await import(pathToFileURL(process.env.QS_PLAYWRIGHT ?? 'tmp/dashboard-browser/node_modules/playwright-core/index.mjs').href)).default;
+const pictures = process.env.QS_PICTURES;
+const site = await listen({port:0, issuerPort:0, wait:{every:200,limit:4000}});
+const {jwksUrl,issuer} = site.issuer.settings;
+const browser = await chromium.launch({...(process.env.QS_CHROME && {executablePath:process.env.QS_CHROME})});
+let done = 0;
+
+async function visit(name, options, run) {
+  const context = await browser.newContext({viewport:{width:1280,height:900}, ...options});
+  const page = await context.newPage(), problems = [];
+  page.setDefaultTimeout(20000);
+  page.on('pageerror',error=>problems.push(error.message));
+  page.on('console',message=>{ if (message.type()==='error' && !/status of 4\d\d/.test(message.text())) problems.push(message.text()); });
+  page.on('request',request=>{ if (!request.url().startsWith(site.origin+'/') && !request.url().startsWith('blob:')) problems.push('Outside request: '+request.url()); });
+  await run(page, selector=>page.locator(selector));
+  assert.deepEqual(problems,[],name);
+  await context.close();
+  console.log('ok  '+name);
+  done++;
+}
+const wide = page => page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+const finish = $ => $('#over').waitFor();
+
+try {
+  await visit('the sample goes from Home to a report, a fixed app and a plan',{},async(page,$)=>{
+    await page.goto(site.origin);
+    await $('.pitch >> text=Check my app').click();
+    await $('#try-sample').click();
+    await finish($);
+    assert.match(await $('#over-note').innerText(),/^Not ready\. Adding the new key stops everyone logging in\.$/);
+    assert.deepEqual(await $('#rows .result').allInnerTexts(),['Passed','Failed','Failed','Passed','Not proven','Not proven']);
+    if (pictures) await page.screenshot({path:pictures+'/check.png',fullPage:true});
+    await $('#open-report').click();
+    await $('#fix-body').waitFor();
+    assert.equal(await $('#circuit button[aria-pressed=true] .name b').innerText(),'RSA login, after the new key');
+    await $('#circuit button').nth(4).click();
+    assert.equal(await $('#detail h3').innerText(),'Refused, but this proves nothing yet');
+    const [saved] = await Promise.all([page.waitForEvent('download'),$('text=Save report').click()]);
+    assert.equal(saved.suggestedFilename(),'quantumshift-report.html');
+    assert.match(await readFile(await saved.path(),'utf8'),/Fix this first/);
+    if (pictures) { await page.waitForTimeout(1500); await page.screenshot({path:pictures+'/fix.png',fullPage:true}); }
+    await $('text=Test the updated sample').click();
+    await finish($);
+    assert.match(await $('#over-note').innerText(),/^Ready\./);
+    await $('#open-report').click();
+    await page.waitForFunction(()=>document.querySelector('#fix-chip').textContent==='Ready');
+    await $('[data-step=switch]').click();
+    await $('#plan').waitFor();
+    // A sample is not the person's own app, so it must not unlock their plan.
+    assert.match(await $('#switch-ready').innerText(),/No app checked yet/);
+    const [plan] = await Promise.all([page.waitForEvent('download'),$('#save-plan').click()]);
+    assert.match(await readFile(await plan.path(),'utf8'),/When: 40 min after step 1/);
+    if (pictures) await page.screenshot({path:pictures+'/switch.png',fullPage:true});
+  });
+
+  await visit('an app that remembers the old list shows the waiting step, and can be stopped',{},async(page,$)=>{
+    const app = await cached.start({port:0,jwksUrl,issuer,audience:'my-app'});
+    await page.goto(site.origin+'/#/check');
+    await $('#name').fill('<img src=x onerror=alert(1)>');
+    await $('#url').fill(app.url);
+    await $('#url').press('Enter');
+    await $('#wait').waitFor();
+    assert.match(await $('#wait').innerText(),/Waiting for your app to read the new key list/);
+    await $('#stop').click();
+    assert.equal(await $('#status').innerText(),'Stopped');
+    assert.deepEqual(await $('#rows .result').allInnerTexts(),['Passed','Not run','Not run','Not run','Not run','Not run']);
+    await $('#idle button').click();
+    await finish($);
+    assert.match(await $('#over-note').innerText(),/^Not proven\./);
+    assert.deepEqual((await $('#rows .result').allInnerTexts()).slice(1),Array(5).fill('Not proven'));
+    assert.equal(await $('main img[src=x]').count(),0);
+    await $('#open-report').click();
+    await $('#fix-body').waitFor();
+    assert.equal(await $('#fix-context b').innerText(),'<img src=x onerror=alert(1)>');
+    await app.close();
+  });
+
+  await visit('setup problems and a wrong form say what to do',{},async(page,$)=>{
+    const app = await both.start({port:0,jwksUrl,issuer,audience:'another-app'});
+    await page.goto(site.origin+'/#/check');
+    const run = async(url,expected) => {
+      await $('#url').fill(url);
+      await $('#idle button').click();
+      await $('#problem').waitFor();
+      assert.match(await $('#problem').innerText(),expected);
+    };
+    await run('',/name/);
+    await $('#name').fill('Orders');
+    await run('',/address of a page/);
+    await run('http://example.com/',/must be on this computer/);
+    await run('http://127.0.0.1:9/',/No app answered/);
+    await run(app.url,/refused a normal test login/);
+    await $('#more summary').click();
+    await $('#claims').fill('{"iss":"me"}');
+    await run(app.url,/cannot replace iss/);
+    await $('#claims').fill('{');
+    await run(app.url,/not valid JSON/);
+    await $('#claims').fill('{"role":"admin"}');
+    await $('#audience').fill('another-app');
+    assert.match(await $('#settings').innerText(),/AUDIENCE=another-app/);
+    await $('#idle button').click();
+    await finish($);
+    assert.match(await $('#over-note').innerText(),/^Ready\./);
+    await $('[data-step=switch]').click();
+    await page.waitForFunction(()=>/Orders passed the check/.test(document.querySelector('#switch-ready').textContent));
+    await page.reload();
+    await $('[data-step=fix]').click();
+    await page.waitForFunction(()=>document.querySelector('#fix-chip').textContent==='Ready');
+    await app.close();
+  });
+
+  await visit('everything works with the keyboard and without motion',{reducedMotion:'reduce'},async(page,$)=>{
+    await page.goto(site.origin);
+    const focused = () => page.evaluate(()=>document.activeElement.innerText || document.activeElement.id);
+    const tabTo = async text => { for (let i=0;i<60;i++) { await page.keyboard.press('Tab'); if ((await focused())===text) return; } assert.fail('Cannot reach '+text); };
+    await tabTo('Switched');
+    await page.keyboard.press('Space');
+    assert.deepEqual(await $('#home-apps .state').allInnerTexts(),['Can log in','Login fails','Login fails']);
+    await tabTo('RSA key removed');
+    await page.keyboard.press('Enter');
+    assert.match(await $('#risk-answer').innerText(),/now refused/);
+    await page.goto(site.origin+'/#/check');
+    await tabTo('No test copy yet? Try a sample app');
+    await page.keyboard.press('Enter');
+    await finish($);
+    await tabTo('Open the report');
+    await page.keyboard.press('Enter');
+    await $('#fix-body').waitFor();
+    assert.equal(await focused(),'Adding the new key stops everyone logging in');
+    await page.goto(site.origin+'/#/switch');
+    await $('#life').focus();
+    await page.keyboard.press('End');
+    assert.equal(await $('#life-text').innerText(),'7 days');
+    await $('#seek').focus();
+    await page.keyboard.press('End');
+    assert.equal(await $('#now-fake').innerText(),'Fakes are refused');
+    assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
+  });
+
+  await visit('nothing runs off a phone screen',{viewport:{width:390,height:844},reducedMotion:'reduce'},async(page,$)=>{
+    for (const screen of ['home','check','sample','switch']) {
+      await page.goto(site.origin+'/#/'+screen);
+      if (screen==='sample') await $('#fix-body').waitFor();
+      await page.waitForTimeout(300);
+      assert.ok(await wide(page),screen);
+      if (pictures) await page.screenshot({path:pictures+'/'+screen+'-phone.png',fullPage:true});
+    }
+    await page.setViewportSize({width:320,height:700});
+    for (const screen of ['home','check','sample','switch']) { await page.goto(site.origin+'/#/'+screen); await page.waitForTimeout(200); assert.ok(await wide(page),screen+' at 320'); }
+  });
+  console.log(done+' browser checks passed');
+} finally {
+  await browser.close();
+  await site.close();
+}

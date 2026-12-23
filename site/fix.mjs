@@ -1,0 +1,131 @@
+// The Fix screen. It shows the last result of the person's own app, or of the sample app.
+import { $, el, icon, mark, results, verdicts } from './dom.mjs';
+import { expectation, logins } from './decide.mjs';
+import { blocks, field, pqBlock, swap } from './motion.mjs';
+import { pqBytes } from './keys.mjs';
+import { checkEvents, sampleInput, store } from './store.mjs';
+import { again, startSample } from './check.mjs';
+
+const view = $('[data-view=fix]'), detail = $('#detail');
+const tones = { pass: 'ok', fail: 'no', unproven: 'mut' };
+const answers = { accepted: 'accepted', refused: 'refused', large: 'too large', unexpected: 'unexpected' };
+const problems = { offline: 'no app at this address', closed: 'dropped', timeout: 'too late' };
+const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+let drawings = [], shown = null;
+
+const link = (label, href, className) => { const node = el('a', className, label); node.href = href; return node; };
+const button = (label, className, action) => { const node = el('button', className, label); node.type = 'button'; node.addEventListener('click', action); return node; };
+const answerOf = check => check.reason ? 'Not sent' : check.status === null ? problems[check.problem] ?? 'no answer' : String(check.status);
+const wanted = (id, mode) => id === 'larger' ? 'Should not be too large' : expectation(id, mode) === 'accepted' ? 'Should be accepted' : 'Should be refused';
+
+function hero(kind, block) {
+  for (const drawing of drawings) drawing.stop();
+  drawings = [field($('.hero .field', view), kind), blocks($('.hero .object', view), [block], { span: 24, host: $('.hero .wrap', view) })];
+}
+function head(context, chip, title, summary, actions) {
+  $('#fix-context').replaceChildren(...context.map((text, i) => el(i ? 'span' : 'b', '', text)));
+  $('#fix-chip').replaceChildren(...(chip ? [mark(chip, 'chip')] : []));
+  $('#fix-title').textContent = title;
+  $('#fix-summary').textContent = summary;
+  $('#fix-actions').replaceChildren(...actions);
+}
+function go(action) {
+  location.hash = '#/check';
+  action();
+}
+
+// Where a login most likely stops. Only the app's answer is certain.
+function stop(check, result) {
+  const after = result.checks.find(({ id }) => id === 'after');
+  if (check.reason) return 'unsent';
+  if (check.meaning === 'accepted') return 'through';
+  if (check.meaning === 'large') return 'at-size';
+  return check.id !== 'before' && check.meaning === 'refused' && after.meaning === 'refused' ? 'at-list' : '';
+}
+function circuit({ result, text }) {
+  const rows = result.checks.map((check, i) => {
+    const place = stop(check, result), [tone, word] = results[check.result], pq = check.id === 'quantum', failed = check.result === 'fail';
+    const quiet = check.result === 'pass' && check.expected === 'same' && check.meaning === 'refused';
+    const hit = at => failed && place === at ? ' hit' : '';
+    const wire = el('span', 'wire ' + place + (pq ? ' pq' : ''),
+      i ? el('i', 'drop') : null,
+      el('i', 'pulse'), failed && place !== 'through' ? el('i', 'burst') : null,
+      el('span', 'gate g1 ' + (place === 'at-size' ? 'no' : pq ? 'pq' : 'rsa') + hit('at-size'), pq ? 'ML-DSA-44' : 'RS256'),
+      el('span', 'gate g2 ' + (place === 'at-list' ? tones[check.result === 'pass' ? 'unproven' : check.result] : place === 'through' ? 'ok' : 'mut') + hit('at-list'), check.id === 'before' ? '1 key' : '2 keys'),
+      el('span', 'gate g3 ' + (quiet ? 'mut' : tones[check.result]) + (place === '' || place === 'through' ? hit(place) : ''), answerOf(check)));
+    wire.style.setProperty('--wait', i * -0.37 + 's');
+    const row = button('', 'row' + (i === 5 ? ' tail' : ''), () => choose(i));
+    row.append(el('span', 'name', el('b', '', logins[i].name), el('span', 'small', wanted(check.id, result.mode))), wire, mark([tone, word], 'result'));
+    return row;
+  });
+  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', 'ML-DSA-44')), el('span', 'small', result.checks[1].reason ? 'Never read' : 'Read by the app'));
+  function choose(i) {
+    rows.forEach((row, k) => row.setAttribute('aria-pressed', String(k === i)));
+    const check = result.checks[i], words = text.checks[i];
+    $('h3', detail).textContent = words.title;
+    $('p', detail).textContent = words.text;
+    $('p:last-child span', detail).textContent = words.next;
+    const facts = [['Request', 'GET ' + result.path], ['Expected', check.expected === 'same' ? 'same as the login before the padding' : check.expected]];
+    if (!check.reason) facts.push(
+      ['Signed with', check.alg + (check.id === 'fake' ? ', by a stranger as ' : ', key ') + check.kid, check.alg === 'RS256' ? 'rsa' : 'pq'],
+      ['Key list', check.keys.join(', ')], ['Login size', check.size.toLocaleString('en') + ' characters'],
+      ['Answer', answerOf(check) + (check.status === null ? '' : ' ' + answers[check.meaning]), { pass: 'ok', fail: 'no', unproven: 'un' }[check.result]]);
+    $('dl', detail).replaceChildren(...facts.map(([name, value, tone]) => el('div', '', el('dt', '', name), el('dd', tone, value))));
+    if (shown) swap(detail);
+  }
+  $('#circuit').replaceChildren(rows[0], join, ...rows.slice(1));
+  const first = result.checks.findIndex(({ id }) => id === text.focus);
+  choose(first < 0 ? result.verdict === 'READY' ? 1 : result.checks.findIndex(check => check.result !== 'pass') : first);
+}
+
+function render(data, sample) {
+  const { result, text } = data, count = kind => result.checks.filter(check => check.result === kind).length;
+  const ready = result.verdict === 'READY', file = sample ? '/api/sample' : '/api/own';
+  const save = link('Save report', file + '.html', 'button');
+  save.download = '';
+  $('#save-json').href = file + '.json';
+  const mine = link('Check my app', '#/check', 'button' + (ready ? ' primary' : ''));
+  const actions = sample ? ready ? [mine, save] : [button('Test the updated sample', 'button primary', () => go(() => startSample('passes'))), mine, save]
+    : ready ? [link('Plan the switch', '#/switch', 'button primary'), button('Run again', 'button', () => go(again)), save]
+    : [button('Run again', 'button primary', () => go(again)), save];
+  shown = null;
+  hero(ready ? 'two' : 'break', pqBlock(pqBytes, 0.6, 1, 0, !ready));
+  head([result.name, 'Test copy on this computer', 'Checked ' + when.format(new Date(result.at)).replace(' at ', ', ')], verdicts[result.verdict], text.headline, text.summary, actions);
+  $('#tally').replaceChildren(...[['pass', 'passed'], ['fail', 'failed'], ['unproven', 'not proven']].map(([kind, word]) =>
+    el('div', results[kind][0], icon(results[kind][0]), el('strong', '', String(count(kind))), el('span', '', word))));
+  circuit(data);
+  $('#first').hidden = !text.cause;
+  $('#cause').textContent = text.cause ?? '';
+  $('#fix-steps').replaceChildren(...text.steps.map(([title, more], i) => {
+    const bar = el('i'), step = el('div', '', el('div', 'step-no', bar, el('b', '', String(i + 1))), el('h3', '', title), el('p', 'soft', more));
+    step.dataset.r = i * 2 + 1;
+    bar.dataset.x = i * 4 + 4;
+    return step;
+  }));
+  $('#warning').className = 'callout ' + (ready ? 'plain' : '');
+  $('#warning span').textContent = text.warning;
+  $('#fix-note').textContent = (sample ? 'Sample report. The app is made up, but the logins and answers are real. ' : '') + 'QuantumShift sees only the app’s answers, so the place where a login stops is the most likely one.';
+  $('#fix-body').hidden = false;
+  shown = result;
+}
+
+function empty(title, summary, actions) {
+  $('#fix-body').hidden = true;
+  shown = null;
+  hero('two', pqBlock(pqBytes, 0.6, 1, 0));
+  head(['Report', 'Test copy on this computer'], null, title, summary, actions);
+}
+
+export async function open(route) {
+  const sample = route === 'sample', data = store[sample ? 'sample' : 'own'];
+  if (data) { if (shown !== data.result) render(data, sample); return; }
+  const mine = link('Check my app', '#/check', 'button primary');
+  if (!sample) return empty('No report yet', 'Run a check on your app first. The result and what to fix appear here.', [mine, link('See a sample report', '#/sample', 'button')]);
+  empty('Making a sample report', 'QuantumShift is testing a made-up app that comes with it.', []);
+  let problem = 'The sample stopped early.';
+  try { for await (const event of checkEvents(sampleInput('breaks'))) void event; }
+  catch (error) { problem = error.message; }
+  if (location.hash !== '#/sample') return;
+  if (store.sample) render(store.sample, true);
+  else empty('The sample could not run', problem, [mine]);
+}

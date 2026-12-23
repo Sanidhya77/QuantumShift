@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>QuantumShift</title>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<svg hidden>
+<symbol id="ok" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></symbol>
+<symbol id="no" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+<symbol id="un" viewBox="0 0 16 16"><path d="M4 8h8"/></symbol>
+<symbol id="todo" viewBox="0 0 16 16"><path d="M4 4h8v8h-8z"/></symbol>
+<symbol id="note" viewBox="0 0 16 16"><path d="M8 2.5v6.5M8 13v.2"/></symbol>
+</svg>
+<canvas id="wipe" aria-hidden="true"></canvas>
+<noscript><p class="wrap">QuantumShift needs JavaScript. Every script on this page comes from your own computer.</p></noscript>
+
+<header class="bar" data-view="home"><div class="wrap">
+<a class="brand" href="#/home"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</a>
+<nav class="links" aria-label="On this page">
+<a href="#need">Do I need this?</a>
+<a href="#risk">The risk</a>
+<a href="#how">How it works</a>
+<a href="#dates">Key dates</a>
+<a href="#touch">Safety</a>
+</nav>
+</div></header>
+
+<header class="bar" data-view="check fix switch" hidden><div class="wrap">
+<a class="brand" href="#/home"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</a>
+<nav class="gates" aria-label="Steps">
+<a href="#/check" data-step="check">Check</a><i></i><a href="#/fix" data-step="fix">Fix</a><i></i><a href="#/switch" data-step="switch">Switch</a>
+</nav>
+</div></header>
+
+<main data-view="home">
+<section class="hero-home">
+<canvas id="home-field" aria-hidden="true"></canvas>
+<div class="wrap split">
+<div class="pitch">
+<h1 tabindex="-1" data-r="0">Add quantum‑safe keys without breaking your logins</h1>
+<p class="lead" data-r="1">QuantumShift tests your own app on your computer. It shows what would fail, how to fix it, and when it is safe to switch.</p>
+<div class="actions" data-r="2"><a class="button primary" href="#/check">Check my app</a><a class="button" href="#/sample">See a sample report</a></div>
+</div>
+<div class="panel wide" data-r="2">
+<div class="tabs" id="stages" role="group" aria-label="Stage of the change"></div>
+<div class="keys">
+<div class="key-names">
+<div><b class="rsa">RSA key</b><code>256 bytes</code><span id="rsa-role"></span></div>
+<div><b class="pq">Quantum-safe key</b><code>ML-DSA-44, 1,312 bytes</code><span id="pq-role"></span></div>
+</div>
+<canvas id="home-keys" role="img" aria-label="Two test keys as blocks of small cubes. The RSA key has 256 cubes and the quantum-safe key has 1,312."></canvas>
+<p class="small">Two real test public keys, drawn to scale. One cube is one byte.</p>
+</div>
+<div class="apps">
+<div id="home-apps" aria-live="polite"></div>
+<p class="small">Three made-up apps. Choose a stage above to see who can still log in.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="need"><div class="wrap split">
+<div data-r="0">
+<h2>Do I need this?</h2>
+<p class="quiet">It depends on who signs your logins.</p>
+<div class="choices" id="needs" role="group" aria-label="Who signs your logins?"></div>
+</div>
+<div class="panel wide answer" data-r="2"><div id="need-answer" aria-live="polite">
+<h3></h3>
+<p class="soft"></p>
+<p class="rule"><b class="pq">Do this now:</b> <span></span></p>
+</div></div>
+</div></section>
+
+<section class="band" id="risk"><div class="wrap stack">
+<div class="intro" data-r="0">
+<h2>What if RSA is broken?</h2>
+<p class="soft">You may have read that AI can break RSA‑2048. Nobody has shown this in public. If it did happen, this is how it would reach your logins.</p>
+</div>
+<div class="panel clip" data-r="1">
+<div class="tabs" id="risks" role="group" aria-label="Is the RSA key still trusted?"></div>
+<canvas id="risk-scene" role="img" aria-label="The public key is copied and turned into the private key. Fake logins signed with it then travel to your app."></canvas>
+<div class="cast">
+<div><b class="rsa">Your public key</b><span>Anyone can download it</span></div>
+<div><b class="no">Your private key</b><span>Worked out from the public one. Nobody has shown this.</span></div>
+<div><b id="risk-app-name">Your app</b><span id="risk-app"></span></div>
+</div>
+<div class="verdict-line">
+<div id="risk-answer" aria-live="polite"><b></b><span></span></div>
+<a class="button" href="#/switch">Plan how to remove RSA</a>
+</div>
+</div>
+<div data-r="0">
+<p class="quiet small">What is known, checked on 23 December 2026</p>
+<dl class="facts">
+<div><dt>RSA‑2048</dt><dd>No public break. An 896‑bit RSA number was cracked in September with help from AI. Its author says <a href="https://saweis.net/posts/rsa-896.html">this does not affect 2,048‑bit keys</a>.</dd></div>
+<div><dt>Why people worry</dt><dd>On 2 December the NSA said AI companies had found problems in <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">some cryptography in use today</a>. It did not say which. It advised moving to quantum‑safe keys now.</dd></div>
+<div><dt>Quantum‑safe keys</dt><dd>On 3 December NIST said it is <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">still confident in its post‑quantum standards</a>. ML‑DSA is one of them.</dd></div>
+</dl>
+</div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap stack">
+<h2 data-r="0">Check, fix, then switch</h2>
+<div class="three">
+<div data-r="1">
+<div class="panel sketch mono" aria-hidden="true">
+<div><p>RSA login<b class="ok">200</b></p><div class="run full rsa"><i class="pulse"></i></div></div>
+<div><p>RSA login, new key added<b class="no">401</b></p><div class="run half rsa later"><i class="pulse"></i></div></div>
+<div><p>Quantum-safe login<b class="no">401</b></p><div class="run half pq last"><i class="pulse"></i></div></div>
+</div>
+<h3>Check</h3>
+<p class="soft">Point a test copy of your app at QuantumShift. It adds a quantum-safe key and tries real logins. Your app can use any programming language.</p>
+<a class="more" href="#/check">Open the check screen</a>
+</div>
+<div data-r="3">
+<div class="panel sketch list mono" aria-hidden="true"><p class="quiet">Key list</p><p class="rsa">&nbsp; RSA &nbsp;RS256</p><p class="pq" data-r="8">+ AKP &nbsp;ML-DSA-44</p><p class="no" data-r="13">Report service rejects the whole list</p></div>
+<h3>Fix</h3>
+<p class="soft">Read a short report. It names the first login that failed, the likely cause and what to change. Run it again to confirm.</p>
+<a class="more" href="#/sample">See a sample report</a>
+</div>
+<div data-r="5">
+<div class="panel sketch" aria-hidden="true">
+<div><b class="rsa">RSA key</b><div class="lane-rsa" data-x="7"><i></i><i></i></div></div>
+<div><b class="pq">Quantum-safe key</b><div class="lane-pq" data-x="12"><i></i><i></i></div></div>
+</div>
+<h3>Switch</h3>
+<p class="soft">Get a schedule for adding the new key, switching to it and removing the old one, with a way back at every step.</p>
+<a class="more" href="#/switch">Plan a switch</a>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="dates"><div class="wrap stack">
+<div class="intro" data-r="0">
+<h2>These dates may move closer</h2>
+<p class="quiet">NIST, the US standards body, set these dates for RSA‑2048 in October: <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">IR 8547</a>. In December it said a <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">stricter timeline is coming soon</a>. Your country or customers may set their own.</p>
+</div>
+<div class="dates">
+<div><i class="b-rsa" data-x="0"></i><div data-r="4"><strong>Today</strong><p class="soft">RSA-2048 is still allowed. Find out which apps would break.</p></div></div>
+<div><i class="b-un" data-x="9"></i><div data-r="13"><strong>After 2030</strong><p class="soft">RSA-2048 is deprecated. Avoid it in anything new.</p></div></div>
+<div><i class="b-no" data-x="18"></i><div data-r="22"><strong>After 2035</strong><p class="soft">RSA-2048 is disallowed under NIST standards.</p></div></div>
+</div>
+</div></section>
+
+<section class="band" id="touch"><div class="wrap split">
+<h2 data-r="0">What it touches, and what it leaves alone</h2>
+<dl class="facts wide narrow">
+<div data-r="1"><dt>Your keys</dt><dd>Never asked for. QuantumShift makes throwaway test keys.</dd></div>
+<div data-r="2"><dt>Your live app</dt><dd>Never changed. You run the check on a test copy.</dd></div>
+<div data-r="3"><dt>Your network</dt><dd>Test logins travel between QuantumShift and the test copy on your computer.</dd></div>
+<div data-r="4"><dt>Your result</dt><dd>A pass covers the logins it tested. It does not prove that your whole system is secure.</dd></div>
+</dl>
+</div></section>
+
+<section class="closing"><div class="wrap">
+<div data-r="0"><h2>Start with one app</h2><p>Choose the oldest app that accepts your logins. It is the most likely to break.</p></div>
+<a class="button dark" href="#/check">Check my app</a>
+</div></section>
+<footer class="wrap foot"><span class="brand"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</span><span>Built for the GeeksforGeeks Build with Codex challenge</span></footer>
+</main>
+
+<main data-view="check" hidden>
+<section class="hero"><canvas class="field" aria-hidden="true"></canvas><div class="wrap"><canvas class="object" aria-hidden="true"></canvas><div>
+<p class="context" data-r="0"><b id="check-name"></b><span>Test copy on this computer</span><span id="check-when">Not checked yet</span></p>
+<h1 tabindex="-1" data-r="1">Check your app</h1>
+<p class="lead" data-r="2">Use a test copy that runs on this computer. Never point this at your live app.</p>
+</div></div></section>
+<div class="wrap page">
+<div class="columns">
+<form class="panel form" id="connect" data-r="2" novalidate>
+<div class="form-head"><h2>Connect your test copy</h2><button class="more" type="button" id="try-sample">No test copy yet? Try a sample app</button></div>
+<div class="field-row"><label for="name">App name</label><input id="name" name="name" maxlength="60" autocomplete="off" required></div>
+<div class="field-row"><label for="url">A page that needs a login</label><input id="url" name="url" class="mono" type="url" inputmode="url" maxlength="2048" autocomplete="off" spellcheck="false" placeholder="http://localhost:3000/api/me" required></div>
+<div class="field-row">
+<div class="copy-head"><b id="settings-title">Set these in your test copy, then restart it</b><button type="button" class="more" id="copy">Copy</button></div>
+<pre class="mono" id="settings" tabindex="0" aria-labelledby="settings-title"></pre>
+<p class="small">Your setting names may differ. The app must read its keys from an address like this. Run only this one test copy during the check.</p>
+</div>
+<fieldset>
+<legend>Should this app accept quantum-safe logins yet?</legend>
+<label class="pick"><input type="radio" name="mode" value="rsa"><span><b>Not yet</b><span class="small">Only make sure the new key does not break RSA logins.</span></span></label>
+<label class="pick"><input type="radio" name="mode" value="both" checked><span><b>Yes, accept both</b><span class="small">The app should be ready for the switch.</span></span></label>
+</fieldset>
+<details id="more">
+<summary>More settings</summary>
+<div class="field-row"><label for="audience">Audience in the login</label><input id="audience" name="audience" class="mono" maxlength="200" autocomplete="off" spellcheck="false"></div>
+<div class="field-row"><label for="claims">Extra details in the login</label><textarea id="claims" name="claims" class="mono" rows="3" spellcheck="false" placeholder='{"role":"admin"}' aria-describedby="claims-help"></textarea><p class="small" id="claims-help">One JSON object, for apps that need a role or an email. Use made-up values.</p></div>
+<div class="field-row"><label for="type">Login type</label><select id="type" name="type"><option value="JWT">JWT, the usual type</option><option value="at+jwt">at+jwt, for OAuth access tokens</option></select></div>
+</details>
+</form>
+
+<section class="panel six" data-r="4" aria-labelledby="six-title">
+<div class="six-head"><h2 id="six-title">Six test logins</h2><span class="small" id="status" role="status">Ready to run</span></div>
+<ol class="setup" id="setup"><li><svg class="ico"><use href="#todo"/></svg>App found</li><li><svg class="ico"><use href="#todo"/></svg>Login needed</li><li><svg class="ico"><use href="#todo"/></svg>Keys loaded</li></ol>
+<div class="scanner"><canvas id="signature" aria-hidden="true"></canvas><p class="small" id="signature-text"></p></div>
+<div class="wait" id="wait" hidden><b></b><p></p><div class="meter"><i></i></div><span class="small"></span></div>
+<ol class="rows" id="rows"></ol>
+<div class="six-foot" id="idle"><button class="button primary" type="submit" form="connect">Run 6 checks</button><span class="small" id="idle-note">QuantumShift makes the test keys and logins for you.</span></div>
+<div class="six-foot" id="busy" hidden><button class="button" type="button" id="stop">Stop</button><span class="small" id="busy-note"></span></div>
+<div class="six-foot" id="over" hidden><a class="button primary" id="open-report" href="#/fix">Open the report</a><button class="button" type="button" id="again">Run again</button><b id="over-note"></b></div>
+<div class="six-foot problem" id="problem" role="alert" hidden><div><b></b><p></p></div><button class="button" type="button" id="retry">Try again</button></div>
+</section>
+</div>
+<section class="panel log" data-r="5" aria-labelledby="log-title">
+<div class="six-head"><h2 id="log-title">Live log</h2><span class="small">Every request sent to your test copy, with its real time. The page plays them slower.</span></div>
+<div class="lines mono" id="log" tabindex="0" role="log" aria-live="off" aria-labelledby="log-title"></div>
+</section>
+</div>
+</main>
+
+<main data-view="fix" hidden>
+<section class="hero tall"><canvas class="field" aria-hidden="true"></canvas><div class="wrap"><canvas class="object" aria-hidden="true"></canvas><div>
+<p class="context" data-r="0" id="fix-context"></p>
+<div data-r="1" id="fix-chip"></div>
+<h1 tabindex="-1" data-r="2" id="fix-title"></h1>
+<p class="lead" data-r="3" id="fix-summary"></p>
+<div class="actions" data-r="4" id="fix-actions"></div>
+</div></div></section>
+<div class="wrap page" id="fix-body" hidden>
+<section class="panel clip" data-r="3" aria-labelledby="stops-title">
+<div class="tally" id="tally"></div>
+<div class="six-head"><h2 id="stops-title">Where each login stops</h2><span class="small">Choose a login to see what happened to it.</span></div>
+<div class="row head" aria-hidden="true"><span>Login sent</span><span class="wire"><i>Signed with</i><i>Keys in the list</i><i>App answers</i></span><span>Result</span></div>
+<div id="circuit"></div>
+<div class="detail"><div id="detail" aria-live="polite">
+<div><h3></h3><p class="soft"></p><p><b class="pq">Next:</b> <span></span></p></div>
+<dl class="mono"></dl>
+</div></div>
+</section>
+<section class="first" id="first">
+<div class="intro" data-r="0"><h2>Fix this first</h2><p class="soft"><b>Likely cause:</b> <span id="cause"></span></p></div>
+<div class="steps" id="fix-steps"></div>
+</section>
+<p class="callout" id="warning" data-r="0"><svg class="ico"><use href="#note"/></svg><span></span></p>
+<p class="small" id="fix-note"></p>
+<a class="more" id="save-json" download>Save this result as JSON</a>
+</div>
+</main>
+
+<main data-view="switch" hidden>
+<section class="hero"><canvas class="field" aria-hidden="true"></canvas><div class="wrap"><canvas class="object" aria-hidden="true"></canvas><div>
+<p class="context" data-r="0"><b>Switch plan</b><span>An estimate from your two times</span></p>
+<h1 tabindex="-1" data-r="1" class="short">Plan a switch you can undo</h1>
+<p class="lead" data-r="2">Enter two times from your own setup. If your apps differ, use the longest. Then watch the change happen.</p>
+</div></div></section>
+<div class="wrap page">
+<p class="callout" id="switch-ready"><svg class="ico"><use href="#note"/></svg><span></span></p>
+<div class="dials" data-r="2">
+<div><label for="cache"><span>Apps keep the key list for</span><output id="cache-text" for="cache"></output></label><input type="range" id="cache" min="0" step="1"><p class="small">Add up every cache, including a proxy.</p></div>
+<div><label for="life"><span>A login lasts for</span><output id="life-text" for="life"></output></label><input type="range" id="life" min="0" step="1"><p class="small">How long a token is valid after sign-in.</p></div>
+</div>
+<section class="panel clip" data-r="4" aria-labelledby="now-title">
+<div class="clock-row"><div class="clock"><span id="clock"></span><small id="clock-day"></small></div><div><h2 id="now-title"></h2><p class="small">Sample day, starting at 10:00</p></div><button class="button primary" type="button" id="play">Play</button></div>
+<dl class="glance">
+<div><dt>New logins are signed with</dt><dd id="now-sign"></dd></div>
+<div><dt>Keys in the list</dt><dd id="now-list"></dd></div>
+<div><dt>If something breaks</dt><dd id="now-back"></dd></div>
+<div><dt>If RSA were broken</dt><dd id="now-fake"></dd></div>
+</dl>
+<div class="scroll"><div class="timeline" id="timeline">
+<div class="moments"><div><b></b><span>Add the new key</span></div><div><b></b><span>Switch</span></div><div><b></b><span>Remove RSA</span></div></div>
+<div class="lanes"><i class="tick"></i><i class="tick"></i><i class="tick"></i><div class="lane l1">RSA signs</div><div class="lane l2">Still accepted</div><div class="lane l3">Published</div><div class="lane l4">Quantum-safe signs</div><div id="logins"></div><i class="playhead"></i></div>
+<input type="range" id="seek" min="0" max="100" step="0.5" aria-label="Move through the plan">
+</div></div>
+<p class="small timeline-note">Each thin line is one login, from sign-in until it expires. The RSA key can go only after the last cream line ends.</p>
+</section>
+<section class="three plan" id="plan"></section>
+<div class="save"><p class="soft">These times are an estimate from the two numbers you entered. QuantumShift has not tested them on your setup. Add a few minutes if your servers’ clocks differ.</p><button class="button primary" type="button" id="save-plan">Save plan</button></div>
+</div>
+</main>
+</body>
+</html>

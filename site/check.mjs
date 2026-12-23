@@ -1,0 +1,313 @@
+// The Check screen. Rows, scanner and log follow the real events of a run.
+import { $, el, icon, results, verdicts } from './dom.mjs';
+import { expectation, logins } from './decide.mjs';
+import { blocks, field, pqBlock, still } from './motion.mjs';
+import { pqBytes } from './keys.mjs';
+import { signature } from './scenes.mjs';
+import { checkEvents, sampleInput, store } from './store.mjs';
+
+const form = $('#connect'), rows = $('#rows'), log = $('#log'), caret = el('span', 'caret');
+const gates = [...$('#setup').children];
+const setupStep = { found: 0, locked: 1, keys: 2 };
+const failedStep = { OFFLINE: 0, OPEN: 1, NOT_FOUND: 1, ANSWER: 1, KEYS_NOT_READ: 2, LOGIN_REFUSED: 2 };
+const answers = { accepted: 'accepted', refused: 'refused', large: 'too large', unexpected: 'unexpected' };
+const problems = { offline: 'no app at this address', closed: 'connection dropped', timeout: 'no answer in time' };
+const signatures = {
+  before: 'Signature in this login: 256 bytes',
+  after: 'Another 256-byte RSA signature, now with two keys in the list',
+  quantum: 'Quantum-safe signature: 2,420 bytes',
+  larger: '256 bytes, padded to the quantum-safe size',
+  expired: 'A real signature on a login that is out of date',
+  fake: '256 bytes signed by a stranger'
+};
+const emptyScan = { size: 0, pad: 0, key: 'rsa', on: false, at: 0 };
+let scan = emptyScan, scanner = null, run = null, lastInput = null;
+
+const wanted = (id, mode) => id === 'larger' ? 'Should not be too large' : expectation(id, mode) === 'accepted' ? 'Should be accepted' : 'Should be refused';
+const mode = () => form.elements.mode.value;
+const rowOf = Object.fromEntries(logins.map(({ id, name }) => {
+  const want = el('span', 'small'), result = el('span', 'result', 'Waiting');
+  const track = el('span', id === 'quantum' ? 'track pq' : 'track', el('i'), el('b'));
+  track.setAttribute('aria-hidden', 'true');
+  const row = el('li', 'row', el('span', 'name', el('b', '', name), want), track, result);
+  rows.append(row);
+  return [id, { row, want, result }];
+}));
+
+function setRow(id, state, content) {
+  rowOf[id].row.className = 'row ' + state;
+  rowOf[id].result.className = 'result';
+  rowOf[id].result.replaceChildren(content);
+}
+function setGate(i, state) {
+  gates[i].className = state;
+  gates[i].querySelector('use').setAttribute('href', state === 'no' ? '#no' : state === 'ok' ? '#ok' : '#todo');
+}
+const idleNote = $('#idle-note').textContent;
+function show(name, note) {
+  // The pressed button is about to disappear, so keyboard focus moves to the one that replaces it.
+  const from = document.activeElement?.closest('.six-foot');
+  for (const id of ['idle', 'busy', 'over', 'problem']) $('#' + id).hidden = id !== name;
+  if (from && from.id !== name) $('#' + name).querySelector('a, button').focus({ preventScroll: true });
+  if (note) $('#' + name + '-note').textContent = note;
+}
+function setScan(next, text) {
+  scan = next;
+  scanner?.redraw();
+  $('#signature-text').textContent = text;
+}
+function wants() {
+  for (const { id } of logins) rowOf[id].want.textContent = wanted(id, run?.mode ?? mode());
+}
+function clear() {
+  for (const { id } of logins) setRow(id, '', 'Waiting');
+  gates.forEach((_, i) => setGate(i, ''));
+  $('#wait').hidden = true;
+  setScan(emptyScan, 'Room for one quantum-safe signature: 2,420 squares, one for each byte.');
+  log.replaceChildren(el('span', 'small', 'Nothing sent yet. Press Run 6 checks. '), caret);
+}
+
+const seconds = at => (at / 1000).toFixed(2) + ' s';
+function line(at, what, text, tone = '', end = '') {
+  const last = end && typeof end !== 'string' ? end : el('span', '', end);
+  caret.before(el('div', tone, el('span', '', seconds(at)), el('span', '', what), el('span', '', text), last));
+}
+const outcome = event => event.status === null || event.status === undefined ? problems[event.problem] ?? 'no answer' : event.status + (event.meaning ? ' ' + answers[event.meaning] : '');
+
+// Shows one event. Returns how long to leave it on screen before the next, in milliseconds.
+function apply(event) {
+  const { at } = event;
+  // Asking again is part of the waiting, so it does not hide the message.
+  if (event.type !== 'waiting' && event.type !== 'probe') $('#wait').hidden = true;
+  switch (event.type) {
+    case 'keys':
+      line(at, 'Keys', 'Published ' + event.list.join(' and '), 'keys-line');
+      return 150;
+    case 'setup':
+      if (event.step === 'found') line(at, 'Sent', 'GET ' + run.path + ', no login', '', String(event.status));
+      if (event.step === 'keys') line(at, 'Sent', 'GET ' + run.path + ', RS256, setup login', 'rsa', String(event.status));
+      setGate(setupStep[event.step], 'ok');
+      if (setupStep[event.step] < 2) setGate(setupStep[event.step] + 1, 'now');
+      return 260;
+    case 'probe':
+      line(at, 'Sent', 'GET ' + run.path + ', ' + event.alg + ', key ' + event.kid + ', to make the app read the list', event.alg === 'RS256' ? 'rsa' : 'pq', event.status === null ? 'no answer' : String(event.status));
+      return 60;
+    case 'waiting': {
+      const [title, text] = event.for === 'new-list' ? ['Waiting for your app to read the new key list', 'Many apps remember the old list for a while. Restart your test copy to continue at once.']
+        : ['Waiting for your app to read the test keys', 'Check that the three settings are in place, then restart your test copy.'];
+      const box = $('#wait');
+      box.hidden = false;
+      setScan(emptyScan, 'The checks continue when your app has read the list.');
+      $('b', box).textContent = title;
+      $('p', box).textContent = text;
+      $('.meter i', box).style.width = Math.min(100, event.waited / event.limit * 100) + '%';
+      $('.small', box).textContent = Math.round(event.waited / 1000) + ' of ' + Math.round(event.limit / 1000) + ' seconds';
+      $('#status').textContent = title;
+      $('#busy-note').textContent = 'Trying again every few seconds.';
+      return 0;
+    }
+    case 'sent': {
+      const n = logins.findIndex(login => login.id === event.id) + 1, pq = event.alg !== 'RS256';
+      setRow(event.id, 'now', 'Testing');
+      setScan({ size: event.signature, pad: event.id === 'larger' ? 2420 : 0, key: pq ? 'pq' : 'rsa', on: true, at: performance.now() }, signatures[event.id]);
+      $('#status').textContent = $('#busy-note').textContent = 'Testing ' + n + ' of 6';
+      line(at, 'Sent', 'GET ' + run.path + ', ' + event.alg + ', key ' + event.kid + ({ larger: ', padded', expired: ', expired', fake: ', signed by a stranger' }[event.id] ?? ''), pq ? 'pq' : 'rsa');
+      return 760;
+    }
+    case 'check': {
+      const { check } = event, [tone, word] = results[check.result];
+      setRow(check.id, 'done ' + tone, word);
+      rowOf[check.id].result.className = 'result ' + tone;
+      rowOf[check.id].result.prepend(icon(tone));
+      if (check.reason) line(at, 'Skip', 'The app never read the list with two keys', '', el('span', tone, word));
+      else line(at, 'Got', outcome(check), '', el('span', tone, word));
+      return 170;
+    }
+    case 'done': return finish(event);
+    case 'stopped': return stopped();
+  }
+  return 0;
+}
+
+function finish(event) {
+  const { result, help, text } = event;
+  setScan(emptyScan, result.checks.some(check => !check.reason) ? 'All test logins were sent.' : 'No test login was checked.');
+  if (result.verdict === 'SETUP') {
+    setGate(failedStep[result.setup.code], 'no');
+    if (result.setup.code === 'LOGIN_REFUSED') line(event.at, 'Sent', 'GET ' + run.path + ', RS256, setup login', 'rsa', result.setup.status === null ? 'no answer' : String(result.setup.status));
+    caret.remove();
+    showProblem(help.title, help.text);
+    $('#status').textContent = 'Not tested';
+    $('#check-when').textContent = 'The check could not start';
+    return 0;
+  }
+  caret.remove();
+  const [tone, word] = verdicts[result.verdict];
+  $('#open-report').href = run.sample ? '#/sample' : '#/fix';
+  $('#over-note').className = tone;
+  $('#over-note').textContent = word + '. ' + text.headline + '.';
+  $('#status').textContent = 'Finished in ' + (result.ms < 1000 ? result.ms + ' ms' : (result.ms / 1000).toFixed(1) + ' seconds');
+  $('#check-when').textContent = 'Just checked';
+  show('over');
+  return 0;
+}
+function stopped() {
+  caret.remove();
+  $('#wait').hidden = true;
+  for (const { id } of logins) if (!rowOf[id].row.classList.contains('done')) setRow(id, '', 'Not run');
+  gates.forEach((gate, i) => { if (gate.className === 'now') setGate(i, ''); });
+  setScan(emptyScan, 'Stopped. Nothing more was sent.');
+  $('#status').textContent = 'Stopped';
+  $('#check-when').textContent = 'Stopped before the end';
+  show('idle', 'Stopped. Run it again when you are ready.');
+  return 0;
+}
+function showProblem(title, text) {
+  $('#problem b').textContent = title;
+  $('#problem p').textContent = text;
+  show('problem');
+}
+
+function invalid(input, message) {
+  lastInput = null;
+  input.setAttribute('aria-invalid', 'true');
+  if (input.closest('details')) $('#more').open = true;
+  input.focus();
+  showProblem('Check the form', message);
+  return null;
+}
+function readForm() {
+  const { name, url, audience, claims, type } = form.elements;
+  for (const input of [name, url, audience, claims]) input.removeAttribute('aria-invalid');
+  if (!name.value.trim()) return invalid(name, 'Give your app a name. It appears on the report.');
+  if (!url.value.trim()) return invalid(url, 'Enter the address of a page in your test copy that only works after sign-in.');
+  if (!audience.value.trim()) return invalid(audience, 'Enter an audience. my-app is fine if your app uses the settings shown.');
+  let extra = {};
+  try { if (claims.value.trim()) extra = JSON.parse(claims.value); } catch { return invalid(claims, 'The extra details are not valid JSON. Example: {"role":"admin"}'); }
+  return { name: name.value.trim(), url: url.value.trim(), mode: mode(), audience: audience.value.trim(), claims: extra, type: type.value };
+}
+
+// The app often answers in a few milliseconds. The page then shows each event for a moment, so people can follow it.
+// The log always gives the real times, and nothing is shown before it happened.
+export async function start(input) {
+  if (run) return;
+  clear();
+  log.replaceChildren(caret);
+  const abort = new AbortController(), queue = [];
+  let wake = () => {}, ended = false, problem = null, finished = false;
+  run = { abort, mode: input.mode, sample: input.sample, path: input.sample ? '/api/me' : pathOf(input.url), skip: still() };
+  lastInput = input;
+  wants();
+  show('busy', 'Setting up');
+  $('#stop').textContent = 'Stop';
+  $('#status').textContent = 'Setting up';
+  $('#check-when').textContent = 'Checking now';
+  setGate(0, 'now');
+  const current = run;
+  current.wake = () => wake();
+  (async () => {
+    try { for await (const event of checkEvents(input, abort.signal)) { queue.push(event); wake(); } }
+    catch (error) { problem = error; }
+    ended = true;
+    if (!abort.signal.aborted) $('#stop').textContent = 'Skip to the result';
+    wake();
+  })();
+  while (true) {
+    if (current.stop) { stopped(); finished = true; break; }
+    const event = queue.shift();
+    if (!event) {
+      if (ended) break;
+      await new Promise(resolve => { wake = resolve; });
+      continue;
+    }
+    const pause = apply(event);
+    if (event.type === 'done' || event.type === 'stopped') { finished = true; break; }
+    if (pause && !current.skip) await Promise.race([new Promise(resolve => setTimeout(resolve, pause)), new Promise(resolve => { current.hurry = resolve; })]);
+  }
+  run = null;
+  if (!finished) {
+    clear();
+    caret.remove();
+    showProblem(problem?.form ? 'Check the form' : 'The check did not finish', problem?.message ?? 'The run ended early. Is QuantumShift still running?');
+    $('#status').textContent = 'Not tested';
+    $('#check-when').textContent = 'Not checked yet';
+  }
+}
+const pathOf = address => { try { return new URL(address).pathname; } catch { return '/'; } };
+
+function stopOrSkip() {
+  if (!run) return;
+  run.skip = true;
+  if ($('#stop').textContent === 'Stop') { run.stop = true; run.abort.abort(); }
+  run.hurry?.();
+  run.wake();
+}
+
+// Starts again with the form, or with the same sample.
+export const again = () => lastInput?.sample ? start(lastInput) : submit();
+export function startSample(kind) {
+  if (run) return;
+  setName(kind === 'breaks' ? 'Report service (sample)' : 'Report service, updated (sample)');
+  return start(sampleInput(kind));
+}
+function submit() {
+  const input = readForm();
+  if (input && !run) { remember(input); setName(input.name); return start(input); }
+}
+
+function settings() {
+  if (!store.settings) return;
+  $('#settings').textContent = 'JWKS_URL=' + store.settings.jwksUrl + '\nISSUER=' + store.settings.issuer + '\nAUDIENCE=' + (form.elements.audience.value.trim() || 'my-app');
+}
+const setName = name => { $('#check-name').textContent = name || 'Your app'; };
+
+// The address and choices stay in this browser. Extra details are not kept, because they may be about a person.
+const memory = 'quantumshift-form';
+function remember({ name, url, mode, audience, type }) {
+  try { localStorage.setItem(memory, JSON.stringify({ name, url, mode, audience, type })); } catch { /* A private window may refuse. */ }
+}
+function recall() {
+  try {
+    for (const [key, value] of Object.entries(JSON.parse(localStorage.getItem(memory)) ?? {})) if (typeof value === 'string' && form.elements[key]) form.elements[key].value = value;
+  } catch { /* Start with an empty form. */ }
+}
+
+let ready = false;
+export function open() {
+  if (!ready) {
+    ready = true;
+    const view = $('[data-view=check]');
+    field($('.field', view), 'scan');
+    blocks($('.object', view), [pqBlock(pqBytes, 0.6, 1, 0)], { scan: true, span: 24, host: $('.hero .wrap', view) });
+    scanner = signature($('#signature'), () => scan);
+  }
+  settings();
+}
+
+form.elements.audience.value = 'my-app';
+recall();
+form.addEventListener('submit', event => { event.preventDefault(); submit(); });
+form.addEventListener('input', () => {
+  settings();
+  if (run) return;
+  // A finished result belongs to the old settings, so it leaves this screen. The Fix screen keeps it.
+  if (lastInput) { lastInput = null; clear(); $('#status').textContent = 'Ready to run'; $('#check-when').textContent = 'Not checked yet'; }
+  show('idle', idleNote);
+  setName(form.elements.name.value.trim());
+  wants();
+});
+$('#try-sample').addEventListener('click', () => {
+  startSample('breaks');
+  if (innerWidth < 1000) $('.six').scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
+});
+$('#stop').addEventListener('click', stopOrSkip);
+$('#again').addEventListener('click', again);
+$('#retry').addEventListener('click', again);
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#settings').textContent); $('#copy').textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('#settings')); $('#copy').textContent = 'Press Ctrl+C'; }
+  setTimeout(() => { $('#copy').textContent = 'Copy'; }, 2000);
+});
+clear();
+wants();
+setName(form.elements.name.value.trim());

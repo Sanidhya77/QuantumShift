@@ -23,17 +23,18 @@ async function makeKey(alg, prefix) {
 }
 
 export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT'}={}) {
-  const extra = checkClaims(claims);
+  let extra = checkClaims(claims), typ = type, reader = null;
+  const readers = new Set();
   const rsa = await makeKey('RS256','rsa');
   const stranger = await makeKey('RS256','stranger');
-  let quantum = null, published = [rsa], read = false, everRead = false;
+  let quantum = null, published = [rsa], read = false;
 
   const server = createServer((req,res)=>{
     const send = body => res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(body));
     const path = req.url.split('?')[0];
     if (req.method!=='GET') return res.writeHead(405).end();
     if (path==='/keys' || path==='/.well-known/jwks.json') {
-      if (req.headers['sec-fetch-mode']!=='navigate') read = everRead = true;
+      if (req.headers['sec-fetch-mode']!=='navigate') { read = true; readers.add(reader); }
       return send({keys:published.map(key=>key.jwk)});
     }
     if (path==='/.well-known/openid-configuration') return send({
@@ -51,11 +52,11 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
     throw error;
   }
   const origin = 'http://127.0.0.1:'+server.address().port;
-  const settings = Object.freeze({issuer:origin, jwksUrl:origin+'/keys', audience, port:server.address().port});
+  const settings = {issuer:origin, jwksUrl:origin+'/keys', audience, port:server.address().port};
 
   async function sign(key, {kid=key.kid, issued=now(), claims:more={}}={}) {
-    const token = await new SignJWT({...extra, ...more}).setProtectedHeader({alg:key.alg, kid, typ:type})
-      .setIssuer(origin).setAudience(audience).setSubject('quantumshift-test-user')
+    const token = await new SignJWT({...extra, ...more}).setProtectedHeader({alg:key.alg, kid, typ})
+      .setIssuer(origin).setAudience(settings.audience).setSubject('quantumshift-test-user')
       .setIssuedAt(issued).setExpirationTime(issued+lifetime).sign(key.privateKey);
     return {token, alg:key.alg, kid, signature:Buffer.from(token.split('.')[2],'base64url').length};
   }
@@ -76,12 +77,13 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
   }
   return {
     settings, login,
+    configure(next) { extra = checkClaims(next.claims); settings.audience = next.audience; typ = next.type; },
     newKey:()=>makeKey('ML-DSA-44','pq'),
-    begin(key) { quantum = key; published = [rsa]; read = false; },
+    begin(key, app) { quantum = key; reader = app; published = [rsa]; read = false; },
     publishBoth() { published = [rsa,quantum]; read = false; },
-    // For the list as it is now, and for any list since this issuer started.
+    // For the list as it is now, and for any list this app has fetched since the issuer started.
     wasRead:()=>read,
-    wasEverRead:()=>everRead,
+    wasEverRead:()=>readers.has(reader),
     names:()=>published.map(key=>key.kid),
     async close() { server.close(); server.closeAllConnections(); }
   };

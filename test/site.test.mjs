@@ -1,0 +1,115 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer, get } from 'node:http';
+import { once } from 'node:events';
+import { listen } from '../src/site.mjs';
+import * as cached from '../examples/apps/cached.mjs';
+
+async function open(t) {
+  const site = await listen({port:0, issuerPort:0, wait:{every:20,limit:300}});
+  t.after(()=>site.close());
+  return site;
+}
+const form = {name:'Orders', mode:'both', audience:'my-app', claims:{}, type:'JWT'};
+const post = (origin,data,headers={}) => fetch(origin+'/api/check',{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:typeof data==='string'?data:JSON.stringify(data)});
+const events = async response => (await response.text()).trim().split('\n').map(line=>JSON.parse(line));
+
+test('the page and everything it loads come from this computer', async t=>{
+  const {origin} = await open(t);
+  const page = await fetch(origin);
+  assert.match(page.headers.get('content-security-policy'),/default-src 'none'.*script-src 'self'; style-src 'self'/);
+  const seen = new Set(), queue = ['/'];
+  while (queue.length) {
+    const path = queue.pop();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const response = await fetch(origin+path);
+    assert.equal(response.status,200,path);
+    if (!/html|css|javascript/.test(response.headers.get('content-type'))) continue;
+    const text = await response.text();
+    assert.doesNotMatch(text,/<[^>]+\sstyle=|<script(?![^>]*src=)|\son\w+="/,path);
+    for (const [,next] of text.matchAll(/(?:src="|href="(?!#|https)|from '\.|url\()(\/[\w.-]+)/g)) queue.push(next);
+    assert.doesNotMatch(text,/(?:src="|@import |url\(|from ')https?:/,path);
+  }
+  for (const path of ['/style.css','/app.mjs','/motion.mjs','/archivo.woff2','/jetbrains-mono.woff2','/mark.svg']) assert.ok(seen.has(path),path);
+  for (const path of ['/../package.json','/..%2fpackage.json','/src/site.mjs','/site/app.mjs']) assert.equal((await fetch(origin+path)).status,404);
+});
+
+test('a sample check streams events, keeps the result and saves a report without logins', async t=>{
+  const {origin} = await open(t);
+  assert.equal((await fetch(origin+'/api/sample.html')).status,404);
+  const list = await events(await post(origin,{...form,sample:'breaks'}));
+  const done = list.at(-1);
+  assert.equal(done.type,'done');
+  assert.equal(done.result.verdict,'NOT_READY');
+  assert.equal(done.result.name,'Report service (sample)');
+  assert.match(done.text.headline,/stops everyone logging in/);
+  const {own,sample,busy} = await (await fetch(origin+'/api/state')).json();
+  assert.equal(busy,false);
+  assert.equal(own,null);
+  assert.deepEqual(sample.result,done.result);
+  const saved = await fetch(origin+'/api/sample.html');
+  assert.match(saved.headers.get('content-disposition'),/attachment/);
+  const html = await saved.text(), json = await (await fetch(origin+'/api/sample.json')).text();
+  assert.match(html,/Fix this first/);
+  for (const text of [html,json]) assert.doesNotMatch(text,/<script|eyJ|"d"|"priv"|"n":/);
+  assert.equal((await events(await post(origin,{...form,sample:'passes'}))).at(-1).result.verdict,'READY');
+});
+
+test('names are treated as text in the saved report', async t=>{
+  const {origin,issuer} = await open(t);
+  const app = await cached.start({port:0,jwksUrl:issuer.settings.jwksUrl,issuer:issuer.settings.issuer,audience:'my-app'});
+  t.after(()=>app.close());
+  await events(await post(origin,{...form,name:'<img src=x onerror=alert(1)>"&',url:app.url+'?<b>'}));
+  const html = await (await fetch(origin+'/api/own.html')).text();
+  assert.doesNotMatch(html,/<img|<b>&|onerror=alert\(1\)>/);
+  assert.match(html,/&#60;img src=x/);
+});
+
+test('requests from other pages, other hosts and bad forms are refused', async t=>{
+  const {origin} = await open(t);
+  const ok = {...form,sample:'passes'};
+  assert.equal((await post(origin,ok,{origin:'http://evil.example'})).status,403);
+  const {port} = new URL(origin);
+  const [rebound] = await once(get({host:'127.0.0.1',port,path:'/api/state',headers:{Host:'evil.example:'+port}}),'response');
+  rebound.resume();
+  assert.equal(rebound.statusCode,403);
+  assert.equal((await post(origin,ok,{'content-type':'text/plain'})).status,415);
+  assert.equal((await post(origin,'x'.repeat(40000))).status,413);
+  for (const bad of ['{',{...form},{...ok,url:'http://localhost/'},{...ok,mode:'x'},{...ok,extra:1},{...ok,type:'x'},{...ok,name:''},{...ok,name:'a\u0000b'},{...ok,claims:{iss:'x'}},{...ok,claims:[]},
+    {...form,url:'http://example.com/'},{...form,url:'http://192.168.1.1/'},{...form,url:'file:///etc/passwd'}]) {
+    const response = await post(origin,bad);
+    assert.equal(response.status,400,JSON.stringify(bad));
+    assert.ok((await response.json()).error);
+  }
+});
+
+test('one check runs at a time, and leaving the page stops it', async t=>{
+  const site = await listen({port:0, issuerPort:0, wait:{every:20,limit:60000}});
+  t.after(()=>site.close());
+  const {origin,issuer} = site;
+  const app = await cached.start({port:0,jwksUrl:issuer.settings.jwksUrl,issuer:issuer.settings.issuer,audience:'my-app'});
+  t.after(()=>app.close());
+  const leave = new AbortController();
+  const response = await fetch(origin+'/api/check',{method:'POST',signal:leave.signal,headers:{origin,'content-type':'application/json'},body:JSON.stringify({...form,url:app.url})});
+  const reader = response.body.getReader();
+  let text = '';
+  while (!text.includes('new-list')) text += Buffer.from((await reader.read()).value).toString();
+  assert.equal((await post(origin,{...form,sample:'passes'})).status,409);
+  leave.abort();
+  for (let i=0;i<100 && (await (await fetch(origin+'/api/state')).json()).busy;i++) await new Promise(r=>setTimeout(r,20));
+  assert.equal((await events(await post(origin,{...form,sample:'passes'}))).at(-1).result.verdict,'READY');
+});
+
+test('no request except the check itself reaches the app, and closing frees both ports', async t=>{
+  let hits = 0;
+  const app = createServer((q,r)=>{hits++; r.writeHead(401).end();}).listen(0,'127.0.0.1');
+  await once(app,'listening');
+  t.after(()=>{app.close(); app.closeAllConnections();});
+  const site = await listen({port:0, issuerPort:0, wait:{every:20,limit:60}});
+  await fetch(site.origin+'/api/state');
+  assert.equal(hits,0);
+  await site.close();
+  await assert.rejects(fetch(site.origin));
+  await assert.rejects(fetch(site.issuer.settings.jwksUrl));
+});
