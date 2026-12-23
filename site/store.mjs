@@ -34,3 +34,9 @@ export async function* checkEvents(input, signal) {
 }
 
 export const sampleInput = kind => ({ name: 'Sample', sample: kind, mode: 'both', audience: 'my-app', claims: {}, type: 'JWT' });
+
+// Stops the sample app that is being checked and starts it again, as an update or a crash would.
+export async function restartSample() {
+  const response = await fetch('/api/restart-sample', { method: 'POST' });
+  if (!response.ok) throw Error((await response.json()).error);
+}

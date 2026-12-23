@@ -10,7 +10,9 @@ import * as plan from './switch.mjs';
 
 const screens = {
   home: ['home', home, 'QuantumShift'], check: ['check', check, 'Check your app'], fix: ['fix', fix, 'Report'],
-  sample: ['fix', fix, 'Sample report'], switch: ['switch', plan, 'Plan a switch']
+  sample: ['fix', fix, 'Sample report'], switch: ['switch', plan, 'Plan a switch'],
+  // A shortcut from the story: opens Check and starts the sample that hides the lockout.
+  lockout: ['check', check, 'Check your app']
 };
 let current = null, press = null, unveil = () => {}, moving = false;
 const routeNow = () => { const name = location.hash.replace(/^#\/?/, ''); return location.hash.startsWith('#/') && screens[name] ? name : 'home'; };
@@ -32,6 +34,11 @@ async function show(route, focus) {
   const opened = screen.open(route);
   unveil();
   unveil = reveal(main);
+  if (route === 'lockout') {
+    history.replaceState(null, '', '#/check');
+    current = 'check';
+    check.trySample('quiet');
+  }
   await opened;
 }
 

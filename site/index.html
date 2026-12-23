@@ -16,6 +16,7 @@
 <symbol id="un" viewBox="0 0 16 16"><path d="M4 8h8"/></symbol>
 <symbol id="todo" viewBox="0 0 16 16"><path d="M4 4h8v8h-8z"/></symbol>
 <symbol id="note" viewBox="0 0 16 16"><path d="M8 2.5v6.5M8 13v.2"/></symbol>
+<symbol id="github" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></symbol>
 </svg>
 <canvas id="wipe" aria-hidden="true"></canvas>
 <noscript><p class="wrap">QuantumShift needs JavaScript. Every script on this page comes from your own computer.</p></noscript>
@@ -23,11 +24,12 @@
 <header class="bar" data-view="home"><div class="wrap">
 <a class="brand" href="#/home"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</a>
 <nav class="links" aria-label="On this page">
-<a href="#need">Do I need this?</a>
-<a href="#risk">The risk</a>
+<a href="#story">The lockout</a>
+<a href="#risk">Why change</a>
 <a href="#how">How it works</a>
-<a href="#dates">Key dates</a>
+<a href="#need">Do I need this?</a>
 <a href="#touch">Safety</a>
+<a class="github" href="https://github.com/Sanidhya77" target="_blank" rel="noopener" aria-label="Sanidhya77 on GitHub, opens in a new tab"><svg class="brand-icon" aria-hidden="true"><use href="#github"/></svg></a>
 </nav>
 </div></header>
 
@@ -45,7 +47,7 @@
 <div class="pitch">
 <h1 tabindex="-1" data-r="0">Add quantum‑safe keys without breaking your logins</h1>
 <p class="lead" data-r="1">QuantumShift tests your own app on your computer. It shows what would fail, how to fix it, and when it is safe to switch.</p>
-<div class="actions" data-r="2"><a class="button primary" href="#/check">Check my app</a><a class="button" href="#/sample">See a sample report</a></div>
+<div class="actions" data-r="2"><a class="button primary" href="#/check">Check my app</a><a class="button" href="#story">See what can go wrong</a></div>
 </div>
 <div class="panel wide" data-r="2">
 <div class="tabs" id="stages" role="group" aria-label="Stage of the change"></div>
@@ -65,22 +67,28 @@
 </div>
 </section>
 
-<section class="band" id="need"><div class="wrap split">
-<div data-r="0">
-<h2>Do I need this?</h2>
-<p class="quiet">It depends on who signs your logins.</p>
-<div class="choices" id="needs" role="group" aria-label="Who signs your logins?"></div>
+<section class="band story" id="story"><div class="wrap">
+<div class="intro" data-r="0">
+<h2>The lockout nobody sees coming</h2>
+<p class="soft">We saw this failure when we tested a real Python login library. The days and times below are made up.</p>
 </div>
-<div class="panel wide answer" data-r="2"><div id="need-answer" aria-live="polite">
-<h3></h3>
-<p class="soft"></p>
-<p class="rule"><b class="pq">Do this now:</b> <span></span></p>
-</div></div>
+<div class="tale">
+<div class="stage"><canvas id="story-scene" role="img" aria-label="An app, its key list and people logging in. As you read on, a quantum-safe key joins the list, the app fails to read it, restarts, and refuses every login."></canvas>
+<p class="story-clock" id="story-clock" aria-hidden="true"></p><div id="story-chip" aria-hidden="true"></div></div>
+<ol class="steps-text" id="story-steps">
+<li data-when="Monday, 10:00" data-tone="ok" data-state="Logins work"><p class="when">Monday, 10:00</p><h3>Everything works</h3><p class="soft">Your server signs each login with an RSA key. Your app remembers the list of keys it trusts, and lets people in.</p></li>
+<li data-when="Monday, 10:05" data-tone="ok" data-state="Logins work"><p class="when">Monday, 10:05</p><h3>You add a quantum-safe key</h3><p class="soft">It joins the list beside the RSA key. You don’t sign with it yet, so nothing should change.</p></li>
+<li data-when="Monday, 10:06" data-tone="ok" data-state="Logins still work"><p class="when">Monday, 10:06</p><h3>The app quietly says no</h3><p class="soft">It fetches the new list, finds a kind of key it doesn’t know and throws the whole list away. It still remembers the RSA key, so logins work and no alarm goes off.</p></li>
+<li data-when="Thursday, 03:00" data-tone="un" data-state="Restarting"><p class="when">Thursday, 03:00</p><h3>Then the app restarts</h3><p class="soft">It could be an update or a crash. The app forgets the RSA key and has to read the list again.</p></li>
+<li data-when="Thursday, 03:01" data-tone="no" data-state="Nobody can log in"><p class="when">Thursday, 03:01</p><h3>Nobody can log in</h3><p class="soft">It throws the list away again, and now it trusts no key at all. Even normal RSA logins are refused. The change that caused this was three days ago.</p></li>
+<li data-when="Back on Monday" data-tone="ok" data-state="Live app is safe"><p class="when">Back on Monday</p><h3>QuantumShift finds it first</h3><p class="soft">It makes the same change on a test copy, notices that the app never used the new list, and asks you to restart it. Only the test copy breaks.</p><p class="small">PyJWT 2.3.0 and 2.4.0 failed this way in our test. Versions 2.5.0 and 2.15.1 passed.</p><a class="button primary" href="#/lockout">Break a sample app yourself</a></li>
+</ol>
+</div>
 </div></section>
 
 <section class="band" id="risk"><div class="wrap stack">
 <div class="intro" data-r="0">
-<h2>What if RSA is broken?</h2>
+<h2>Why not just keep RSA?</h2>
 <p class="soft">You may have read that AI can break RSA‑2048. Nobody has shown this in public. If it did happen, this is how it would reach your logins.</p>
 </div>
 <div class="panel clip" data-r="1">
@@ -99,10 +107,22 @@
 <div data-r="0">
 <p class="quiet small">What is known, checked on 23 December 2026</p>
 <dl class="facts">
-<div><dt>RSA‑2048</dt><dd>No public break. An 896‑bit RSA number was cracked in September with help from AI. Its author says <a href="https://saweis.net/posts/rsa-896.html">this does not affect 2,048‑bit keys</a>.</dd></div>
-<div><dt>Why people worry</dt><dd>On 2 December the NSA said AI companies had found problems in <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">some cryptography in use today</a>. It did not say which. It advised moving to quantum‑safe keys now.</dd></div>
-<div><dt>Quantum‑safe keys</dt><dd>On 3 December NIST said it is <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">still confident in its post‑quantum standards</a>. ML‑DSA is one of them.</dd></div>
+<div><dt>RSA‑2048</dt><dd>No public break. An 896‑bit RSA number was cracked in September with help from AI. Its author says <a href="https://saweis.net/posts/rsa-896.html" target="_blank" rel="noopener">this does not affect 2,048‑bit keys</a>.</dd></div>
+<div><dt>Why people worry</dt><dd>On 2 December the NSA said AI companies had found problems in <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" target="_blank" rel="noopener">some cryptography in use today</a>. It did not say which. It advised moving to quantum‑safe keys now.</dd></div>
+<div><dt>Quantum‑safe keys</dt><dd>On 3 December NIST said it is <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" target="_blank" rel="noopener">still confident in its post‑quantum standards</a>. ML‑DSA is one of them.</dd></div>
 </dl>
+</div>
+</div></section>
+
+<section class="band" id="dates"><div class="wrap stack">
+<div class="intro" data-r="0">
+<h2>These dates may move closer</h2>
+<p class="quiet">NIST, the US standards body, set these dates for RSA‑2048 in October: <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf" target="_blank" rel="noopener">IR 8547</a>. In December it said a <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" target="_blank" rel="noopener">stricter timeline is coming soon</a>. Your country or customers may set their own.</p>
+</div>
+<div class="dates">
+<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="4"><strong>Today</strong><p class="soft">RSA-2048 is still allowed. Find out which apps would break.</p></div></div>
+<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="13"><strong>After 2030</strong><p class="soft">RSA-2048 is deprecated. Avoid it in anything new.</p></div></div>
+<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="22"><strong>After 2035</strong><p class="soft">RSA-2048 is disallowed under NIST standards.</p></div></div>
 </div>
 </div></section>
 
@@ -137,16 +157,17 @@
 </div>
 </div></section>
 
-<section class="band" id="dates"><div class="wrap stack">
-<div class="intro" data-r="0">
-<h2>These dates may move closer</h2>
-<p class="quiet">NIST, the US standards body, set these dates for RSA‑2048 in October: <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">IR 8547</a>. In December it said a <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">stricter timeline is coming soon</a>. Your country or customers may set their own.</p>
+<section class="band" id="need"><div class="wrap split">
+<div data-r="0">
+<h2>Do I need this?</h2>
+<p class="quiet">It depends on who signs your logins.</p>
+<div class="choices" id="needs" role="group" aria-label="Who signs your logins?"></div>
 </div>
-<div class="dates">
-<div><i class="b-rsa" data-x="0"></i><div data-r="4"><strong>Today</strong><p class="soft">RSA-2048 is still allowed. Find out which apps would break.</p></div></div>
-<div><i class="b-un" data-x="9"></i><div data-r="13"><strong>After 2030</strong><p class="soft">RSA-2048 is deprecated. Avoid it in anything new.</p></div></div>
-<div><i class="b-no" data-x="18"></i><div data-r="22"><strong>After 2035</strong><p class="soft">RSA-2048 is disallowed under NIST standards.</p></div></div>
-</div>
+<div class="panel wide answer" data-r="2"><div id="need-answer" aria-live="polite">
+<h3></h3>
+<p class="soft"></p>
+<p class="rule"><b class="pq">Do this now:</b> <span></span></p>
+</div></div>
 </div></section>
 
 <section class="band" id="touch"><div class="wrap split">
@@ -163,7 +184,6 @@
 <div data-r="0"><h2>Start with one app</h2><p>Choose the oldest app that accepts your logins. It is the most likely to break.</p></div>
 <a class="button dark" href="#/check">Check my app</a>
 </div></section>
-<footer class="wrap foot"><span class="brand"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</span><span>Built for the GeeksforGeeks Build with Codex challenge</span></footer>
 </main>
 
 <main data-view="check" hidden>
@@ -200,7 +220,7 @@
 <div class="six-head"><h2 id="six-title">Six test logins</h2><span class="small" id="status" role="status">Ready to run</span></div>
 <ol class="setup" id="setup"><li><svg class="ico"><use href="#todo"/></svg>App found</li><li><svg class="ico"><use href="#todo"/></svg>Login needed</li><li><svg class="ico"><use href="#todo"/></svg>Keys loaded</li></ol>
 <div class="scanner"><canvas id="signature" aria-hidden="true"></canvas><p class="small" id="signature-text"></p></div>
-<div class="wait" id="wait" hidden><b></b><p></p><div class="meter"><i></i></div><span class="small"></span></div>
+<div class="wait" id="wait" hidden><b></b><p></p><button class="button primary" type="button" id="restart" hidden>Restart the sample app</button><div class="meter"><i></i></div><span class="small"></span></div>
 <ol class="rows" id="rows"></ol>
 <div class="six-foot" id="idle"><button class="button primary" type="submit" form="connect">Run 6 checks</button><span class="small" id="idle-note">QuantumShift makes the test keys and logins for you.</span></div>
 <div class="six-foot" id="busy" hidden><button class="button" type="button" id="stop">Stop</button><span class="small" id="busy-note"></span></div>
@@ -275,5 +295,10 @@
 <div class="save"><p class="soft">These times are an estimate from the two numbers you entered. QuantumShift has not tested them on your setup. Add a few minutes if your servers’ clocks differ.</p><button class="button primary" type="button" id="save-plan">Save plan</button></div>
 </div>
 </main>
+<footer><div class="wrap foot">
+<span class="brand"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</span>
+<span>Built for the GeeksforGeeks Build with Codex challenge</span>
+<a class="maker" href="https://github.com/Sanidhya77" target="_blank" rel="noopener"><svg class="brand-icon" aria-hidden="true"><use href="#github"/></svg>Made by Sanidhya77</a>
+</div></footer>
 </body>
 </html>

@@ -84,6 +84,34 @@ test('requests from other pages, other hosts and bad forms are refused', async t
   }
 });
 
+test('the sample that hides the lockout seems fine until it is restarted', async t=>{
+  const site = await listen({port:0, issuerPort:0, wait:{every:20,limit:5000}});
+  t.after(()=>site.close());
+  const {origin} = site, restart = (headers={}) => fetch(origin+'/api/restart-sample',{method:'POST',headers:{origin,...headers}});
+  assert.equal((await restart()).status,409,'nothing is running yet');
+  const response = await post(origin,{...form,sample:'quiet'});
+  const list = [];
+  let rest = '', restarted = 0;
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    const lines = (rest+chunk).split('\n');
+    rest = lines.pop();
+    for (const event of lines.map(line=>JSON.parse(line))) {
+      list.push(event);
+      if (event.type!=='waiting' || !event.fetched || restarted++) continue;
+      assert.equal((await restart({origin:'http://evil.example'})).status,403);
+      const [first,second] = (await Promise.all([restart(),restart()])).map(({status})=>status);
+      assert.ok([first,second].includes(200) && [first,second].every(status=>[200,409].includes(status)),'pressing twice is safe');
+    }
+  }
+  assert.ok(restarted,'the run asks for a restart');
+  const before = list.filter(event=>event.type==='probe' && event.alg==='RS256' && event.kid.startsWith('rsa') && event.status===200);
+  assert.ok(before.length>1,'RSA logins still work after the new key was added');
+  const {result} = list.at(-1);
+  assert.equal(result.verdict,'NOT_READY');
+  assert.equal(result.name,'Billing app (sample)');
+  assert.deepEqual(result.checks.map(check=>check.status),[200,401,401,401,401,401]);
+});
+
 test('one check runs at a time, and leaving the page stops it', async t=>{
   const site = await listen({port:0, issuerPort:0, wait:{every:20,limit:60000}});
   t.after(()=>site.close());

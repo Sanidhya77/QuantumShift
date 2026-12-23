@@ -240,7 +240,7 @@ export function blocks(cv, list, opt = {}) {
             w: (x / nx + y / ny + z / nz) / 3,
             bad: 0,
           };
-          if (o.crack && d < 5.6 + s * 1.6) {
+          if (o.crack !== undefined && d < 5.6 + s * 1.6) {
             c.bad = 1 - d / 9;
             c.px = (x - nx * 0.55) * 0.34 * c.bad + (s - 0.5) * 0.9;
             c.py = (y - ny * 0.55) * 0.34 * c.bad + (q - 0.5) * 0.9;
@@ -257,9 +257,10 @@ export function blocks(cv, list, opt = {}) {
         const m = by.get(id(X + a, Y + b, Z + d));
         return !m || !!c.bad || !!m.bad;
       });
+      c.shut = D.map(([a, b, d]) => !by.has(id(X + a, Y + b, Z + d)));
       c.edge = c.open.some(Boolean);
     }
-    return { ...o, cubes, from: still() ? o.level : (o.start ?? o.level), to: o.level, at: 0 };
+    return { ...o, cubes, from: still() ? o.level : (o.start ?? o.level), to: o.level, at: 0, split: Number(o.crack ?? 0), torn: Number(o.crack ?? 0), wave: null };
   });
   const p = play(
     cv,
@@ -326,22 +327,27 @@ export function blocks(cv, list, opt = {}) {
         x.fill();
       };
       for (const o of B) {
+        // The crack opens or closes a little in every frame.
+        o.split = still() ? o.torn : o.split + (o.torn - o.split) * 0.09;
         const age = t - o.at,
+          split = o.split < 0.02 ? 0 : o.split,
+          pass = o.wave && !still() ? (t - o.wave.at) * 1.1 - 0.15 : 9,
           moving = o.from !== o.to && age < 2.1 && (o.from < 0.02 || o.to < 0.02),
           ox = w * o.cx,
           oy = h * 0.5,
           draw = [];
         for (const c of o.cubes) {
-          if (!moving && !c.edge) continue;
+          if (!moving && !(split ? c.edge : c.shut.some(Boolean))) continue;
           const k = still() ? 1 : ease((age - c.s * 0.8 - c.w * 0.4) / 0.85),
             L = o.from + (o.to - o.from) * k;
           if (L < 0.02) continue;
           const off = moving ? (o.to > o.from ? 1 - k : k) : 0,
-            jit = c.bad && !still() ? Math.sin(t * 2.1 + c.s * 40) * 0.12 * c.bad : 0;
+            jit = c.bad && !still() ? Math.sin(t * 2.1 + c.s * 40) * 0.12 * c.bad : 0,
+            gap = c.bad ? split : 0;
           const q = flat(
-            c.x + c.fx * off + (c.bad ? c.px + jit : 0),
-            c.y + c.fy * off + (c.bad ? c.py + jit : 0),
-            c.z + c.fz * off + (c.bad ? c.pz : 0),
+            c.x + c.fx * off + (gap && gap * (c.px + jit)),
+            c.y + c.fy * off + (gap && gap * (c.py + jit)),
+            c.z + c.fz * off + (gap && gap * c.pz),
           );
           draw.push([q[2], q[0] * u + ox, q[1] * u + oy, c, L, off]);
         }
@@ -402,12 +408,16 @@ export function blocks(cv, list, opt = {}) {
         draw.sort((a, b) => a[0] - b[0]);
         for (const [, X, Y, c, L, off] of draw) {
           const band = Math.exp(-Math.pow((c.w - sweep) / 0.09, 2)),
-            loose = off > 0.01 || c.bad,
-            col = c.bad ? mix(o.color, COL.no, clamp(0.35 + c.bad)) : opt.scan ? mix(o.color, [232, 236, 255], band) : o.color;
+            loose = off > 0.01 || (c.bad && split),
+            hit = pass < 1.3 ? Math.exp(-Math.pow((c.w - pass) / 0.13, 2)) : 0,
+            plain = c.bad && split ? mix(o.color, COL.no, clamp(0.35 + c.bad) * split) : opt.scan ? mix(o.color, [232, 236, 255], band) : o.color,
+            col = hit > 0.02 ? mix(plain, o.wave.color, hit) : plain,
+            open = split ? c.open : c.shut,
+            glow = Math.max(band, hit);
           for (const f of faces) {
-            if (!loose && !c.open[f.i]) continue;
-            if (!loose) fill(f.full, X, Y, rgb(col, (0.42 + 0.58 * band) * L));
-            fill(f.in, X, Y, rgb(col, clamp((lv[c.t] + 0.62 * band + (loose ? 0.28 : 0)) * f.sh) * L));
+            if (!loose && !open[f.i]) continue;
+            if (!loose) fill(f.full, X, Y, rgb(col, (0.42 + 0.58 * glow) * L));
+            fill(f.in, X, Y, rgb(col, clamp((lv[c.t] + 0.62 * glow + (loose ? 0.28 * (c.bad ? split : 1) : 0)) * f.sh) * L));
           }
         }
       }
@@ -422,6 +432,15 @@ export function blocks(cv, list, opt = {}) {
       o.to = v;
       o.at = p.now();
       p.redraw();
+    },
+    // Breaks a block open, or makes it whole again.
+    crack: (i, v) => {
+      B[i].torn = v;
+      p.redraw();
+    },
+    // Sends one band of colour through a block.
+    pulse: (i, color) => {
+      B[i].wave = { color, at: p.now() };
     },
     stop: () => {
       p.stop();

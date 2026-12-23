@@ -1,10 +1,10 @@
 // The Check screen. Rows, scanner and log follow the real events of a run.
 import { $, el, icon, results, verdicts } from './dom.mjs';
 import { expectation, logins } from './decide.mjs';
-import { blocks, field, pqBlock, still } from './motion.mjs';
+import { COL, blocks, field, pqBlock, still } from './motion.mjs';
 import { pqBytes } from './keys.mjs';
 import { signature } from './scenes.mjs';
-import { checkEvents, sampleInput, store } from './store.mjs';
+import { checkEvents, restartSample, sampleInput, store } from './store.mjs';
 
 const form = $('#connect'), rows = $('#rows'), log = $('#log'), caret = el('span', 'caret');
 const gates = [...$('#setup').children];
@@ -21,7 +21,8 @@ const signatures = {
   fake: '256 bytes signed by a stranger'
 };
 const emptyScan = { size: 0, pad: 0, key: 'rsa', on: false, at: 0 };
-let scan = emptyScan, scanner = null, run = null, lastInput = null;
+const samples = { breaks: 'Report service (sample)', passes: 'Updated app (sample)', quiet: 'Billing app (sample)' };
+let scan = emptyScan, scanner = null, block = null, run = null, lastInput = null;
 
 const wanted = (id, mode) => id === 'larger' ? 'Should not be too large' : expectation(id, mode) === 'accepted' ? 'Should be accepted' : 'Should be refused';
 const mode = () => form.elements.mode.value;
@@ -63,6 +64,9 @@ function clear() {
   for (const { id } of logins) setRow(id, '', 'Waiting');
   gates.forEach((_, i) => setGate(i, ''));
   $('#wait').hidden = true;
+  $('#restart').disabled = false;
+  $('#restart').textContent = 'Restart the sample app';
+  block?.crack(0, 0);
   setScan(emptyScan, 'Room for one quantum-safe signature: 2,420 squares, one for each byte.');
   log.replaceChildren(el('span', 'small', 'Nothing sent yet. Press Run 6 checks. '), caret);
 }
@@ -76,7 +80,7 @@ const outcome = event => event.status === null || event.status === undefined ? p
 
 // Shows one event. Returns how long to leave it on screen before the next, in milliseconds.
 function apply(event) {
-  const { at } = event;
+  const at = run.at = event.at;
   // Asking again is part of the waiting, so it does not hide the message.
   if (event.type !== 'waiting' && event.type !== 'probe') $('#wait').hidden = true;
   switch (event.type) {
@@ -93,18 +97,21 @@ function apply(event) {
       line(at, 'Sent', 'GET ' + run.path + ', ' + event.alg + ', key ' + event.kid + (event.kid.startsWith('spare') ? ', to see if the app uses the new list' : ', to make the app read the list'), event.alg === 'RS256' ? 'rsa' : 'pq', event.status === null ? 'no answer' : String(event.status));
       return 60;
     case 'waiting': {
-      const [title, text] = event.fetched ? ['Your app fetched the new key list but still uses the old one', 'It may switch by itself, or it may have failed to read the list. Restart your test copy to find out.']
+      const quiet = event.fetched && run.sample === 'quiet';
+      const [title, text] = quiet ? ['Logins still work, but something is wrong', 'The app fetched the new key list and still uses the old one. It looks fine from outside. Restart it and see what happens.']
+        : event.fetched ? ['Your app fetched the new key list but still uses the old one', 'It may switch by itself, or it may have failed to read the list. Restart your test copy to find out.']
         : event.for === 'new-list' ? ['Waiting for your app to read the new key list', 'Many apps remember the old list for a while. Restart your test copy to continue at once.']
         : ['Waiting for your app to read the test keys', 'Check that the three settings are in place, then restart your test copy.'];
       const box = $('#wait');
       box.hidden = false;
+      $('#restart').hidden = !quiet;
       setScan(emptyScan, 'The checks continue when your app has read the list.');
       $('b', box).textContent = title;
       $('p', box).textContent = text;
       $('.meter i', box).style.width = Math.min(100, event.waited / event.limit * 100) + '%';
       $('.small', box).textContent = Math.round(event.waited / 1000) + ' of ' + Math.round(event.limit / 1000) + ' seconds';
       $('#status').textContent = title;
-      $('#busy-note').textContent = 'Trying again every few seconds.';
+      $('#busy-note').textContent = quiet ? 'Trying again every second.' : 'Trying again every few seconds.';
       return 0;
     }
     case 'sent': {
@@ -118,6 +125,9 @@ function apply(event) {
     case 'check': {
       const { check } = event, [tone, word] = results[check.result];
       setRow(check.id, 'done ' + tone, word);
+      // The key block shows each answer: a band of colour, and a crack from the first failure on.
+      block?.pulse(0, COL[tone]);
+      if (check.result === 'fail') block?.crack(0, 1);
       rowOf[check.id].result.className = 'result ' + tone;
       rowOf[check.id].result.prepend(icon(tone));
       if (check.reason) line(at, 'Skip', check.reason === 'NOT_USED' ? 'The app still used the old key list' : 'The app never read the new key list', '', el('span', tone, word));
@@ -248,8 +258,23 @@ function stopOrSkip() {
 export const again = () => lastInput?.sample ? start(lastInput) : submit();
 export function startSample(kind) {
   if (run) return;
-  setName(kind === 'breaks' ? 'Report service (sample)' : 'Report service, updated (sample)');
+  setName(samples[kind]);
   return start(sampleInput(kind));
+}
+export function trySample(kind) {
+  startSample(kind);
+  if (innerWidth < 1000) $('.six').scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
+}
+async function restart() {
+  const button = $('#restart');
+  button.disabled = true;
+  button.textContent = 'Restarting';
+  // The pressed button is about to disappear, so keyboard focus moves to one that stays.
+  $('#stop').focus({ preventScroll: true });
+  try {
+    await restartSample();
+    if (run) line(run.at, 'You', 'Restarted the sample app');
+  } catch { button.disabled = false; button.textContent = 'Restart the sample app'; }
 }
 function submit() {
   const input = readForm();
@@ -279,7 +304,7 @@ export function open() {
     ready = true;
     const view = $('[data-view=check]');
     field($('.field', view), 'scan');
-    blocks($('.object', view), [pqBlock(pqBytes, 0.6, 1, 0)], { scan: true, span: 24, host: $('.hero .wrap', view) });
+    block = blocks($('.object', view), [pqBlock(pqBytes, 0.6, 1, 0, 0)], { scan: true, span: 24, host: $('.hero .wrap', view) });
     scanner = signature($('#signature'), () => scan);
   }
   settings();
@@ -297,10 +322,8 @@ form.addEventListener('input', () => {
   setName(form.elements.name.value.trim());
   wants();
 });
-$('#try-sample').addEventListener('click', () => {
-  startSample('breaks');
-  if (innerWidth < 1000) $('.six').scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
-});
+$('#try-sample').addEventListener('click', () => trySample('breaks'));
+$('#restart').addEventListener('click', restart);
 $('#stop').addEventListener('click', stopOrSkip);
 $('#again').addEventListener('click', again);
 $('#retry').addEventListener('click', again);

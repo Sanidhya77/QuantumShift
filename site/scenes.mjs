@@ -281,3 +281,27 @@ export function signature(cv, get) {
     2,
   );
 }
+
+/* The 256 bytes of one RSA key on a line of time. Three of these stand side by side, and the key wears away across them. */
+export function erode(cv, bytes, part) {
+  const wide = 32, high = 8, own = Array.from({ length: wide * high }, (_, i) => [((i * 7919) % 997) / 997, ((i * 5023) % 991) / 991]);
+  return play(cv, (x, w, h, t) => {
+    const step = Math.min(w / wide, h / high), size = step * 0.78, top = h - high * step, time = still() ? 0.4 : t * 0.16;
+    for (let r = 0; r < high; r++) for (let c = 0; c < wide; c++) {
+      const i = r * wide + c, [a, b] = own[i], along = part + c / wide, worn = clamp((along - 0.55) / 2.05), gone = a < worn;
+      const color = along < 1 ? COL.rsa : mix(mix(COL.rsa, COL.un, clamp((along - 0.9) * 2)), COL.no, clamp((along - 1.8) * 1.8));
+      const X = c * step, Y = top + r * step, light = 0.3 + 0.2 * bytes[i];
+      if (!gone) {
+        x.fillStyle = rgb(color, light);
+        x.fillRect(X, Y, size, size);
+        continue;
+      }
+      // An empty place stays behind, and its square drifts away again and again.
+      x.fillStyle = rgb(color, 0.12);
+      x.fillRect(X, Y, size, size);
+      const k = (time + b) % 1, s = size * (1 - k);
+      x.fillStyle = rgb(color, light * (1 - k) * 0.9);
+      x.fillRect(X + (12 + 26 * b) * k + (size - s) / 2, Y - (8 + 34 * a) * k + (size - s) / 2, s, s);
+    }
+  }, 0);
+}

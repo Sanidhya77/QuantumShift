@@ -62,6 +62,38 @@ try {
     if (pictures) await page.screenshot({path:pictures+'/switch.png',fullPage:true});
   });
 
+  await visit('the story follows the reader, and its lockout can be run for real',{},async(page,$)=>{
+    await page.goto(site.origin);
+    await $('text=See what can go wrong').click();
+    const clock = async() => { const text = await $('#story-clock').innerText(), step = $('#story-steps .on .when'); assert.equal(await step.textContent(),text); return text+': '+await $('#story-chip').innerText(); };
+    const seen = [];
+    for (let i=0;i<6;i++) {
+      await $('#story-steps li').nth(i).evaluate(step=>step.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForFunction(i=>document.querySelectorAll('#story-steps li')[i].classList.contains('on'),i);
+      seen.push(await clock());
+    }
+    assert.deepEqual(seen,['Monday, 10:00: Logins work','Monday, 10:05: Logins work','Monday, 10:06: Logins still work','Thursday, 03:00: Restarting','Thursday, 03:01: Nobody can log in','Back on Monday: Live app is safe']);
+    await $('text=Break a sample app yourself').click();
+    await $('#restart').waitFor();
+    assert.equal(new URL(page.url()).hash,'#/check');
+    assert.deepEqual((await $('#rows .result').allInnerTexts()).slice(0,2),['Passed','Waiting']);
+    if (pictures) await page.screenshot({path:pictures+'/lockout.png'});
+    await $('#restart').press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'stop');
+    await finish($);
+    assert.match(await $('#log').innerText(),/Restarted the sample app/);
+    assert.match(await $('#over-note').innerText(),/^Not ready\./);
+    await page.goBack();
+    await $('#story').waitFor();
+    for (const screen of ['home','check','sample','switch']) {
+      await page.goto(site.origin+'/#/'+screen);
+      const credit = $('footer .maker');
+      assert.ok(await credit.isVisible(),screen);
+      assert.equal(await credit.getAttribute('href'),'https://github.com/Sanidhya77');
+      assert.equal(await credit.getAttribute('rel'),'noopener');
+    }
+  });
+
   await visit('an app that remembers the old list shows the waiting step, and can be stopped',{},async(page,$)=>{
     const app = await cached.start({port:0,jwksUrl,issuer,audience:'my-app'});
     await page.goto(site.origin+'/#/check');

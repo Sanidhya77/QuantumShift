@@ -2,7 +2,8 @@
 import { $, choices, el, mark } from './dom.mjs';
 import { blocks, field, pqBlock, rsaBlock, swap } from './motion.mjs';
 import { pqBytes, rsaBytes } from './keys.mjs';
-import { attack } from './scenes.mjs';
+import { attack, erode } from './scenes.mjs';
+import { follow, story } from './story.mjs';
 
 const yes = true, no = false;
 const stages = [
@@ -19,7 +20,8 @@ const risks = [
   ['RSA key still trusted', 'Lets the fake login in', 'no', 'The fake login looks perfect', 'It could claim to be any user, even an admin. Adding a quantum‑safe key does not stop it while your app still trusts the RSA key.'],
   ['RSA key removed', 'Refuses the fake login', 'ok', 'The same fake is now refused', 'Your app no longer trusts the RSA key, so its signature is worth nothing. This is why the last step of the switch matters most.']
 ];
-let keys = null, scene = null, risk = 0;
+const steps = [...$('#story-steps').children];
+let keys = null, scene = null, tale = null, risk = 0;
 
 function showStage(i) {
   const { rsa, pq, apps } = stages[i];
@@ -50,6 +52,14 @@ function showRisk(i) {
   if (scene) { swap(box); scene.redraw(); }
 }
 
+function showStep(i) {
+  const { when, tone, state } = steps[i].dataset;
+  steps.forEach((step, k) => step.classList.toggle('on', k === i));
+  $('#story-clock').textContent = when;
+  $('#story-chip').replaceChildren(mark([tone, state], 'chip'));
+  tale?.redraw();
+}
+
 const pickStage = choices($('#stages'), ['Today', 'New key added', 'Switched'], showStage);
 choices($('#needs'), needs.map(([label]) => label), showNeed)(1);
 choices($('#risks'), risks.map(([label]) => label), showRisk)(0);
@@ -59,5 +69,7 @@ export function open() {
   if (keys) return;
   field($('#home-field'), 'two');
   keys = blocks($('#home-keys'), [rsaBlock(rsaBytes, 0.2, 1, 0), pqBlock(pqBytes, 0.7, 1, 0)]);
+  tale = story($('#story-scene'), follow(steps, showStep));
   scene = attack($('#risk-scene'), rsaBytes, () => risk);
+  document.querySelectorAll('.erode').forEach((canvas, i) => erode(canvas, rsaBytes, i));
 }

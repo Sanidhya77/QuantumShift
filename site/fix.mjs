@@ -89,7 +89,7 @@ function render(data, sample) {
     : ready ? [link('Plan the switch', '#/switch', 'button primary'), button('Run again', 'button', () => go(again)), save]
     : [button('Run again', 'button primary', () => go(again)), save];
   shown = null;
-  hero(ready ? 'two' : 'break', pqBlock(pqBytes, 0.6, 1, 0, !ready));
+  hero(ready ? 'two' : 'break', pqBlock(pqBytes, 0.6, 1, 0, ready ? undefined : 1));
   head([result.name, 'Test copy on this computer', 'Checked ' + when.format(new Date(result.at)).replace(' at ', ', ')], verdicts[result.verdict], text.headline, text.summary, actions);
   $('#tally').replaceChildren(...[['pass', 'passed'], ['fail', 'failed'], ['unproven', 'not proven']].map(([kind, word]) =>
     el('div', count(kind) ? results[kind][0] : 'quiet', icon(results[kind][0]), el('strong', '', String(count(kind))), el('span', '', word))));
