@@ -35,6 +35,8 @@ node cli.mjs check-app --url http://127.0.0.1:3000/api/me
 
 It exits with 0 if the app is ready, 2 if it is not ready or not proven, and 1 if the check could not run. Add `--accept rsa` if the app should not accept quantum-safe logins yet, and `--json` for a result a script can read. Stop `npm start` first, because both use port 4310.
 
+When your app passes, open **Switch** and enter two times: how long your apps remember the key list, and how long a login lasts. You get the three steps with their times. **Test this plan** then runs them with real test keys, twelve model apps and a fast clock. It also shows what happens if one number is wrong, or if you don't wait. It tests the plan, not your own app.
+
 **This problem is real.** PyJWT is a Python login library. Versions 2.3.0 and 2.4.0 reject the whole key list when they find an ML-DSA key in it. An app that is already running carries on with the keys it remembers, and refuses every login after its next restart. Versions 2.5.0 and 2.15.1 skip the key. [Try it with the Python sample](examples/apps/python-app.py), or read [how it was tested](challenge/MILESTONE-11.md).
 
 **What a result covers.** Six logins to one page of one test copy.

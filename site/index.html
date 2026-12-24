@@ -314,7 +314,13 @@
 </div></div>
 <p class="small timeline-note">Each thin line is one login, from sign-in until it expires. The RSA key can go only after the last cream line ends.</p>
 </section>
-<section class="three plan" id="plan"></section>
+<section class="plan" id="plan"></section>
+<section class="trial" id="trial" aria-labelledby="trial-title">
+<div class="intro"><h2 id="trial-title">Will it hold?</h2><p class="soft">Twelve model apps, real test keys, real logins and a clock that runs fast. Each square is one app at one moment. This tests the plan, not your own app.</p></div>
+<div class="trial-bar"><button class="button primary big" type="button" id="test-plan"><span>Test this plan</span></button><p id="trial-state" role="status"></p></div>
+<div class="walls" id="walls"></div>
+<ul class="legend small"><li class="rsa">RSA login accepted</li><li class="pq">Quantum‑safe login accepted</li><li class="no">A valid login was refused</li><li class="un">A fake login would work</li><li class="ok">The fake is refused</li></ul>
+</section>
 <div class="save"><p class="soft">These times are an estimate from the two numbers you entered. QuantumShift has not tested them on your setup. Add a few minutes if your servers’ clocks differ.</p><button class="button primary" type="button" id="save-plan">Save plan</button></div>
 </div>
 </main>

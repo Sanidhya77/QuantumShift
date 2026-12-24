@@ -10,12 +10,14 @@ import { parseTarget } from './check/target.mjs';
 import { checkApp } from './check/run.mjs';
 import { explain, setupHelp } from './check/advice.mjs';
 import { reportPage } from './check/report.mjs';
+import { rehearse } from './plan/rehearsal.mjs';
+import { cacheTimes, loginTimes } from '../site/plan.mjs';
 import { start as strict } from '../examples/apps/strict.mjs';
 import { start as both } from '../examples/apps/both.mjs';
 import { start as keepsOld } from '../examples/apps/keeps-old.mjs';
 
 const types = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',svg:'image/svg+xml',woff2:'font/woff2'};
-const files = new Map([['/','index.html'], ...['style.css','app.mjs','dom.mjs','store.mjs','motion.mjs','scenes.mjs','keys.mjs','home.mjs','story.mjs','iso.mjs','gl.mjs','blocks.mjs','film.mjs','squares.mjs','pictures.mjs','check.mjs','fix.mjs','switch.mjs','plan.mjs','mark.svg','archivo.woff2','jetbrains-mono.woff2'].map(name=>['/'+name,name]), ['/decide.mjs','../src/check/decide.mjs']]);
+const files = new Map([['/','index.html'], ...['style.css','app.mjs','dom.mjs','store.mjs','motion.mjs','scenes.mjs','keys.mjs','home.mjs','story.mjs','iso.mjs','gl.mjs','blocks.mjs','film.mjs','squares.mjs','pictures.mjs','check.mjs','fix.mjs','switch.mjs','plan.mjs','trial.mjs','mark.svg','archivo.woff2','jetbrains-mono.woff2'].map(name=>['/'+name,name]), ['/decide.mjs','../src/check/decide.mjs']]);
 const samples = {breaks:{name:'Report service (sample)',start:strict}, passes:{name:'Updated app (sample)',start:both}, quiet:{name:'Billing app (sample)',start:keepsOld}};
 const line = z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]*$/u);
 const request = z.strictObject({
@@ -23,11 +25,13 @@ const request = z.strictObject({
   claims:z.record(z.string(),z.unknown()), type:z.enum(['JWT','at+jwt']), url:z.string().max(2048).optional(), sample:z.enum(['breaks','passes','quiet']).optional()
 }).refine(value=>Boolean(value.url)!==Boolean(value.sample));
 
+const planTimes = z.strictObject({cache:z.literal(cacheTimes), life:z.literal(loginTimes)});
+
 export async function listen({port=0, issuerPort=4310, wait}={}) {
   const issuer = await createIssuer({port:issuerPort});
   const running = new Map();
   const latest = {own:null, sample:null};
-  let busy = null;
+  let busy = null, testing = null;
 
   async function sampleAddress(key, audience) {
     const {jwksUrl, issuer:name} = issuer.settings, id = key+' '+audience;
@@ -72,6 +76,17 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
     } finally { busy = null; }
   }
 
+  async function runPlan(res, input) {
+    const stop = new AbortController();
+    testing = stop;
+    res.on('close',()=>stop.abort());
+    try {
+      res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8'});
+      for await (const event of rehearse({...input, signal:stop.signal})) if (!res.destroyed) res.write(JSON.stringify(event)+'\n');
+      res.end();
+    } finally { testing = null; }
+  }
+
   const server = createServer({headersTimeout:10000},async (req,res)=>{
     protect(res);
     const json = (status,data) => res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify(data));
@@ -92,7 +107,7 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
         }
         return fail(404,'Unknown address.');
       }
-      if (req.method!=='POST' || !['/api/check','/api/restart-sample'].includes(req.url)) return fail(404,'Unknown address.');
+      if (req.method!=='POST' || !['/api/check','/api/restart-sample','/api/test-plan'].includes(req.url)) return fail(404,'Unknown address.');
       if (req.headers.origin!=='http://'+host) return fail(403,'Local requests only.');
       if (req.url==='/api/restart-sample') {
         if (!busy || !running.size) return fail(409,'No sample app is being checked.');
@@ -100,6 +115,12 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
         return json(200,{ok:true});
       }
       if (req.headers['content-type']?.split(';')[0]!=='application/json') return fail(415,'Expected JSON.');
+      if (req.url==='/api/test-plan') {
+        let input;
+        try { input = planTimes.parse(await readJson(req)); } catch { return fail(400,'Choose the two times with the sliders.'); }
+        if (testing) return fail(409,'A plan is already being tested.');
+        return await runPlan(res,input);
+      }
       if (busy) return fail(409,'A check is already running. Stop it first.');
       let input;
       try {
@@ -122,7 +143,7 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
   catch (error) { await issuer.close(); throw error; }
   return {
     origin:'http://127.0.0.1:'+server.address().port, issuer,
-    async close() { busy?.abort(); for (const app of running.values()) await app.close(); await issuer.close(); server.close(); server.closeAllConnections(); }
+    async close() { busy?.abort(); testing?.abort(); for (const app of running.values()) await app.close(); await issuer.close(); server.close(); server.closeAllConnections(); }
   };
 }
 

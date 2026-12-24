@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cacheTimes, clock, clockText, duration, loginTimes, markdown, minuteAt, moments, placeOf, signAt, stateAt, steps } from '../site/plan.mjs';
+import { cacheTimes, clock, clockText, duration, loginTimes, markdown, minuteAt, moments, outcome, placeOf, signAt, stateAt, steps } from '../site/plan.mjs';
 
 const every = cacheTimes.flatMap(cache=>loginTimes.map(life=>[cache,life]));
 
@@ -63,4 +63,17 @@ test('the saved plan has the same times, and says it is an estimate', ()=>{
   assert.match(text,/Step 3: Remove the RSA key\n\nWhen: 40 min after step 1/);
   assert.match(text,/Until 50 min after step 1/);
   assert.equal(steps(10,30).length,3);
+});
+
+test('a saved plan shows its test, and says that the test did not cover the owner\'s apps', ()=>{
+  const scenario = (id,refused) => ({id,logins:2412,refused,from:refused ? 10 : null,to:refused ? 19.6 : null});
+  const test = {at:'2026-12-24T04:42:21.225Z',cache:10,life:30,scenarios:[scenario('plan',0),scenario('longer',54),scenario('nowait',612)]};
+  assert.doesNotMatch(markdown(10,30),/Test of this plan/);
+  const text = markdown(10,30,test);
+  assert.match(text,/Tested on 2026-12-24 with twelve model apps.*did not test your own apps/);
+  assert.match(text,/As planned: none of 2,412 logins was refused/);
+  assert.match(text,/remember the key list for 20 min: 54 of 2,412 logins were refused/);
+  assert.match(text,/has not tested these times on your setup/);
+  assert.deepEqual(outcome(scenario('plan',0)),['ok','No login was refused','2,412 logins tested']);
+  assert.deepEqual(outcome(scenario('longer',54)),['no','54 logins refused','From 10:10 to 10:19, out of 2,412 tested']);
 });

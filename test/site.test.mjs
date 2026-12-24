@@ -141,3 +141,22 @@ test('no request except the check itself reaches the app, and closing frees both
   await assert.rejects(fetch(site.origin));
   await assert.rejects(fetch(site.issuer.settings.jwksUrl));
 });
+
+test('a plan is tested with the two times from the page, one test at a time', async t=>{
+  const {origin} = await open(t), send = (body,headers) => fetch(origin+'/api/test-plan',{method:'POST',headers:{'content-type':'application/json',origin,...headers},body:JSON.stringify(body)});
+  for (const body of [{cache:10},{cache:11,life:30},{cache:10,life:30,extra:1},{cache:'10',life:30}]) assert.equal((await send(body)).status,400,JSON.stringify(body));
+  assert.equal((await send({cache:10,life:30},{origin:'http://evil.example'})).status,403);
+  assert.equal((await send({cache:10,life:30},{'content-type':'text/plain'})).status,415);
+  const first = await send({cache:1,life:5});
+  assert.equal((await send({cache:1,life:5})).status,409);
+  const list = await events(first), {result} = list.at(-1);
+  assert.equal(list[0].type,'begin');
+  assert.equal(result.verdict,'HOLDS');
+  assert.deepEqual(result.scenarios.map(({verdict})=>verdict),['HOLDS','BREAKS','BREAKS']);
+  // Leaving the page stops the test and frees the next one.
+  const left = new AbortController(), second = await fetch(origin+'/api/test-plan',{method:'POST',headers:{'content-type':'application/json',origin},body:'{"cache":1,"life":5}',signal:left.signal});
+  await second.body.getReader().read();
+  left.abort();
+  for (let i=0;i<100;i++) { const next = await send({cache:1,life:5}); if (next.status===200) { await next.body.cancel(); return; } await next.text(); await new Promise(done=>setTimeout(done,50)); }
+  assert.fail('The next test never started');
+});

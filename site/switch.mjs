@@ -4,6 +4,7 @@ import { field, still } from './motion.mjs';
 import { blocks, pqBlock, rsaBlock } from './blocks.mjs';
 import { pqBytes, rsaBytes } from './keys.mjs';
 import { store } from './store.mjs';
+import { leave, reset, tested } from './trial.mjs';
 import { cacheTimes, clock, duration, loginTimes, markdown, minuteAt, moments, placeOf, signAt, stateAt, steps } from './plan.mjs';
 
 const view = $('[data-view=switch]'), cacheDial = $('#cache'), lifeDial = $('#life'), seek = $('#seek'), timeline = $('#timeline');
@@ -49,6 +50,8 @@ function rebuild() {
   cacheDial.setAttribute('aria-valuetext', duration(c));
   lifeDial.setAttribute('aria-valuetext', duration(l));
   timeline.style.setProperty('--x1', signAt(c, l) + '%');
+  $('#walls').style.setProperty('--sign', signAt(c, l) + '%');
+  reset(c, l);
   const marks = [at.add, at.sign, at.remove];
   $('.moments').querySelectorAll('b').forEach((node, i) => { const { time, day } = clock(marks[i]); node.textContent = time + (day ? ', ' + day : ''); });
   const first = minuteAt(c, l, 1.5), issued = [];
@@ -97,9 +100,11 @@ function advice() {
     : own.result.verdict !== 'READY' ? ['', own.result.name + ' has not passed the check. Fix it before step 1.']
     : own.result.mode === 'rsa' ? ['ok', own.result.name + ' can handle step 1. Before step 2, check it again with “Yes, accept both”.']
     : ['ok', own.result.name + ' passed the check. Check your other apps before step 1.'];
+  // An app that was restarted to pass keeps its list until it restarts again, however long the plan waits.
+  const slow = tone === 'ok' && own.result.usedAfter > 3000 ? ' It used the new key list after ' + Math.round(own.result.usedAfter / 1000) + ' seconds. If you restarted it to get there, restart it between steps 1 and 2, and again after step 3.' : '';
   box.className = 'callout ' + tone;
   $('use', box).setAttribute('href', tone === 'ok' ? '#ok' : '#note');
-  $('span', box).textContent = text;
+  $('span', box).textContent = text + slow;
 }
 
 export function open() {
@@ -112,7 +117,7 @@ export function open() {
   draw();
   if (!still() && !frame && place === 0) setTimeout(() => { if (!frame && place === 0 && !view.hidden) play(); }, 900);
 }
-export const close = pause;
+export function close() { pause(); leave(); }
 
 cacheDial.max = cacheTimes.length - 1;
 cacheDial.value = cacheTimes.indexOf(10);
@@ -121,5 +126,5 @@ lifeDial.value = loginTimes.indexOf(30);
 for (const dial of [cacheDial, lifeDial]) dial.addEventListener('input', () => { pause(); rebuild(); wave?.redraw(); });
 seek.addEventListener('input', () => { place = Number(seek.value); moved(); });
 $('#play').addEventListener('click', () => frame ? pause() : play());
-$('#save-plan').addEventListener('click', () => saveFile('quantumshift-switch-plan.md', 'text/markdown', markdown(cache(), life())));
+$('#save-plan').addEventListener('click', () => saveFile('quantumshift-switch-plan.md', 'text/markdown', markdown(cache(), life(), tested())));
 rebuild();

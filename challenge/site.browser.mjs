@@ -146,6 +146,35 @@ try {
     await app.close();
   });
 
+  await visit('a plan is tested, and an old result never stays beside new times',{},async(page,$)=>{
+    await page.goto(site.origin+'/#/switch');
+    const button = $('#test-plan'), title = name => $('.wall-'+name+' .wall-result b').innerText(), ready = () => page.waitForFunction(()=>document.querySelector('#test-plan').textContent==='Test again');
+    await button.click();
+    await page.waitForFunction(()=>document.querySelector('#test-plan').textContent==='Stop');
+    await button.click();
+    await page.waitForFunction(()=>/Nothing was proven/.test(document.querySelector('#trial-state').textContent));
+    assert.equal(await $('.wall-result b').count(),0);
+    // The server needs a moment to end the stopped test.
+    await page.waitForTimeout(400);
+    await button.click();
+    await ready();
+    assert.match(await $('#trial-state').innerText(),/^Your plan held/);
+    assert.equal(await title('plan'),'No login was refused');
+    for (const name of ['longer','nowait']) assert.match(await title(name),/^\d+ logins refused$/);
+    assert.match(await $('.wall-plan canvas').getAttribute('aria-label'),/No login was refused/);
+    const save = async() => { const [file] = await Promise.all([page.waitForEvent('download'),$('#save-plan').click()]); return readFile(await file.path(),'utf8'); };
+    assert.match(await save(),/## Test of this plan[^]*As planned: none of/);
+    if (pictures) await $('#trial').screenshot({path:pictures+'/trial.png'});
+    await $('#cache').focus();
+    await page.keyboard.press('ArrowRight');
+    assert.match(await $('#trial-state').innerText(),/times changed/);
+    assert.equal(await $('.wall-result b').count(),0);
+    assert.doesNotMatch(await save(),/Test of this plan/);
+    // The three steps stand beside each other.
+    const tops = await $('#plan > div').evaluateAll(nodes=>nodes.map(node=>Math.round(node.getBoundingClientRect().top)));
+    assert.equal(new Set(tops).size,1);
+  });
+
   await visit('setup problems and a wrong form say what to do',{},async(page,$)=>{
     const app = await both.start({port:0,jwksUrl,issuer,audience:'another-app'});
     await page.goto(site.origin+'/#/check');

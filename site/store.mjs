@@ -9,11 +9,11 @@ export async function refresh() {
   return store;
 }
 
-// Sends one check and yields its events in order, as the server reports them.
-export async function* checkEvents(input, signal) {
+// Sends a request and yields the events of the answer in order, as the server reports them.
+export async function* eventsOf(path, input, signal) {
   let response;
   try {
-    response = await fetch('/api/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal });
+    response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal });
   } catch (error) {
     throw signal?.aborted ? error : Error(offline);
   }
@@ -25,11 +25,13 @@ export async function* checkEvents(input, signal) {
     if (done) return;
     const lines = (rest + value).split('\n');
     rest = lines.pop();
-    for (const line of lines) {
-      const event = JSON.parse(line);
-      if (event.type === 'done' && event.text) store[input.sample ? 'sample' : 'own'] = { result: event.result, text: event.text };
-      yield event;
-    }
+    for (const line of lines) yield JSON.parse(line);
+  }
+}
+export async function* checkEvents(input, signal) {
+  for await (const event of eventsOf('/api/check', input, signal)) {
+    if (event.type === 'done' && event.text) store[input.sample ? 'sample' : 'own'] = { result: event.result, text: event.text };
+    yield event;
   }
 }
 

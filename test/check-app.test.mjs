@@ -91,6 +91,8 @@ test('restarting the test copy during the wait lets the run continue', async t=>
   await app.close();
   assert.ok(restarted);
   assert.equal(events.at(-1).result.verdict, 'READY');
+  // The plan needs to know that this app did not use the new list by itself at once.
+  assert.ok(events.at(-1).result.usedAfter>=20);
 });
 
 // Reading the list is not enough. Some apps fetch it, fail to understand it and carry on with the old one until they restart.
@@ -100,6 +102,7 @@ test('an app that fetches the new list but keeps using the old one never passes'
   for (const mode of ['rsa','both']) {
     const {result, events} = await finish(app.url, issuer, mode);
     assert.equal(result.verdict, 'NOT_PROVEN', mode);
+    assert.equal(result.usedAfter, null);
     assert.deepEqual(result.checks.slice(1).map(c=>c.reason), Array(5).fill('NOT_USED'));
     assert.ok(events.some(e=>e.type==='waiting' && e.for==='new-list' && e.fetched));
   }

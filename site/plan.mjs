@@ -55,7 +55,26 @@ export function steps(cache, life) {
   ];
 }
 
-export function markdown(cache, life) {
+export const count = number => number.toLocaleString('en-US');
+// What one test of the plan showed, as a tone, a title and a line of text.
+export function outcome({ refused, logins, from, to }) {
+  if (!refused) return ['ok', 'No login was refused', count(logins) + ' logins tested'];
+  const span = clockText(from) === clockText(to) ? 'At ' + clockText(from) : 'From ' + clockText(from) + ' to ' + clockText(to);
+  return ['no', count(refused) + ' logins refused', span + ', out of ' + count(logins) + ' tested'];
+}
+function testText({ at, cache, scenarios }) {
+  const names = { plan: 'As planned', longer: 'If the apps remember the key list for ' + duration(cache * 2), nowait: 'With no waiting' };
+  return `
+## Test of this plan
+
+Tested on ${at.slice(0, 10)} with twelve model apps, real test keys and a clock that runs fast. It did not test your own apps.
+
+${scenarios.map(({ id, refused, logins }) => '- ' + names[id] + ': ' + (refused ? count(refused) + ' of ' + count(logins) + ' logins were refused' : 'none of ' + count(logins) + ' logins was refused')).join('\n')}
+`;
+}
+
+/* `test` is the result of a test with the same two times, if there is one. */
+export function markdown(cache, life, test = null) {
   const { sign, remove, clean } = moments(cache, life);
   const after = [0, sign, remove];
   return `# Plan to switch logins to a quantum-safe key
@@ -79,5 +98,5 @@ Way back: ${back}
 ## After step 3
 
 An app may remember the RSA key for up to ${duration(cache)}. Until ${duration(clean)} after step 1, a fake RSA login could still work if RSA were broken.
-`;
+${test ? testText(test) : ''}`;
 }

@@ -11,11 +11,13 @@ export async function* checkApp({target, issuer, mode='both', wait={every:5000,l
   const at = new Date().toISOString();
   const path = target.pathname;
   const checks = [];
+  // Milliseconds from publishing the new list until the app used it.
+  let usedAfter = null;
   const event = (type,data) => ({type, at:round(started), ...data});
   const active = () => { if (signal?.aborted) throw new Stopped(); };
   const ask = async token => { active(); const answer = await send(target, token, {signal}); active(); return answer; };
   const pause = async () => { try { await sleep(wait.every, undefined, {signal}); } catch { throw new Stopped(); } };
-  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, verdict:outcome, setup, checks, ms:round(started), node:process.version}});
+  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, verdict:outcome, setup, checks, usedAfter, ms:round(started), node:process.version}});
   const failed = (code,status) => done('SETUP',{code, status:status ?? null});
 
   try {
@@ -81,7 +83,9 @@ export async function* checkApp({target, issuer, mode='both', wait={every:5000,l
       if (id==='after') {
         issuer.publishNew();
         yield event('keys',{list:issuer.names()});
+        const published = performance.now();
         usesNewList = yield* movedOn();
+        if (usesNewList) usedAfter = round(published);
       }
       const expected = expectation(id,mode);
       if (id!=='before' && !usesNewList) {
