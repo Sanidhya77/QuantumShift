@@ -1,4 +1,4 @@
-name: Verify campus migration
+name: Tests
 on: [push, pull_request]
 permissions:
   contents: read
