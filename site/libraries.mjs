@@ -4,6 +4,7 @@ import { COL, clamp, ease, mix, play, rgb, still, swap } from './motion.mjs';
 import { chance } from './iso.mjs';
 import { offline } from './store.mjs';
 import { advice } from './library-help.mjs';
+import { scan } from './packages.mjs';
 
 const host = $('#lib-tiles'), canvas = $('#lib-walls'), detail = $('#lib-detail'), cell = 12, high = 4;
 const says = { KEEPS_WORKING: ['ok', 'Works'], LOCKS_OUT: ['no', 'Refused'], DEPENDS_ON_ORDER: ['un', 'Depends'] };
@@ -89,3 +90,23 @@ export async function open() {
   if (!still()) for (const tile of tiles) { tile.to = 0; }
   choose(rows.findIndex(({ name }) => name.startsWith('Authlib')));
 }
+
+// The person's own package files. The browser reads them here and nothing leaves the page.
+const outcomes = { LOCKS_OUT: ['no', 'Breaks'], DEPENDS_ON_ORDER: ['un', 'Depends on the order'], UNKNOWN: ['un', 'Not known'], KEEPS_WORKING: ['ok', 'Works'] };
+const input = $('#own-files');
+input.addEventListener('change', async () => {
+  const chosen = [...input.files], box = $('#own-found');
+  if (!chosen.length) return;
+  try {
+    const [tests, releases] = await Promise.all(['/libraries.json', '/releases.json'].map(async path => { const response = await fetch(path); if (!response.ok) throw Error(); return response.json(); }));
+    // Two files can have the same name, so each keeps its place in the list.
+    const files = await Promise.all(chosen.map(async (file, i) => ({ path: i + '/' + file.name, text: await file.text() })));
+    const { read, found } = scan(files, tests, releases), name = path => path.slice(path.indexOf('/') + 1);
+    box.replaceChildren(...!read.length ? [el('p', '', 'These files could not be read as package lists. Try a lock file.')]
+      : !found.length ? [el('p', '', 'None of the 27 libraries we tested is in there. Your app may use another one, so run the check on it.')]
+      : [...found.map(({ result, package: library, version, file, reason, next }) => el('div', 'own-row', mark(outcomes[result], 'state'), el('div', '', el('b', 'mono', library + (version ? ' ' + version : '')), el('p', 'soft', reason + (next ? ' ' + next : '')), el('span', 'small', name(file))))),
+        el('p', 'small', 'This compares versions only. Run the check on your app to be sure.')]);
+  } catch { box.replaceChildren(el('p', '', offline)); }
+  // Choosing the same file again should read it again.
+  input.value = '';
+});

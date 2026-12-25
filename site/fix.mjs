@@ -1,6 +1,6 @@
 // The Fix screen. It shows the last result of the person's own app, or of the sample app.
 import { $, el, icon, mark, results, verdicts } from './dom.mjs';
-import { expectation, logins } from './decide.mjs';
+import { expectation, isRsa, loginName } from './decide.mjs';
 import { field, swap } from './motion.mjs';
 import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
@@ -16,7 +16,7 @@ let drawings = [], shown = null;
 
 const link = (label, href, className) => { const node = el('a', className, label); node.href = href; return node; };
 const button = (label, className, action) => { const node = el('button', className, label); node.type = 'button'; node.addEventListener('click', action); return node; };
-const answerOf = check => check.reason ? 'Not sent' : check.status === null ? problems[check.problem] ?? 'no answer' : String(check.status);
+const answerOf = check => check.reason ? 'Not sent' : check.mixed ? 'Mixed' : check.status === null ? problems[check.problem] ?? 'no answer' : String(check.status);
 const wanted = (id, mode) => id === 'larger' ? 'Should not be too large' : expectation(id, mode) === 'accepted' ? 'Should be accepted' : 'Should be refused';
 
 function hero(kind, block) {
@@ -51,15 +51,15 @@ function circuit({ result, text }) {
     const wire = el('span', 'wire ' + place + (pq ? ' pq' : ''),
       i ? el('i', 'drop') : null,
       el('i', 'pulse'), failed && place !== 'through' ? el('i', 'burst') : null,
-      el('span', 'gate g1 ' + (place === 'at-size' ? 'no' : pq ? 'pq' : 'rsa') + hit('at-size'), pq ? 'ML-DSA-44' : 'RS256'),
+      el('span', 'gate g1 ' + (place === 'at-size' ? 'no' : pq ? 'pq' : 'rsa') + hit('at-size'), pq ? 'ML-DSA-44' : result.alg),
       el('span', 'gate g2 ' + (place === 'at-list' ? tones[check.result === 'pass' ? 'unproven' : check.result] : place === 'through' ? 'ok' : 'mut') + hit('at-list'), check.id === 'before' ? '1 key' : '3 keys'),
       el('span', 'gate g3 ' + (quiet ? 'mut' : tones[check.result]) + (place === '' || place === 'through' ? hit(place) : ''), answerOf(check)));
     wire.style.setProperty('--wait', i * -0.37 + 's');
     const row = button('', 'row' + (i === 5 ? ' tail' : ''), () => choose(i));
-    row.append(el('span', 'name', el('b', '', logins[i].name), el('span', 'small', wanted(check.id, result.mode))), wire, mark([tone, word], 'result'));
+    row.append(el('span', 'name', el('b', '', loginName(check.id, result.alg)), el('span', 'small', wanted(check.id, result.mode))), wire, mark([tone, word], 'result'));
     return row;
   });
-  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', 'ML-DSA-44')), el('span', 'small', { OLD_LIST: 'Never read', NOT_USED: 'Read, not used' }[result.checks[1].reason] ?? (result.checks[1].meaning === 'accepted' ? 'Used by the app' : 'Read by the app')));
+  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', 'ML-DSA-44')), el('span', 'small', { OLD_LIST: 'Never read', NOT_USED: 'Read, not used', SOME_OLD: 'Used by some copies' }[result.checks[1].reason] ?? (result.checks[1].meaning === 'accepted' ? 'Used by the app' : 'Read by the app')));
   function choose(i) {
     rows.forEach((row, k) => row.setAttribute('aria-pressed', String(k === i)));
     const check = result.checks[i], words = text.checks[i];
@@ -68,9 +68,9 @@ function circuit({ result, text }) {
     $('p:last-child span', detail).textContent = words.next;
     const facts = [['Request', 'GET ' + result.path], ['Expected', check.expected === 'same' ? 'same as the login before the padding' : check.expected]];
     if (!check.reason) facts.push(
-      ['Signed with', check.alg + (check.id === 'fake' ? ', by a stranger as ' : ', key ') + check.kid, check.alg === 'RS256' ? 'rsa' : 'pq'],
+      ['Signed with', check.alg + (check.id === 'fake' ? ', by a stranger as ' : ', key ') + check.kid, check.alg === 'ML-DSA-44' ? 'pq' : 'rsa'],
       ['Key list', check.keys.join(', ')], ['Login size', check.size.toLocaleString('en') + ' characters'],
-      ['Answer', answerOf(check) + (check.status === null ? '' : ' ' + answers[check.meaning]), { pass: 'ok', fail: 'no', unproven: 'un' }[check.result]]);
+      ['Answer', answerOf(check) + (check.status === null || check.mixed ? '' : ' ' + answers[check.meaning]), { pass: 'ok', fail: 'no', unproven: 'un' }[check.result]]);
     $('dl', detail).replaceChildren(...facts.map(([name, value, tone]) => el('div', '', el('dt', '', name), el('dd', tone, value))));
     if (shown) swap(detail);
   }
@@ -105,7 +105,7 @@ function render(data, sample) {
   }));
   $('#warning').className = 'callout ' + (ready ? 'plain' : '');
   $('#warning span').textContent = text.warning;
-  $('#fix-note').textContent = (sample ? 'Sample report. The app is made up, but the logins and answers are real. ' : '') + 'QuantumShift sees only the app’s answers, so the place where a login stops is the most likely one. The new list also holds a spare RSA key. A login signed with it shows whether the app uses that list.';
+  $('#fix-note').textContent = (sample ? 'Sample report. The app is made up, but the logins and answers are real. ' : '') + 'QuantumShift sees only the app’s answers, so the place where a login stops is the most likely one. The new list also holds a spare ' + (isRsa(result.alg) ? 'RSA' : result.alg) + ' key. A login signed with it shows whether the app uses that list.';
   $('#fix-body').hidden = false;
   shown = result;
 }

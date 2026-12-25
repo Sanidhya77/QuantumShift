@@ -117,6 +117,11 @@
 <div class="lib-detail" id="lib-detail" aria-live="polite"></div>
 <div class="lib-stage"><canvas id="lib-walls" aria-hidden="true"></canvas><div class="lib-tiles" id="lib-tiles" role="group" aria-label="Libraries we tested"></div></div>
 </div>
+<div class="panel own-list" id="own-list">
+<div><h3>Which version does your project use?</h3><p class="soft">Choose a file such as <span class="mono">package-lock.json</span>, <span class="mono">requirements.txt</span>, <span class="mono">go.mod</span> or <span class="mono">pom.xml</span>. It is read on this page only and sent nowhere.</p></div>
+<label class="button" for="own-files">Choose files</label><input id="own-files" type="file" multiple>
+<div class="own-found" id="own-found" role="status"></div>
+</div>
 <p class="quiet small">Tested on 25 December 2026 with real keys. Each library checked one RSA login in a new process, as after a restart. The code is in <span class="mono">research/libraries</span>.</p>
 </div></section>
 
@@ -241,11 +246,17 @@
 </div>
 <fieldset>
 <legend>Should this app accept quantum-safe logins yet?</legend>
-<label class="pick"><input type="radio" name="mode" value="rsa"><span><b>Not yet</b><span class="small">Only make sure the new key does not break RSA logins.</span></span></label>
+<label class="pick"><input type="radio" name="mode" value="rsa"><span><b>Not yet</b><span class="small">Only make sure the new key does not break today’s logins.</span></span></label>
 <label class="pick"><input type="radio" name="mode" value="both" checked><span><b>Yes, accept both</b><span class="small">The app should be ready for the switch.</span></span></label>
 </fieldset>
 <details id="more">
 <summary>More settings</summary>
+<div class="field-row"><label for="alg">How are logins signed today?</label><select id="alg" name="alg"><option value="RS256">RS256, the usual choice</option><option>RS384</option><option>RS512</option><option>PS256</option><option>ES256</option><option>ES384</option><option>EdDSA</option></select></div>
+<div class="field-row"><label for="place">Where does your app look for the login?</label><select id="place" name="place"><option value="">Authorization header, with Bearer</option><option value="cookie">A cookie</option><option value="header">Another header</option></select></div>
+<div class="field-row" id="carrier-row" hidden><label for="carrier">Name of the cookie</label><input id="carrier" name="carrier" class="mono" maxlength="100" autocomplete="off" spellcheck="false" placeholder="session"></div>
+<div class="field-row"><label for="container">Where does your app run?</label><select id="container" name="container" aria-describedby="container-help"><option value="">On this computer</option><option value="yes">In a Docker container on this computer</option></select><p class="small" id="container-help" hidden>On Linux, start the container with <span class="mono">--add-host host.docker.internal:host-gateway</span></p></div>
+<div class="field-row"><label for="processes">How many processes does it run?</label><input id="processes" name="processes" type="number" inputmode="numeric" min="1" max="32" value="1" aria-describedby="processes-help"><p class="small" id="processes-help">Each one remembers its own key list. With more than one, every login is sent several times to reach them all.</p></div>
+<div class="field-row"><label for="subject">User in the login</label><input id="subject" name="subject" class="mono" maxlength="200" autocomplete="off" spellcheck="false" placeholder="quantumshift-test-user" aria-describedby="subject-help"><p class="small" id="subject-help">Only if your app looks the user up. Use a made-up test user.</p></div>
 <div class="field-row"><label for="audience">Audience in the login</label><input id="audience" name="audience" class="mono" maxlength="200" autocomplete="off" spellcheck="false"></div>
 <div class="field-row"><label for="claims">Extra details in the login</label><textarea id="claims" name="claims" class="mono" rows="3" spellcheck="false" placeholder='{"role":"admin"}' aria-describedby="claims-help"></textarea><p class="small" id="claims-help">One JSON object, for apps that need a role or an email. Use made-up values.</p></div>
 <div class="field-row"><label for="type">Login type</label><select id="type" name="type"><option value="JWT">JWT, the usual type</option><option value="at+jwt">at+jwt, for OAuth access tokens</option></select></div>

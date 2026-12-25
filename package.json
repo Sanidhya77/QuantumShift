@@ -7,8 +7,12 @@
   "engines": {
     "node": ">=24.13"
   },
+  "bin": {
+    "quantumshift": "cli.mjs"
+  },
   "scripts": {
     "start": "node src/site.mjs",
+    "scan": "node cli.mjs scan",
     "demo": "node cli.mjs audit",
     "rollback": "node cli.mjs demo rollback",
     "reconfirm": "node research/rollback/reconfirm.mjs",

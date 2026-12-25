@@ -5,8 +5,9 @@ import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { protect, readJson, sameOrigin } from './local-http.mjs';
-import { createIssuer } from './check/issuer.mjs';
-import { parseTarget } from './check/target.mjs';
+import { containerHost, createIssuer } from './check/issuer.mjs';
+import { carrier, parseTarget } from './check/target.mjs';
+import { signers } from './check/decide.mjs';
 import { checkApp } from './check/run.mjs';
 import { explain, setupHelp } from './check/advice.mjs';
 import { reportPage } from './check/report.mjs';
@@ -17,12 +18,14 @@ import { start as both } from '../examples/apps/both.mjs';
 import { start as keepsOld } from '../examples/apps/keeps-old.mjs';
 
 const types = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',svg:'image/svg+xml',json:'application/json',woff2:'font/woff2'};
-const files = new Map([['/','index.html'], ...['style.css','app.mjs','dom.mjs','store.mjs','motion.mjs','scenes.mjs','keys.mjs','home.mjs','libraries.mjs','library-help.mjs','story.mjs','iso.mjs','gl.mjs','blocks.mjs','film.mjs','squares.mjs','pictures.mjs','check.mjs','fix.mjs','switch.mjs','plan.mjs','trial.mjs','mark.svg','archivo.woff2','jetbrains-mono.woff2'].map(name=>['/'+name,name]), ['/decide.mjs','../src/check/decide.mjs'], ['/libraries.json','../research/libraries/results.json']]);
+const files = new Map([['/','index.html'], ...['style.css','app.mjs','dom.mjs','store.mjs','motion.mjs','scenes.mjs','keys.mjs','home.mjs','libraries.mjs','library-help.mjs','story.mjs','iso.mjs','gl.mjs','blocks.mjs','film.mjs','squares.mjs','pictures.mjs','check.mjs','fix.mjs','switch.mjs','plan.mjs','trial.mjs','mark.svg','archivo.woff2','jetbrains-mono.woff2'].map(name=>['/'+name,name]), ['/decide.mjs','../src/check/decide.mjs'], ['/packages.mjs','packages.mjs'], ['/releases.json','../research/libraries/releases.json'], ['/libraries.json','../research/libraries/results.json']]);
 const samples = {breaks:{name:'Report service (sample)',start:strict}, passes:{name:'Updated app (sample)',start:both}, quiet:{name:'Billing app (sample)',start:keepsOld}};
 const line = z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]*$/u);
 const request = z.strictObject({
   name:line, mode:z.enum(['both','rsa']), audience:z.string().trim().min(1).max(200).regex(/^[^\p{Cc}]*$/u),
-  claims:z.record(z.string(),z.unknown()), type:z.enum(['JWT','at+jwt']), url:z.string().max(2048).optional(), sample:z.enum(['breaks','passes','quiet']).optional()
+  claims:z.record(z.string(),z.unknown()), type:z.enum(['JWT','at+jwt']), url:z.string().max(2048).optional(), sample:z.enum(['breaks','passes','quiet']).optional(),
+  alg:z.enum(Object.keys(signers)).default('RS256'), subject:z.string().trim().max(200).regex(/^[^\p{Cc}]*$/u).default(''), container:z.boolean().default(false),
+  processes:z.number().int().min(1).max(32).default(1), cookie:z.string().max(100).default(''), header:z.string().max(100).default('')
 }).refine(value=>Boolean(value.url)!==Boolean(value.sample));
 
 const planTimes = z.strictObject({cache:z.literal(cacheTimes), life:z.literal(loginTimes)});
@@ -50,21 +53,21 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
     running.set(id, Object.assign(await app.start(Number(new URL(app.url).port)),{start:app.start}));
   }
   const state = () => {
-    const {jwksUrl, issuer:name, audience} = issuer.settings;
+    const {port} = issuer.settings;
     const saved = result => result && {result, text:explain(result)};
-    return {settings:{jwksUrl, issuer:name, audience}, busy:Boolean(busy), own:saved(latest.own), sample:saved(latest.sample)};
+    return {settings:{port, containerHost}, busy:Boolean(busy), own:saved(latest.own), sample:saved(latest.sample)};
   };
 
-  async function runCheck(req, res, input) {
-    issuer.configure(input);
+  async function runCheck(req, res, input, fail) {
     const stop = new AbortController();
     busy = stop;
     // Closing or reloading the page stops the run.
     res.on('close',()=>stop.abort());
     try {
+      try { await issuer.configure(input); } catch (error) { return fail(400,error.message); }
       const target = parseTarget(input.sample ? await sampleAddress(input.sample,input.audience) : input.url);
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8'});
-      for await (const event of checkApp({target, issuer, mode:input.mode, signal:stop.signal, wait:wait ?? (input.sample ? {every:1000,limit:90000} : undefined)})) {
+      for await (const event of checkApp({target, issuer, mode:input.mode, carry:carrier(input), processes:input.processes, signal:stop.signal, wait:wait ?? (input.sample ? {every:1000,limit:90000} : undefined)})) {
         if (event.type==='done') {
           event.result.name = input.sample ? samples[input.sample].name : input.name;
           if (event.result.verdict==='SETUP') event.help = setupHelp(event.result.setup);
@@ -126,14 +129,14 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
       try {
         input = request.parse(await readJson(req));
         if (input.url) parseTarget(input.url);
+        carrier(input);
       } catch (error) {
         if (error instanceof RangeError) return fail(413,'The form is too large.');
         if (error instanceof z.ZodError || error instanceof SyntaxError) return fail(400,'Check the app name, audience and extra claims.');
         return fail(400,error.message);
       }
       if (busy) return fail(409,'A check is already running. Stop it first.');
-      try { issuer.configure(input); } catch (error) { return fail(400,error.message); }
-      await runCheck(req,res,input);
+      await runCheck(req,res,input,fail);
     } catch {
       if (res.headersSent) res.destroy(); else fail(500,'QuantumShift could not finish. Restart it and try again.');
     }
@@ -147,9 +150,9 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
   };
 }
 
-if (import.meta.main) {
+export async function main(args) {
   try {
-    const {values} = parseArgs({options:{port:{type:'string',default:'4300'},'issuer-port':{type:'string',default:'4310'}}});
+    const {values} = parseArgs({args, options:{port:{type:'string',default:'4300'},'issuer-port':{type:'string',default:'4310'}}});
     const {origin} = await listen({port:Number(values.port), issuerPort:Number(values['issuer-port'])});
     console.log('QuantumShift is running at '+origin+'\nOpen that address in your browser. Press Ctrl+C to stop.');
   } catch (error) {
@@ -157,3 +160,4 @@ if (import.meta.main) {
     process.exitCode = 1;
   }
 }
+if (import.meta.main) await main(process.argv.slice(2));

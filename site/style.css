@@ -507,6 +507,15 @@ input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var
 .lib-detail .state{font-weight:600}
 .lib-detail .state .ico{margin-right:5px;vertical-align:-2px}
 .lib-detail h3{overflow-wrap:anywhere}
+main:has(#more[open]) .six{align-self:start}
+.own-list{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 36px;align-items:center;padding:24px var(--inset)}
+.own-list input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.own-list:has(input:focus-visible) .button{outline:2px solid #fff;outline-offset:3px}
+.own-found{grid-column:1/-1;display:grid;gap:16px}
+.own-found:empty{display:none}
+.own-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 20px;padding-top:16px;border-top:1px solid var(--line)}
+.own-row .state{display:flex;align-items:center;gap:6px;height:max-content;font-weight:600}
+.own-row b{overflow-wrap:anywhere}
 @media (max-width:900px){
   .tale{display:block}
   .stage{height:46vh;height:46svh;margin:0 calc(var(--gutter)*-1);background:var(--ground);z-index:2}
@@ -586,3 +595,4 @@ input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var
   *,*::before,*::after{animation:none!important;transition:none!important}
   .pulse,.burst{display:none}
 }
+@media (max-width:700px){.own-list,.own-row{grid-template-columns:minmax(0,1fr)}}

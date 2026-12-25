@@ -1,6 +1,6 @@
 // The Check screen. Rows, scanner and log follow the real events of a run.
 import { $, el, icon, results, verdicts } from './dom.mjs';
-import { expectation, logins } from './decide.mjs';
+import { expectation, isRsa, loginName, logins } from './decide.mjs';
 import { COL, field, still } from './motion.mjs';
 import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
@@ -13,14 +13,14 @@ const setupStep = { found: 0, locked: 1, keys: 2 };
 const failedStep = { OFFLINE: 0, OPEN: 1, NOT_FOUND: 1, ANSWER: 1, KEYS_NOT_READ: 2, LOGIN_REFUSED: 2 };
 const answers = { accepted: 'accepted', refused: 'refused', large: 'too large', unexpected: 'unexpected' };
 const problems = { offline: 'no app at this address', closed: 'connection dropped', timeout: 'no answer in time' };
-const signatures = {
-  before: 'Signature in this login: 256 bytes',
-  after: 'Another 256-byte RSA signature, now with the new key in the list',
+const signatures = (id, size, alg) => ({
+  before: 'Signature in this login: ' + size + ' bytes',
+  after: 'Another ' + size + '-byte ' + (isRsa(alg) ? 'RSA' : alg) + ' signature, now with the new key in the list',
   quantum: 'Quantum-safe signature: 2,420 bytes',
-  larger: '256 bytes, padded to the quantum-safe size',
+  larger: size + ' bytes, padded to the quantum-safe size',
   expired: 'A real signature on a login that is out of date',
-  fake: '256 bytes signed by a stranger'
-};
+  fake: size + ' bytes signed by a stranger'
+})[id];
 const emptyScan = { size: 0, pad: 0, key: 'rsa', on: false, at: 0 };
 const samples = { breaks: 'Report service (sample)', passes: 'Updated app (sample)', quiet: 'Billing app (sample)' };
 let scan = emptyScan, scanner = null, block = null, run = null, lastInput = null;
@@ -28,12 +28,12 @@ let scan = emptyScan, scanner = null, block = null, run = null, lastInput = null
 const wanted = (id, mode) => id === 'larger' ? 'Should not be too large' : expectation(id, mode) === 'accepted' ? 'Should be accepted' : 'Should be refused';
 const mode = () => form.elements.mode.value;
 const rowOf = Object.fromEntries(logins.map(({ id, name }) => {
-  const want = el('span', 'small'), result = el('span', 'result', 'Waiting');
+  const title = el('b', '', name), want = el('span', 'small'), result = el('span', 'result', 'Waiting');
   const track = el('span', id === 'quantum' ? 'track pq' : 'track', el('i'), el('b'));
   track.setAttribute('aria-hidden', 'true');
-  const row = el('li', 'row', el('span', 'name', el('b', '', name), want), track, result);
+  const row = el('li', 'row', el('span', 'name', title, want), track, result);
   rows.append(row);
-  return [id, { row, want, result }];
+  return [id, { row, title, want, result }];
 }));
 
 function setRow(id, state, content) {
@@ -59,7 +59,10 @@ function setScan(next, text) {
   $('#signature-text').textContent = text;
 }
 function wants() {
-  for (const { id } of logins) rowOf[id].want.textContent = wanted(id, run?.mode ?? mode());
+  for (const { id } of logins) {
+    rowOf[id].want.textContent = wanted(id, run?.mode ?? mode());
+    rowOf[id].title.textContent = loginName(id, run?.alg ?? form.elements.alg.value);
+  }
 }
 function clear() {
   for (const { id } of logins) setRow(id, '', 'Waiting');
@@ -77,7 +80,7 @@ function line(at, what, text, tone = '', end = '') {
   const last = end && typeof end !== 'string' ? end : el('span', '', end);
   caret.before(el('div', tone, el('span', '', seconds(at)), el('span', '', what), el('span', '', text), last));
 }
-const outcome = event => event.status === null || event.status === undefined ? problems[event.problem] ?? 'no answer' : event.status + (event.meaning ? ' ' + answers[event.meaning] : '');
+const outcome = event => event.mixed ? Object.entries(event.mixed).map(([kind, times]) => times + ' ' + answers[kind]).join(', ') : event.status === null || event.status === undefined ? problems[event.problem] ?? 'no answer' : event.status + (event.meaning ? ' ' + answers[event.meaning] : '');
 
 // Shows one event. Returns how long to leave it on screen before the next, in milliseconds.
 function apply(event) {
@@ -90,12 +93,12 @@ function apply(event) {
       return 150;
     case 'setup':
       if (event.step === 'found') line(at, 'Sent', 'GET ' + run.path + ', no login', '', String(event.status));
-      if (event.step === 'keys') line(at, 'Sent', 'GET ' + run.path + ', RS256, setup login', 'rsa', String(event.status));
+      if (event.step === 'keys') line(at, 'Sent', 'GET ' + run.path + ', ' + run.alg + ', setup login', 'rsa', String(event.status));
       setGate(setupStep[event.step], 'ok');
       if (setupStep[event.step] < 2) setGate(setupStep[event.step] + 1, 'now');
       return 260;
     case 'probe':
-      line(at, 'Sent', 'GET ' + run.path + ', ' + event.alg + ', key ' + event.kid + (event.kid.startsWith('spare') ? ', to see if the app uses the new list' : ', to make the app read the list'), event.alg === 'RS256' ? 'rsa' : 'pq', event.status === null ? 'no answer' : String(event.status));
+      line(at, 'Sent', 'GET ' + run.path + ', ' + event.alg + ', key ' + event.kid + (event.kid.startsWith('spare') ? ', to see if the app uses the new list' : ', to make the app read the list'), event.alg === 'ML-DSA-44' ? 'pq' : 'rsa', event.status === null ? 'no answer' : String(event.status));
       return 60;
     case 'waiting': {
       const quiet = event.fetched && run.sample === 'quiet';
@@ -116,9 +119,9 @@ function apply(event) {
       return 0;
     }
     case 'sent': {
-      const n = logins.findIndex(login => login.id === event.id) + 1, pq = event.alg !== 'RS256';
+      const n = logins.findIndex(login => login.id === event.id) + 1, pq = event.alg === 'ML-DSA-44';
       setRow(event.id, 'now', 'Testing');
-      setScan({ size: event.signature, pad: event.id === 'larger' ? 2420 : 0, key: pq ? 'pq' : 'rsa', on: true, at: performance.now() }, signatures[event.id]);
+      setScan({ size: event.signature, pad: event.id === 'larger' ? 2420 : 0, key: pq ? 'pq' : 'rsa', on: true, at: performance.now() }, signatures(event.id, event.signature, event.alg));
       $('#status').textContent = $('#busy-note').textContent = 'Testing ' + n + ' of 6';
       line(at, 'Sent', 'GET ' + run.path + ', ' + event.alg + ', key ' + event.kid + ({ larger: ', padded', expired: ', expired', fake: ', signed by a stranger' }[event.id] ?? ''), pq ? 'pq' : 'rsa');
       return 760;
@@ -146,7 +149,7 @@ function finish(event) {
   setScan(emptyScan, result.checks.some(check => !check.reason) ? 'All test logins were sent.' : 'No test login was checked.');
   if (result.verdict === 'SETUP') {
     setGate(failedStep[result.setup.code], 'no');
-    if (result.setup.code === 'LOGIN_REFUSED') line(event.at, 'Sent', 'GET ' + run.path + ', RS256, setup login', 'rsa', result.setup.status === null ? 'no answer' : String(result.setup.status));
+    if (result.setup.code === 'LOGIN_REFUSED') line(event.at, 'Sent', 'GET ' + run.path + ', ' + run.alg + ', setup login', 'rsa', result.setup.status === null ? 'no answer' : String(result.setup.status));
     caret.remove();
     showProblem(help.title, help.text);
     $('#status').textContent = 'Not tested';
@@ -189,14 +192,17 @@ function invalid(input, message) {
   return null;
 }
 function readForm() {
-  const { name, url, audience, claims, type } = form.elements;
-  for (const input of [name, url, audience, claims]) input.removeAttribute('aria-invalid');
+  const { name, url, audience, claims, type, alg, place, carrier, container, processes, subject } = form.elements, count = Number(processes.value);
+  for (const input of [name, url, audience, claims, carrier, processes]) input.removeAttribute('aria-invalid');
   if (!name.value.trim()) return invalid(name, 'Give your app a name. It appears on the report.');
   if (!url.value.trim()) return invalid(url, 'Enter the address of a page in your test copy that only works after sign-in.');
   if (!audience.value.trim()) return invalid(audience, 'Enter an audience. my-app is fine if your app uses the settings shown.');
   let extra = {};
   try { if (claims.value.trim()) extra = JSON.parse(claims.value); } catch { return invalid(claims, 'The extra details are not valid JSON. Example: {"role":"admin"}'); }
-  return { name: name.value.trim(), url: url.value.trim(), mode: mode(), audience: audience.value.trim(), claims: extra, type: type.value };
+  if (place.value && !carrier.value.trim()) return invalid(carrier, 'Enter the name of the ' + place.value + ' that holds the login.');
+  if (!Number.isInteger(count) || count < 1 || count > 32) return invalid(processes, 'Enter a number of processes from 1 to 32.');
+  return { name: name.value.trim(), url: url.value.trim(), mode: mode(), audience: audience.value.trim(), claims: extra, type: type.value,
+    alg: alg.value, subject: subject.value.trim(), container: Boolean(container.value), processes: count, ...(place.value && { [place.value]: carrier.value.trim() }) };
 }
 
 // The app often answers in a few milliseconds. The page then shows each event for a moment, so people can follow it.
@@ -207,7 +213,7 @@ export async function start(input) {
   log.replaceChildren(caret);
   const abort = new AbortController(), queue = [];
   let wake = () => {}, ended = false, problem = null, finished = false;
-  run = { abort, mode: input.mode, sample: input.sample, path: input.sample ? '/api/me' : pathOf(input.url), skip: still() };
+  run = { abort, mode: input.mode, alg: input.alg ?? 'RS256', sample: input.sample, path: input.sample ? '/api/me' : pathOf(input.url), skip: still() };
   lastInput = input;
   wants();
   show('busy', 'Setting up');
@@ -284,14 +290,16 @@ function submit() {
 
 function settings() {
   if (!store.settings) return;
-  $('#settings').textContent = 'JWKS_URL=' + store.settings.jwksUrl + '\nISSUER=' + store.settings.issuer + '\nAUDIENCE=' + (form.elements.audience.value.trim() || 'my-app');
+  const at = 'http://' + (form.elements.container.value ? store.settings.containerHost : '127.0.0.1') + ':' + store.settings.port;
+  $('#settings').textContent = 'JWKS_URL=' + at + '/keys\nISSUER=' + at + '\nAUDIENCE=' + (form.elements.audience.value.trim() || 'my-app');
 }
 const setName = name => { $('#check-name').textContent = name || 'Your app'; };
 
 // The address and choices stay in this browser. Extra details are not kept, because they may be about a person.
 const memory = 'quantumshift-form';
 function remember({ name, url, mode, audience, type }) {
-  try { localStorage.setItem(memory, JSON.stringify({ name, url, mode, audience, type })); } catch { /* A private window may refuse. */ }
+  const { alg, place, carrier, container, processes } = form.elements;
+  try { localStorage.setItem(memory, JSON.stringify({ name, url, mode, audience, type, alg: alg.value, place: place.value, carrier: carrier.value.trim(), container: container.value, processes: processes.value })); } catch { /* A private window may refuse. */ }
 }
 function recall() {
   try {
@@ -311,11 +319,19 @@ export function open() {
   settings();
 }
 
+function carrierRow() {
+  const { place } = form.elements;
+  $('#carrier-row').hidden = !place.value;
+  $('#container-help').hidden = !form.elements.container.value;
+  $('#carrier-row label').textContent = 'Name of the ' + (place.value || 'cookie');
+}
 form.elements.audience.value = 'my-app';
 recall();
+carrierRow();
 form.addEventListener('submit', event => { event.preventDefault(); submit(); });
 form.addEventListener('input', () => {
   settings();
+  carrierRow();
   if (run) return;
   // A finished result belongs to the old settings, so it leaves this screen. The Fix screen keeps it.
   if (lastInput) { lastInput = null; clear(); $('#status').textContent = 'Ready to run'; $('#check-when').textContent = 'Not checked yet'; }

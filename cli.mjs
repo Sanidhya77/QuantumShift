@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { mkdir, writeFile, mkdtemp, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,7 +6,24 @@ import { audit, basePath, inspect, targets } from './engine.mjs';
 import { report } from './report.mjs';
 
 const out = fileURLToPath(new URL('./out/',import.meta.url));
-async function main([command='audit',target='ML-DSA-44',flag,id,...rest]) {
+const help = `QuantumShift. Add quantum-safe login keys without locking people out.
+
+  open         Open the site on this computer, with every check below that needs an app
+  scan         Find login libraries in a project folder that break when the new key is added
+  check-app    Test a copy of your own app with real test logins
+
+Add --help to scan or check-app for the options. README.md has the older commands: verify, suggest, demo, retirement, inspect, audit, stage.`;
+
+async function main([command='help',target='ML-DSA-44',flag,id,...rest]) {
+  if (['help','--help','-h'].includes(command)) return console.log(help);
+  if (command==='open') {
+    const { main: site } = await import('./src/site.mjs');
+    return site(process.argv.slice(3));
+  }
+  if (command==='scan') {
+    const { command: scan } = await import('./src/scan/command.mjs');
+    return scan(process.argv.slice(3));
+  }
   if(command==='retirement' || (command==='demo' && target==='retirement')){
     const { retirementCommand } = await import('./src/retirement-command.mjs');
     return retirementCommand(command==='demo',process.argv.slice(command==='demo'?4:3));

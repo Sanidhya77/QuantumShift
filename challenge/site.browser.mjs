@@ -189,6 +189,49 @@ try {
     if (pictures) { await page.waitForTimeout(2000); await $('#libraries').screenshot({path:pictures+'/libraries.png'}); }
   });
 
+  await visit('a cookie login with another key in several processes can be checked, and package files are read on the page',{},async(page,$)=>{
+    const app = await both.start({port:0,jwksUrl,issuer,audience:'my-app',cookie:'sid',algorithms:['ES256','ML-DSA-44']});
+    await page.goto(site.origin+'/#/check');
+    await $('#name').fill('Shop');
+    await $('#url').fill(app.url);
+    await $('#more summary').click();
+    await $('#alg').selectOption('ES256');
+    assert.equal(await $('#rows .name b').first().innerText(),'ES256 login, before the change');
+    assert.ok(!await $('#carrier-row').isVisible());
+    await $('#place').selectOption('cookie');
+    await $('#container').selectOption('yes');
+    assert.match(await $('#settings').innerText(),/JWKS_URL=http:\/\/host\.docker\.internal:\d+\/keys/);
+    await $('#container').selectOption('');
+    await $('#processes').fill('40');
+    await $('#idle button').click();
+    assert.match(await $('#problem').innerText(),/name of the cookie/);
+    await $('#carrier').fill('sid');
+    await $('#idle button').click();
+    assert.match(await $('#problem').innerText(),/from 1 to 32/);
+    await $('#processes').fill('2');
+    if (pictures) await page.screenshot({path:pictures+'/ways.png',fullPage:true});
+    await $('#idle button').click();
+    await finish($);
+    assert.match(await $('#over-note').innerText(),/^Ready\./);
+    await $('#open-report').click();
+    await $('#fix-body').waitFor();
+    assert.doesNotMatch(await $('main[data-view=fix]').innerText(),/RSA|RS256/);
+    if (pictures) await page.screenshot({path:pictures+'/ways-fix.png',fullPage:true});
+    await page.reload();
+    await page.goto(site.origin+'/#/check');
+    assert.equal(await $('#carrier').inputValue(),'sid');
+    await app.close();
+    await page.goto(site.origin+'/#/libraries');
+    const choose = (...files) => $('#own-files').setInputFiles(files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
+    await choose(['requirements.txt','pyjwt==2.4.0\njoserfc==1.8.0'],['Gemfile.lock','    jwt (2.9.3)']);
+    await page.waitForFunction(()=>document.querySelectorAll('.own-row').length===3);
+    assert.deepEqual(await $('.own-row .state').allInnerTexts(),['Breaks','Breaks','Works']);
+    assert.match(await $('#own-found').innerText(),/pyjwt 2\.4\.0[^]*Update it to 2\.5\.0 or newer/);
+    if (pictures) { await page.waitForTimeout(1500); await $('#own-list').screenshot({path:pictures+'/own-list.png'}); }
+    await choose(['photo.txt','x']);
+    await page.waitForFunction(()=>/could not be read/.test(document.querySelector('#own-found').textContent));
+  });
+
   await visit('setup problems and a wrong form say what to do',{},async(page,$)=>{
     const app = await both.start({port:0,jwksUrl,issuer,audience:'another-app'});
     await page.goto(site.origin+'/#/check');
