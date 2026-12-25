@@ -2,7 +2,11 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { promisify } from 'node:util';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
+import { isRsa, signers } from './decide.mjs';
 
 const standard = ['iss','aud','sub','iat','exp','nbf'];
 const lifetime = 600;
@@ -22,14 +26,34 @@ async function makeKey(alg, prefix) {
   return {alg, kid, privateKey:pair.privateKey, jwk:{...await exportJWK(pair.publicKey), alg, kid, use:'sig'}};
 }
 
-export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT'}={}) {
-  let extra = checkClaims(claims), typ = type, reader = null;
-  const readers = new Set();
-  const rsa = await makeKey('RS256','rsa');
-  const stranger = await makeKey('RS256','stranger');
-  let quantum = null, spare = null, published = [rsa], read = false;
+// Docker Desktop passes this name on to this computer. On Linux the container needs an extra setting for it.
+export const containerHost = 'host.docker.internal';
+// On Linux a container reaches this computer through Docker's own network, so the keys must be served there too.
+// Only containers and this computer can use that address.
+// Node does not list this network while no container runs, so Docker has to say its address.
+async function bridge() {
+  if (process.platform!=='linux' || !existsSync('/sys/class/net/docker0')) return null;
+  try {
+    const {stdout} = await promisify(execFile)('docker',['network','inspect','bridge','--format','{{(index .IPAM.Config 0).Gateway}}'],{timeout:5000});
+    return /^\d+(\.\d+){3}$/.test(stdout.trim()) ? stdout.trim() : null;
+  } catch { return null; }
+}
+const prefix = alg => isRsa(alg) ? 'rsa' : alg.toLowerCase();
 
-  const server = createServer((req,res)=>{
+export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT', alg='RS256', subject='quantumshift-test-user', container=false}={}) {
+  let extra = checkClaims(claims), typ = type, sub = subject, signer = alg, reader = null;
+  const readers = new Set();
+  // The key that signs logins today, and a stranger's key of the same kind. Made once for each kind.
+  const pairs = new Map();
+  async function pairFor(kind) {
+    if (!Object.hasOwn(signers,kind)) throw Error('Logins signed with '+kind+' are not supported. Choose one of '+Object.keys(signers).join(', ')+'.');
+    if (!pairs.has(kind)) pairs.set(kind,await Promise.all([makeKey(kind,prefix(kind)),makeKey(kind,'stranger')]));
+    return pairs.get(kind);
+  }
+  let [usual,stranger] = await pairFor(signer);
+  let quantum = null, spare = null, published = [usual], read = false, inside = null;
+
+  const answer = (req,res)=>{
     const send = body => res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(body));
     const path = req.url.split('?')[0];
     if (req.method!=='GET') return res.writeHead(405).end();
@@ -44,51 +68,71 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
       id_token_signing_alg_values_supported:published.map(key=>key.alg)
     });
     res.writeHead(404).end();
-  });
+  };
+  const server = createServer(answer);
   server.listen(port,'127.0.0.1');
   try { await once(server,'listening'); }
   catch (error) {
     if (error.code==='EADDRINUSE') throw Error('Port '+port+' is already in use. QuantumShift may already be running. Close it, or choose another port with --issuer-port.');
     throw error;
   }
-  const origin = 'http://127.0.0.1:'+server.address().port;
-  const settings = {issuer:origin, jwksUrl:origin+'/keys', audience, port:server.address().port};
+  const bound = server.address().port;
+  const settings = {issuer:null, jwksUrl:null, audience, port:bound};
+  async function serveTo(containers) {
+    // Open from the start, so that a container can read the keys before the first run.
+    const address = inside ? null : await bridge();
+    if (address) {
+      const second = createServer(answer).listen(bound,address);
+      try { await once(second,'listening'); inside = second; }
+      catch (error) { if (containers) throw Error('Port '+bound+' is already in use on Docker’s network. Choose another port with --issuer-port.',{cause:error}); }
+    }
+    settings.issuer = 'http://'+(containers ? containerHost : '127.0.0.1')+':'+bound;
+    settings.jwksUrl = settings.issuer+'/keys';
+  }
+  try { await serveTo(container); }
+  catch (error) { server.close(); throw error; }
 
   async function sign(key, {kid=key.kid, issued=now(), claims:more={}}={}) {
     const token = await new SignJWT({...extra, ...more}).setProtectedHeader({alg:key.alg, kid, typ})
-      .setIssuer(origin).setAudience(settings.audience).setSubject('quantumshift-test-user')
+      .setIssuer(settings.issuer).setAudience(settings.audience).setSubject(sub)
       .setIssuedAt(issued).setExpirationTime(issued+lifetime).sign(key.privateKey);
     return {token, alg:key.alg, kid, signature:Buffer.from(token.split('.')[2],'base64url').length};
   }
   async function login(kind) {
     switch (kind) {
-      case 'rsa': return sign(rsa);
+      case 'rsa': return sign(usual);
       case 'quantum': return sign(quantum);
-      // Only the new list holds this RSA key, so accepting it shows that the app uses that list.
+      // Only the new list holds this key, so accepting it shows that the app uses that list.
       case 'spare': return sign(spare);
-      case 'expired': return sign(rsa,{issued:now()-lifetime-600});
-      case 'fake': return sign(stranger,{kid:rsa.kid});
-      case 'unlisted': return sign(rsa,{kid:'rsa-'+randomBytes(3).toString('hex')});
+      case 'expired': return sign(usual,{issued:now()-lifetime-600});
+      case 'fake': return sign(stranger,{kid:usual.kid});
+      case 'unlisted': return sign(usual,{kid:prefix(signer)+'-'+randomBytes(3).toString('hex')});
       case 'padded': {
         // Base64 turns three bytes into four characters, so the added claim is three quarters of the gap.
-        const gap = (await sign(quantum)).token.length-(await sign(rsa,{claims:{pad:''}})).token.length;
-        return sign(rsa,{claims:{pad:'x'.repeat(Math.max(0,Math.round(gap*3/4)))}});
+        const gap = (await sign(quantum)).token.length-(await sign(usual,{claims:{pad:''}})).token.length;
+        return sign(usual,{claims:{pad:'x'.repeat(Math.max(0,Math.round(gap*3/4)))}});
       }
       default: throw Error('Unknown login kind');
     }
   }
   return {
     settings, login,
-    configure(next) { extra = checkClaims(next.claims); settings.audience = next.audience; typ = next.type; },
-    async begin(app) {
-      [quantum,spare] = await Promise.all([makeKey('ML-DSA-44','pq'),makeKey('RS256','spare')]);
-      reader = app; published = [rsa]; read = false;
+    get alg() { return signer; },
+    async configure(next) {
+      const claims = checkClaims(next.claims), pair = await pairFor(next.alg ?? 'RS256');
+      await serveTo(Boolean(next.container));
+      extra = claims; settings.audience = next.audience; typ = next.type; sub = next.subject || subject;
+      signer = next.alg ?? 'RS256'; [usual,stranger] = pair;
     },
-    publishNew() { published = [rsa,quantum,spare]; read = false; },
+    async begin(app) {
+      [quantum,spare] = await Promise.all([makeKey('ML-DSA-44','pq'),makeKey(signer,'spare')]);
+      reader = app; published = [usual]; read = false;
+    },
+    publishNew() { published = [usual,quantum,spare]; read = false; },
     // For the list as it is now, and for any list this app has fetched since the issuer started.
     wasRead:()=>read,
     wasEverRead:()=>readers.has(reader),
     names:()=>published.map(key=>key.kid),
-    async close() { server.close(); server.closeAllConnections(); }
+    async close() { for (const one of [server,inside]) { one?.close(); one?.closeAllConnections(); } }
   };
 }

@@ -22,8 +22,20 @@ function lookup(name, options, done) {
   if (options.all) done(null,list); else done(null,list[0].address,list[0].family);
 }
 
+// Where the app looks for the login. Most take a bearer header, many websites use a cookie.
+export function carrier({cookie, header}={}) {
+  if (cookie && header) throw Error('Choose a cookie or a header, not both.');
+  const name = cookie || header;
+  if (name && (name.length>100 || !/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name))) throw Error('The '+(cookie ? 'cookie' : 'header')+' name can only hold letters, digits and signs such as - and _.');
+  if (header && /^(host|connection|content-length|transfer-encoding|upgrade|expect|te|trailer|keep-alive|cookie)$/i.test(header)) throw Error('That header cannot carry a login.');
+  if (cookie) return {cookie};
+  // An app that names Authorization itself still expects the word Bearer.
+  return header && header.toLowerCase()!=='authorization' ? {header} : {};
+}
+const loginHeader = (token, {cookie, header}) => cookie ? {Cookie:cookie+'='+token} : header ? {[header]:token} : {Authorization:'Bearer '+token};
+
 // Resolves with the status only. The body is never read.
-export function send(target, token, {timeout=8000, signal}={}) {
+export function send(target, token, {timeout=8000, signal, carry={}}={}) {
   const started = performance.now();
   return new Promise(resolve=>{
     let over = false;
@@ -32,7 +44,7 @@ export function send(target, token, {timeout=8000, signal}={}) {
       method:'GET', agent:false, lookup, autoSelectFamily:true, maxHeaderSize:65536, signal,
       // A test copy often uses its own certificate. The connection cannot leave this computer.
       rejectUnauthorized:false,
-      headers:{Accept:'application/json', 'User-Agent':'QuantumShift', ...(token ? {Authorization:'Bearer '+token} : {})}
+      headers:{Accept:'application/json', 'User-Agent':'QuantumShift', ...(token ? loginHeader(token,carry) : {})}
     }, res=>finish({status:res.statusCode}));
     const timer = setTimeout(()=>finish({status:null, problem:'timeout'}), timeout);
     req.on('error', error=>finish({status:null, problem:error.code==='ECONNREFUSED' ? 'offline' : 'closed'}));

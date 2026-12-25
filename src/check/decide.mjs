@@ -8,6 +8,16 @@ export const logins = Object.freeze([
   {id:'fake', kind:'fake', name:'Fake login'}
 ]);
 
+// How apps sign logins today, with the size of one signature in bytes.
+export const signers = Object.freeze({RS256:256, RS384:256, RS512:256, PS256:256, ES256:64, ES384:96, EdDSA:64});
+export const isRsa = alg => /^[RP]S/.test(alg);
+// The texts say RSA. An app that signs in another way sees the name of its own kind instead.
+export const inWords = (text, alg='RS256') => isRsa(alg) ? text : text.replace(/\bRSA\b/g,alg);
+export const loginName = (id, alg) => inWords(logins.find(login=>login.id===id).name, alg);
+
+// Browsers drop a cookie when its name and value are longer than this together.
+export const cookieLimit = 4096;
+
 export function expectation(id, mode) {
   if (id==='expired' || id==='fake' || (id==='quantum' && mode==='rsa')) return 'refused';
   return id==='larger' ? 'same' : 'accepted';
@@ -23,6 +33,9 @@ export function meaning({status}) {
 
 export function judge(id, answer, mode, after) {
   const got = meaning(answer), expected = expectation(id, mode);
+  if (answer.mixed) return {meaning:'mixed', result:'fail'};
+  // The app never sees this login in real use, whatever it answered here.
+  if (answer.dropped && (id==='larger' || (id==='quantum' && mode==='both'))) return {meaning:'large', result:'fail'};
   if (id==='larger') {
     const same = got===meaning(after) && answer.status===after.status;
     if (same && (got==='accepted' || got==='refused')) return {meaning:got, result:'pass'};
@@ -34,6 +47,15 @@ export function judge(id, answer, mode, after) {
   // A refusal means nothing while the app also refuses good logins.
   if (expected==='refused' && meaning(after)!=='accepted') return {meaning:got, result:'unproven'};
   return {meaning:got, result:'pass'};
+}
+
+// One answer for an app with several processes. They must agree, because a person may reach any of them.
+export function together(answers) {
+  const kinds = new Map();
+  for (const answer of answers) { const got = meaning(answer); kinds.set(got,(kinds.get(got) ?? 0)+1); }
+  if (kinds.size===1) return answers.find(({status})=>status!==answers[0].status) ?? answers[0];
+  // The answer that differs from "accepted" explains the problem best.
+  return {...answers.find(answer=>meaning(answer)!=='accepted'), mixed:Object.fromEntries(kinds)};
 }
 
 export function verdict(checks) {

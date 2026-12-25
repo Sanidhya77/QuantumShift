@@ -1,6 +1,6 @@
 // One saved page with no scripts and no outside files. It never holds a login or a private key.
 import { explain } from './advice.mjs';
-import { logins } from './decide.mjs';
+import { inWords, loginName } from './decide.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g,char=>'&#'+char.charCodeAt(0)+';');
 const verdicts = {READY:'Ready',NOT_READY:'Not ready',NOT_PROVEN:'Not proven'};
@@ -9,7 +9,7 @@ const expected = {accepted:'Accepted',refused:'Refused',same:'Same answer as the
 
 export function reportPage(result) {
   const text = explain(result);
-  const rows = result.checks.map((check,i)=>`<tr><th scope="row">${escape(logins[i].name)}</th><td>${escape(check.alg ?? 'Not sent')}</td><td>${check.keys?.length ?? ''}</td><td>${expected[check.expected]}</td><td>${check.status ?? (check.reason ? 'Not sent' : 'No answer')}</td><td class="${check.result}">${results[check.result]}</td></tr>
+  const rows = result.checks.map((check,i)=>`<tr><th scope="row">${escape(loginName(check.id,result.alg))}</th><td>${escape(check.alg ?? 'Not sent')}</td><td>${check.keys?.length ?? ''}</td><td>${expected[check.expected]}</td><td>${check.mixed ? 'Mixed' : check.status ?? (check.reason ? 'Not sent' : 'No answer')}</td><td class="${check.result}">${results[check.result]}</td></tr>
 <tr class="why"><td colspan="6">${escape(text.checks[i].title)}. ${escape(text.checks[i].text)}</td></tr>`).join('\n');
   return `<!doctype html>
 <html lang="en">
@@ -31,7 +31,7 @@ small{color:#4a5464}
 <span class="verdict ${result.verdict}">${verdicts[result.verdict]}</span>
 <h1>${escape(text.headline)}</h1>
 <p>${escape(text.summary)}</p>
-<p><small>${escape(result.name)} · ${escape(result.path)} · ${escape(result.at.replace('T',' ').slice(0,16))} UTC · ${result.mode==='both' ? 'Should accept RSA and quantum-safe logins' : 'Should not accept quantum-safe logins yet'}</small></p>
+<p><small>${escape(result.name)} · ${escape(result.path)} · ${escape(result.at.replace('T',' ').slice(0,16))} UTC · ${result.mode==='both' ? inWords('Should accept RSA and quantum-safe logins',result.alg) : 'Should not accept quantum-safe logins yet'}</small></p>
 ${text.cause ? `<h2>Fix this first</h2>
 <p><b>Likely cause:</b> ${escape(text.cause)}</p>
 <ol>${text.steps.map(([title,more])=>`<li><b>${escape(title)}.</b> ${escape(more)}</li>`).join('')}</ol>` : ''}
@@ -43,7 +43,7 @@ ${text.cause ? `<h2>Fix this first</h2>
 ${rows}
 </tbody></table></div>
 <h2>What this covers</h2>
-<p>QuantumShift sent these test logins to one test copy on one computer.${text.cause ? ' The cause is a likely one, because the app’s answers cannot show what happened inside it.' : ''} This report does not cover other apps, other copies or your live system.</p>
+<p>QuantumShift sent these test logins to one test copy on one computer${result.carry?.cookie ? ', in a cookie' : ''}.${result.processes>1 ? ` It sent each one several times to reach the ${Number(result.processes)} processes, but it cannot prove that it reached every one.` : ''}${text.cause ? ' The cause is a likely one, because the app’s answers cannot show what happened inside it.' : ''} This report does not cover other apps, other copies or your live system.</p>
 </body>
 </html>
 `;

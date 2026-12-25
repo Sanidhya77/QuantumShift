@@ -1,23 +1,38 @@
 // Runs the setup steps and the six checks, and reports each event as it happens.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { send } from './target.mjs';
-import { expectation, judge, logins, meaning, verdict } from './decide.mjs';
+import { cookieLimit, expectation, judge, logins, meaning, together, verdict } from './decide.mjs';
 
 const round = started => Math.round(performance.now()-started);
 class Stopped extends Error {}
 
-export async function* checkApp({target, issuer, mode='both', wait={every:5000,limit:90000}, signal}) {
+// How often to ask, so that a run very likely reaches every process at least once: a miss is about 1 in 1,000
+// if the computer picks a process at random. Some choose less evenly, so this is a strong hint and not a proof.
+export const roundsFor = processes => processes>1 ? Math.ceil(processes*(Math.log(processes)+7)) : 1;
+// Even for one process, the first sign of the new list is confirmed. It finds copies nobody mentioned.
+const confirmations = 8, atOnce = 8;
+
+// carry says where the login goes, see target.mjs. restart is given when QuantumShift started the app itself.
+// It restarts the app and returns false if the app did not come back.
+export async function* checkApp({target, issuer, mode='both', carry={}, processes=1, restart, wait={every:5000,limit:90000}, signal}) {
   const started = performance.now();
   const at = new Date().toISOString();
   const path = target.pathname;
   const checks = [];
   // Milliseconds from publishing the new list until the app used it.
-  let usedAfter = null;
+  let usedAfter = null, restarted = false;
+  const rounds = roundsFor(processes), alg = issuer.alg;
   const event = (type,data) => ({type, at:round(started), ...data});
   const active = () => { if (signal?.aborted) throw new Stopped(); };
-  const ask = async token => { active(); const answer = await send(target, token, {signal}); active(); return answer; };
+  const ask = async token => { active(); const answer = await send(target, token, {signal, carry}); active(); return answer; };
+  // Sends one login several times on new connections and returns every answer.
+  const askTimes = async (token,times) => {
+    const answers = [];
+    while (answers.length<times) answers.push(...await Promise.all(Array.from({length:Math.min(atOnce,times-answers.length)},()=>ask(token))));
+    return answers;
+  };
   const pause = async () => { try { await sleep(wait.every, undefined, {signal}); } catch { throw new Stopped(); } };
-  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, verdict:outcome, setup, checks, usedAfter, ms:round(started), node:process.version}});
+  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, carry, processes, verdict:outcome, setup, checks, usedAfter, restarted, ms:round(started), node:process.version}});
   const failed = (code,status) => done('SETUP',{code, status:status ?? null});
 
   try {
@@ -60,23 +75,50 @@ export async function* checkApp({target, issuer, mode='both', wait={every:5000,l
       }
     });
     if (!hasFirstList) return yield failed('KEYS_NOT_READ',first.answer.status);
-    const signIn = await issuer.login('rsa');
-    const baseline = await ask(signIn.token);
+    // Each process reads the keys by itself, so some may need longer.
+    let baseline;
+    yield* until('first-list',async function*() {
+      baseline = together(await askTimes((await issuer.login('rsa')).token, rounds));
+      return !baseline.mixed;
+    });
+    if (baseline.mixed) return yield failed('MIXED',baseline.status);
     if (meaning(baseline)!=='accepted') return yield failed('LOGIN_REFUSED',baseline.status);
     yield event('setup',{step:'keys', status:baseline.status});
 
     // Fetching the new list is not enough: some apps fail to read it and carry on with the old one until they restart.
-    // The app has moved on when it accepts the spare RSA key, or when it no longer accepts the first one.
-    const movedOn = () => until('new-list',async function*() {
+    // The app has moved on when it accepts the spare key, or when it no longer accepts the first one.
+    let someOld = false;
+    // No answer, or one of these, usually means that the app is restarting.
+    const refuses = answer => meaning(answer)!=='accepted' && ![null,502,503,504].includes(answer.status);
+    const step = async function*() {
       const spare = await probe('spare');
       yield spare.event;
       if (!issuer.wasRead()) return false;
-      if (spare.accepted) return true;
+      if (spare.accepted) {
+        const all = await askTimes((await issuer.login('spare')).token, Math.max(confirmations,rounds));
+        someOld = all.some(refuses);
+        return all.every(answer=>meaning(answer)==='accepted');
+      }
       const usual = await probe('rsa');
       yield usual.event;
-      // No answer, or one of these, usually means that the app is restarting.
-      return !usual.accepted && ![null,502,503,504].includes(usual.answer.status);
-    });
+      if (!refuses(usual.answer)) return false;
+      const all = await askTimes((await issuer.login('rsa')).token, rounds);
+      someOld = all.some(answer=>meaning(answer)==='accepted');
+      return all.every(refuses);
+    };
+    async function* movedOn() {
+      if (!restart) return yield* until('new-list',step);
+      // A restart is the harder test: the app forgets the old list, as it will after an update or a crash.
+      restarted = true;
+      yield event('restart',{});
+      const back = await restart();
+      active();
+      yield event('restarted',{back});
+      // An app that read the new list and then stopped has failed, and there is nobody to wait for.
+      if (!back && issuer.wasRead()) return true;
+      if (!back) throw Error('Your app did not start again after QuantumShift stopped it. Its own output is above.');
+      return yield* until('new-list',step);
+    }
 
     let after, usesNewList = false;
     for (const {id,kind} of logins) {
@@ -85,21 +127,22 @@ export async function* checkApp({target, issuer, mode='both', wait={every:5000,l
         yield event('keys',{list:issuer.names()});
         const published = performance.now();
         usesNewList = yield* movedOn();
-        if (usesNewList) usedAfter = round(published);
+        if (usesNewList && !restarted) usedAfter = round(published);
       }
       const expected = expectation(id,mode);
       if (id!=='before' && !usesNewList) {
-        const check = {id, expected, status:null, meaning:null, result:'unproven', reason:issuer.wasRead() ? 'NOT_USED' : 'OLD_LIST'};
+        const check = {id, expected, status:null, meaning:null, result:'unproven', reason:someOld ? 'SOME_OLD' : issuer.wasRead() ? 'NOT_USED' : 'OLD_LIST'};
         checks.push(check); yield event('check',{check});
         continue;
       }
       const login = await issuer.login(kind);
       yield event('sent',{id, alg:login.alg, kid:login.kid, signature:login.signature, size:login.token.length});
-      const answer = await ask(login.token);
+      const answer = together(await askTimes(login.token, rounds));
+      if (carry.cookie && carry.cookie.length+login.token.length>cookieLimit) answer.dropped = true;
       if (id==='after') after = answer;
       const {meaning:got, result} = judge(id, answer, mode, after);
       const check = {id, expected, alg:login.alg, kid:login.kid, keys:issuer.names(), size:login.token.length,
-        status:answer.status, ...(answer.problem && {problem:answer.problem}), meaning:got, result, ms:answer.ms};
+        status:answer.status, ...(answer.problem && {problem:answer.problem}), ...(answer.mixed && {mixed:answer.mixed}), ...(answer.dropped && {dropped:true}), meaning:got, result, ms:answer.ms};
       checks.push(check); yield event('check',{check});
     }
     yield done(verdict(checks),null);

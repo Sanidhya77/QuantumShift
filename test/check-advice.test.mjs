@@ -20,7 +20,10 @@ test('the report leads with the most urgent failure', ()=>{
     [[200,200,null,null,401,401],'both','larger',/too big/],
     [[200,200,200,200,200,401],'both','expired',/accepts expired logins/],
     [[200,200,401,200,200,200],'both','fake',/accepts fake logins/],
-    [[200,200,200,200,401,401],'rsa','quantum',/already accepts/]
+    [[200,200,200,200,401,401],'rsa','quantum',/already accepts/],
+    // An error is not the same as letting someone in.
+    [[200,200,200,200,401,500],'both','fake',/fails on a login that it should refuse/],
+    [[200,null,null,null,null,null],'both','after',/makes the app fail/]
   ]) {
     const result = resultFor(statuses,mode), text = explain(result);
     assert.equal(result.verdict,'NOT_READY');
