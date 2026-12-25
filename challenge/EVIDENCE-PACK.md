@@ -15,8 +15,8 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 
 | Part | Tool, model and effort | Commits |
 |---|---|---|
-| Research, the login replay, the assistant, the dashboard, the offline test packages, the read-only MCP server and the evaluations | Codex · gpt-6.3-astra · high | 36, up to `74b7ada` |
-| The check for your own app, the site, the plan test and the library test | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | All after `74b7ada` |
+| Research, the login replay, the assistant, the dashboard, the offline test packages, the read-only MCP server and the evaluations | Codex · gpt-6.3-astra · high | 36, up to `a5eb3e0` |
+| The check for your own app, the site, the plan test and the library test | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | All after `a5eb3e0` |
 
 The Codex settings are not from memory. [A script](codex-usage.mjs) reads them from Codex's own session files, and [its output](codex-usage.json) lists the time, model, effort and commits of each of the 27 requests. It copies no prompts and no answers.
 
@@ -29,8 +29,8 @@ The first and last names are from the [challenge page](https://www.geeksforgeeks
 | Stage | What was done | Proof |
 |---|---|---|
 | Understand | Codex reviewed 15 papers and the open-source tools that exist | [Paper notes](../research/full-text-review.md), [existing tools](../research/open-source-opportunities.md) |
-| Plan | Codex fixed the expected results before the code that would be judged by them | [Build plan](../BUILD_PLAN.md), [frozen protocol](../evaluation/q8/PROTOCOL.md) at `05949fb` |
-| Design | The owner's rules and the proposed change are separate files, so a proposal can't edit its own exam | [Rollback plan](../research/rollback/plan.md), `74c34bc` |
+| Plan | Codex fixed the expected results before the code that would be judged by them | [Build plan](../BUILD_PLAN.md), [frozen protocol](../evaluation/q8/PROTOCOL.md) at `010302c` |
+| Design | The owner's rules and the proposed change are separate files, so a proposal can't edit its own exam | [Rollback plan](../research/rollback/plan.md), `391146c` |
 | Build | Codex replayed real logins over HTTP, then added the assistant and the dashboard | [Milestone 01](MILESTONE-01.md), [Milestone 02](MILESTONE-02.md) |
 | Test | 20 rollback plans scored against answers fixed in advance, 28 of 28 required refusals, and 58 plans for the assistant | [Milestone 07](MILESTONE-07.md), [08](MILESTONE-08.md), [10](MILESTONE-10.md) |
 | Debug and review | A delayed answer broke the first timing rule, and a hostile review found three false passes | [Milestone 05](MILESTONE-05.md), [Milestone 11](MILESTONE-11.md#the-mistake-this-milestone-made-and-corrected) |

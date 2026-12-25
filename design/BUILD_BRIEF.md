@@ -183,7 +183,7 @@ Before each step, write down the model and effort that Codex shows. The challeng
 
 ### Step 0. Catch up the evidence (24 December, light effort)
 
-> Read AGENTS.md, design/BUILD_BRIEF.md and challenge/EVIDENCE.md. Commit 74b7ada has no milestone note. Write challenge/MILESTONE-10.md from the commit, its results file and its tests only, and mark anything you cannot confirm as unknown. Run npm test and report the result. Check whether the 93-second figure in README.md still matches the current code, and correct it only if a test run shows a different value. Add a row to EVIDENCE.md that says the site design in design/ was made with Claude, not Codex.
+> Read AGENTS.md, design/BUILD_BRIEF.md and challenge/EVIDENCE.md. Commit a5eb3e0 has no milestone note. Write challenge/MILESTONE-10.md from the commit, its results file and its tests only, and mark anything you cannot confirm as unknown. Run npm test and report the result. Check whether the 93-second figure in README.md still matches the current code, and correct it only if a test run shows a different value. Add a row to EVIDENCE.md that says the site design in design/ was made with Claude, not Codex.
 
 ### Step 1. The engine and sample apps (24 to 27 December, high effort)
 

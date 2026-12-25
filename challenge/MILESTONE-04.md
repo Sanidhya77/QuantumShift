@@ -10,8 +10,8 @@ The owner asked for the next planned milestone, independent regression packaging
 
 | Commit | Work | Verification |
 |---|---|---|
-| `9a6d761` | Built a shared ZIP exporter for rollback and key retirement CLI reports. Included the Node test, direct replay command, dependency licenses, checksums and instructions. Kept JSON-only output free of filesystem writes. | Exported both demos into temporary directories, extracted each ZIP into another directory outside the checkout and disabled global module search. Both original tests failed for the expected reason. The retested plans passed. |
-| `e03cdbd` | Added downloads to both dashboard workflows. The local server reconstructs results from strict configuration inputs and checks both review IDs before returning a ZIP. | API tests compared the returned ZIP bytes with the packager output and checked changed IDs, extra fields and cross-origin requests. The Chromium flow downloaded both ZIPs, including a custom 90-second rollback review. |
+| `5194c34` | Built a shared ZIP exporter for rollback and key retirement CLI reports. Included the Node test, direct replay command, dependency licenses, checksums and instructions. Kept JSON-only output free of filesystem writes. | Exported both demos into temporary directories, extracted each ZIP into another directory outside the checkout and disabled global module search. Both original tests failed for the expected reason. The retested plans passed. |
+| `9c8dc13` | Added downloads to both dashboard workflows. The local server reconstructs results from strict configuration inputs and checks both review IDs before returning a ZIP. | API tests compared the returned ZIP bytes with the packager output and checked changed IDs, extra fields and cross-origin requests. The Chromium flow downloaded both ZIPs, including a custom 90-second rollback review. |
 
 ## Recorded demo runs
 

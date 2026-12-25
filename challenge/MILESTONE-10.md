@@ -8,9 +8,9 @@ Work done 21 December 2026 with Codex · Note written 23 December 2026 with Clau
 
 | Commit | Change |
 |---|---|
-| `3a7fe09` | Froze six new profiles, 16 labels, the [protocol](../evaluation/assistance/PROTOCOL.md) and a copy of the earlier assistant before the change |
-| `ed1c69e` | The [assistant](../src/suggest.mjs) calculates the time from the last denied fetch and retests it. The dashboard, CLI and read-only agent show the same preview |
-| `74b7ada` | Compared the earlier and new assistants on 58 plans and saved the [results](assistance-results.json) |
+| `27b8616` | Froze six new profiles, 16 labels, the [protocol](../evaluation/assistance/PROTOCOL.md) and a copy of the earlier assistant before the change |
+| `c540cb8` | The [assistant](../src/suggest.mjs) calculates the time from the last denied fetch and retests it. The dashboard, CLI and read-only agent show the same preview |
+| `a5eb3e0` | Compared the earlier and new assistants on 58 plans and saved the [results](assistance-results.json) |
 
 ## Results
 

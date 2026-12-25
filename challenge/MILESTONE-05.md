@@ -16,9 +16,9 @@ The owner asked Codex to reconfirm Q6 with actual elapsed time. The [prior trace
 
 | Commit | Codex work and decision |
 |---|---|
-| `77f8472` | Recorded the [extended protocol](../research/rollback/reconfirmation-plan.md) before the instrumented trials. The unchanged repeat had already started under the [original plan](../research/rollback/in-flight-plan.md) at `fb8cd44`. |
-| `f1bc2d3` | Retained the [unchanged repeat](../research/rollback/repeated-in-flight.json). Added [instrumentation](../research/rollback/observe.mjs) to distinguish response selection, server release, library installation and completion. Captured [instrumented trial 1](../research/rollback/observed-in-flight.json). |
-| `32776fe` | Ran the combined command with fresh keys, retained [instrumented trial 2](../research/rollback/observed-repeat.json), checked four histories against the [controlled worker](../src/worker.mjs) and added [five tests](../test/reconfirmation.test.mjs). |
+| `16db1ac` | Recorded the [extended protocol](../research/rollback/reconfirmation-plan.md) before the instrumented trials. The unchanged repeat had already started under the [original plan](../research/rollback/in-flight-plan.md) at `265a7bd`. |
+| `7a13770` | Retained the [unchanged repeat](../research/rollback/repeated-in-flight.json). Added [instrumentation](../research/rollback/observe.mjs) to distinguish response selection, server release, library installation and completion. Captured [instrumented trial 1](../research/rollback/observed-in-flight.json). |
+| `3e7e86d` | Ran the combined command with fresh keys, retained [instrumented trial 2](../research/rollback/observed-repeat.json), checked four histories against the [controlled worker](../src/worker.mjs) and added [five tests](../test/reconfirmation.test.mjs). |
 
 The full suite passed 32 of 32 tests. The separate original demo run passed its five tests included in that total. ML-DSA-44 returned REVIEW with exit 0. ML-DSA-65 remained BLOCKED with HTTP 431 and exit 2. Both live and recorded comparison commands returned REPRODUCED with exit 0. The tests also exercised incomplete traces, late delivery, clock disagreement and changed decisions.
 

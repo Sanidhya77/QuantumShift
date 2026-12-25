@@ -23,5 +23,5 @@ test('the evidence pack matches the record of Codex requests', async()=>{
   assert.equal(first.length,27);
   assert.equal(first.flatMap(({commits})=>commits).length,36);
   for (const {settings} of first) assert.deepEqual(settings,[{model:'gpt-6.3-astra',effort:'high'}]);
-  assert.match(pack,/gpt-6\.3-astra · high \| 36, up to `74b7ada`[^]*each of the 27 requests/);
+  assert.match(pack,/gpt-6\.3-astra · high \| 36, up to `a5eb3e0`[^]*each of the 27 requests/);
 });

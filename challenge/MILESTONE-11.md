@@ -37,7 +37,7 @@ HTTP answers with "accept both" chosen. The tests in [`test/check-app.test.mjs`]
 
 ## The mistake this milestone made and corrected
 
-The first version (`0488af2`) began the checks as soon as the app had **fetched** the new key list. A review of false passes then found three cases that wrongly gave Ready:
+The first version (`5dab52a`) began the checks as soon as the app had **fetched** the new key list. A review of false passes then found three cases that wrongly gave Ready:
 
 1. An app fetches the new list, fails to read it and quietly keeps the old one.
 2. The same app would break at its next restart, and the run never showed it.

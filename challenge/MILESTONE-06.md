@@ -8,8 +8,8 @@ The owner requested the two remaining research views. Codex used the project's s
 
 | Commit | Work and evidence |
 |---|---|
-| `5ec53ee` | Added the loopback [HTTP fixture](../src/request-size.mjs), [key comparisons](../src/key-identity.mjs), strict local API and four tests. Reproduced all 324 saved byte counts and HTTP outcomes. |
-| `e64576a` | Added two navigation entries, request profiles, path comparisons, the three snapshot cases and JSON downloads. The first small-screen review showed that scrolling could hide Close and Export. Kept both controls visible around the scrolling content and shortened the mobile table heading. |
+| `ec62c08` | Added the loopback [HTTP fixture](../src/request-size.mjs), [key comparisons](../src/key-identity.mjs), strict local API and four tests. Reproduced all 324 saved byte counts and HTTP outcomes. |
+| `3571a3e` | Added two navigation entries, request profiles, path comparisons, the three snapshot cases and JSON downloads. The first small-screen review showed that scrolling could hide Close and Export. Kept both controls visible around the scrolling content and shortened the mobile table heading. |
 
 ## Q3 · Where the request stopped
 
