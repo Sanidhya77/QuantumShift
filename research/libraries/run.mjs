@@ -2,26 +2,10 @@
 // Every check is a new process, as an app is after a restart. Install the libraries first, see README.md.
 //
 //   node research/libraries/run.mjs <folder with the installed libraries> > research/libraries/results.json
-import { execFile } from 'node:child_process';
-import { createServer } from 'node:http';
-import { once } from 'node:events';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
-import { SignJWT, exportJWK, generateKeyPair } from 'jose';
+import { resolve } from 'node:path';
+import { open, runners } from './measure.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url)), folder = resolve(process.argv[2] ?? 'tmp/libraries');
-const at = (edition,...path) => join(folder,edition,...path);
-const runners = {
-  node:{language:'JavaScript', run:()=>[process.execPath,join(here,'node/check.mjs')]},
-  python:{language:'Python', run:edition=>[at(edition,'python/bin/python'),join(here,'python/check.py')]},
-  go:{language:'Go', run:edition=>[at(edition,'go/check')]},
-  java:{language:'Java', run:edition=>['java','-cp',at(edition,'java/target/classes')+':'+at(edition,'java/lib/*'),'Check']},
-  ruby:{language:'Ruby', run:()=>['bundle','exec','ruby',join(here,'ruby/check.rb')]},
-  php:{language:'PHP', run:()=>['php',join(here,'php/check.php')]},
-  dotnet:{language:'C#', run:edition=>['dotnet',at(edition,'dotnet/out/check.dll')]},
-  rust:{language:'Rust', run:edition=>[at(edition,'rust/target/release/check')]}
-};
+const folder = resolve(process.argv[2] ?? 'tmp/libraries');
 // The versions are set in install.sh: the newest on 25 December 2026, and the newest two years earlier.
 const libraries = [
   ['node','jose','jose','6.3.1','5.9.6'], ['node','jwks-rsa','jsonwebtoken with jwks-rsa','9.0.3 with 4.1.0','9.0.2 with 3.1.0'], ['node','express-oauth2-jwt-bearer','express-oauth2-jwt-bearer','1.11.0','1.6.0'],
@@ -37,35 +21,8 @@ const libraries = [
   ['dotnet','identitymodel','Microsoft IdentityModel','8.26.0','8.3.0'], ['rust','jsonwebtoken','jsonwebtoken','12.0.0','9.3.0']
 ];
 
-async function keys() {
-  const make = async (alg,kid) => { const pair = await generateKeyPair(alg); return {...pair, alg, kid, jwk:{...await exportJWK(pair.publicKey), kid, alg, use:'sig'}}; };
-  return {rsa:await make('RS256','rsa-1'), other:await make('RS256','rsa-1'), quantum:await make('ML-DSA-44','pq-1')};
-}
-
 async function main() {
-  const {rsa,other,quantum} = await keys(), audience = 'my-app';
-  const lists = {before:[rsa], last:[rsa,quantum], first:[quantum,rsa]};
-  const server = createServer((req,res)=>{
-    const list = lists[req.url.split('/')[1]];
-    res.writeHead(list ? 200 : 404,{'Content-Type':'application/json'}).end(JSON.stringify({keys:(list ?? []).map(({jwk})=>jwk)}));
-  }).listen(0,'127.0.0.1');
-  await once(server,'listening');
-  const origin = 'http://127.0.0.1:'+server.address().port;
-  const login = (key,issuer) => new SignJWT({}).setProtectedHeader({alg:key.alg,kid:key.kid,typ:'JWT'}).setIssuer(issuer).setAudience(audience).setSubject('test-user').setIssuedAt().setExpirationTime('30m').sign(key.privateKey);
-  async function test(kind, id, edition, version, extra={}) {
-    const [command,...rest] = runners[kind].run(edition), cwd = at(edition,kind);
-    const check = async (list,key) => {
-      const issuer = origin+'/'+list, env = {...process.env, ...extra, LIBRARY:id, MODULES:cwd, JWKS_URL:issuer+'/keys', ISSUER:issuer, AUDIENCE:audience, TOKEN:await login(key,issuer)};
-      const {stdout} = await promisify(execFile)(command,rest,{env, cwd, timeout:60000}).catch(error=>({stdout:'BROKEN '+(error.stderr || error.message)}));
-      const text = stdout.trim().split('\n').at(-1);
-      return {accepted:text==='ACCEPTED', broken:!/^(ACCEPTED$|REFUSED )/.test(text), reason:text==='ACCEPTED' ? null : text.replace(/^(REFUSED|BROKEN) /,'').replaceAll(origin,'').slice(0,200)};
-    };
-    // Without a login that works before the change and a fake that never works, the other answers mean nothing.
-    const before = await check('before',rsa), fake = await check('last',other), last = await check('last',rsa), first = await check('first',rsa);
-    const valid = before.accepted && !fake.accepted && ![before,fake,last,first].some(({broken})=>broken);
-    const result = !valid ? 'NOT_PROVEN' : last.accepted && first.accepted ? 'KEEPS_WORKING' : last.accepted || first.accepted ? 'DEPENDS_ON_ORDER' : 'LOCKS_OUT';
-    return {version, result, newKeyLast:last.accepted, newKeyFirst:first.accepted, reason:valid ? last.reason ?? first.reason : before.reason ?? fake.reason ?? 'a fake login was accepted'};
-  }
+  const {test,close} = await open(folder);
   const only = process.env.ONLY?.split(','), results = [];
   for (const [kind,id,name,now,old] of libraries) {
     if (only && !only.includes(id)) continue;
@@ -75,7 +32,7 @@ async function main() {
   }
   const lenient = only && !only.includes('jwx') ? null : await test('go','jwx','now','3.5.2',{LENIENT:'1'});
   if (lenient) console.error(lenient.result.padEnd(17),'Go          jwx with WithStrictKeySetParsing(false)');
-  server.close();
+  close();
   console.log(JSON.stringify({version:1, date:new Date().toISOString().slice(0,10), newKey:'ML-DSA-44, kty AKP', login:'RS256', versions:{now:'newest on 2026-12-25', twoYearsOld:'newest on 2024-12-24'}, results, jwxWithStrictKeySetParsingOff:lenient},null,1));
 }
 await main();

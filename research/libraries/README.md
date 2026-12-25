@@ -36,9 +36,35 @@ The key list standard, [RFC 7517, section 5](https://www.rfc-editor.org/rfc/rfc7
 | C# | Microsoft IdentityModel | 8.3.0 | Kept working | 8.26.0 | Kept working |
 | Rust | jsonwebtoken | 9.3.0 | **Refused** | 12.0.0 | Kept working |
 
+## Which release fixed it?
+
+Eight libraries failed in December 2024 and work today. "Update" is only useful advice with a version number, so we tested every release in between, and PyJWT from 2.0.0. That is 137 releases, all on 25 December 2026. The results are in [releases.json](releases.json).
+
+| Library | Still fails | First that kept working | Every later release worked too |
+|---|---|---|---|
+| PyJWT | 2.4.0 | **2.5.0** | Yes |
+| joserfc | 1.7.4 | **1.7.5** | Yes |
+| jwcrypto | 1.5.8 | **1.5.9** | Yes |
+| go-jose 4 | 4.1.7 | **4.1.8** | Yes |
+| go-oidc 3 | 3.19.0 | **3.20.0** | Yes |
+| keyfunc 3 | 3.6.1, if the new key comes first | **3.6.2** | Yes |
+| Auth0 go-jwt-middleware 2 | 2.3.1 | **2.3.2** | Yes, for version 2 |
+| Auth0 go-jwt-middleware 3 | 3.4.0 | **3.4.1** | Yes |
+| ruby-jwt | 3.2.0 | **3.3.0** | Yes |
+| jsonwebtoken for Rust | 10.4.0 | **11.0.0** | Yes |
+
+Moving Auth0's middleware from 2.3.2 to 3.0.0 brings the fault back. go-oidc and keyfunc leave the key list to another module: go-oidc 3.15.0 kept working with go-jose 4.1.9, and keyfunc 3.6.1 with jwkset 0.13.0. Go projects can update only that module.
+
+```sh
+node research/libraries/releases.mjs tmp/releases > research/libraries/releases.json
+node cli.mjs scan path/to/your/project
+```
+
+The second command compares your own lock files with these results.
+
 ## What to do
 
-- **Update.** Eight of the 12 kept working after an update.
+- **Update** to the release in the table above, or a newer one. Eight of the 12 kept working after an update.
 - **Authlib:** move from `authlib.jose` to joserfc. Authlib itself says so when you import it.
 - **node-jose:** move to jose. The last release of node-jose is from February 2023.
 - **jwx 3:** call `jwk.Configure(jwk.WithStrictKeySetParsing(false))`. With it, version 3.5.2 kept working.

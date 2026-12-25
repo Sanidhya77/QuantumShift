@@ -21,7 +21,7 @@ install() { # folder, then one version for each library in the order below
   python3 -m venv "$to/python"
   "$to/python/bin/pip" install -q --disable-pip-version-check "pyjwt[crypto]==$pyjwt" "python-jose[cryptography]==$pythonjose" "authlib==$authlib" "joserfc==$joserfc" "jwcrypto==$jwcrypto"
 
-  cd "$to/go"; cp "$here/go/main.go" "$here/go/$(basename "$to")/changed.go" .
+  cd "$to/go"; cp "$here"/go/*.go "$here/go/$(basename "$to")"/*.go .
   [ -f go.mod ] || go mod init check 2>/dev/null
   go get "github.com/go-jose/go-jose/v4@v$gojose" "github.com/coreos/go-oidc/v3@v$oidc" "github.com/golang-jwt/jwt/v5@v$golang" "github.com/MicahParks/keyfunc/v3@v$keyfunc" "github.com/lestrrat-go/jwx/v${jwx%%.*}@v$jwx" "github.com/auth0/go-jwt-middleware/v${middleware%%.*}@v$middleware" 2>/dev/null
   go mod tidy 2>/dev/null; go build -o check .

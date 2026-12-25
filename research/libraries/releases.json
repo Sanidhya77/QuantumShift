@@ -1,0 +1,985 @@
+{
+ "version": 1,
+ "date": "2026-12-25",
+ "newKey": "ML-DSA-44, kty AKP",
+ "login": "RS256",
+ "libraries": {
+  "PyJWT": [
+   {
+    "version": "2.0.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "PyJWKError: Unable to find a algorithm for key: {'kty': 'AKP', 'alg': 'ML-DSA-44'"
+   },
+   {
+    "version": "2.0.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "PyJWKError: Unable to find a algorithm for key: {'kty': 'AKP', 'alg': 'ML-DSA-44'"
+   },
+   {
+    "version": "2.1.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "PyJWKError: Unable to find a algorithm for key: {'kty': 'AKP', 'alg': 'ML-DSA-44'"
+   },
+   {
+    "version": "2.2.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "PyJWKError: Unable to find a algorithm for key: {'kty': 'AKP', 'alg': 'ML-DSA-44'"
+   },
+   {
+    "version": "2.3.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "PyJWKError: Unable to find a algorithm for key: {'kty': 'AKP', 'alg': 'ML-DSA-44'"
+   },
+   {
+    "version": "2.4.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "PyJWKError: Unable to find a algorithm for key: {'kty': 'AKP', 'alg': 'ML-DSA-44'"
+   },
+   {
+    "version": "2.5.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "2.6.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "2.7.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "2.8.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "2.9.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "2.10.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "2.10.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ],
+  "joserfc": [
+   {
+    "version": "1.0.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "ValueError: Invalid key type: \"AKP\""
+   },
+   {
+    "version": "1.0.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "ValueError: Invalid key type: \"AKP\""
+   },
+   {
+    "version": "1.0.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "ValueError: Invalid key type: \"AKP\""
+   },
+   {
+    "version": "1.0.4",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "ValueError: Invalid key type: \"AKP\""
+   },
+   {
+    "version": "1.1.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.2.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.2.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.2.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.3.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.3.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.3.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.3.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.3.4",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.3.5",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.4.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.4.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.4.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.4.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.5.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.6.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.6.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.6.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.6.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.6.4",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.6.5",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.6.7",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.6.8",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.7.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.7.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.7.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.7.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.7.4",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidKeyTypeError: invalid_key_type: Invalid key type: 'AKP'"
+   },
+   {
+    "version": "1.7.5",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "1.7.6",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "1.7.7",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "1.8.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ],
+  "jwcrypto": [
+   {
+    "version": "1.5.6",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidJWKType: Unknown type \"AKP\", valid types are: ['EC', 'RSA', 'oct', 'OKP']"
+   },
+   {
+    "version": "1.5.7",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidJWKType: Unknown type \"AKP\", valid types are: ['EC', 'RSA', 'oct', 'OKP']"
+   },
+   {
+    "version": "1.5.8",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidJWKValue:"
+   },
+   {
+    "version": "1.5.9",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "1.6.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "1.6.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "1.6.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "1.6.3",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "1.6.4",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ],
+  "go-jose": [
+   {
+    "version": "4.0.4",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "4.0.5",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "4.1.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "4.1.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "4.1.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "4.1.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "4.1.4",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "4.1.5",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "4.1.6",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "4.1.7",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "4.1.8",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "4.1.9",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ],
+  "go-oidc": [
+   {
+    "version": "3.11.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "3.12.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "3.13.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "3.14.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "3.14.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "3.15.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "3.16.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "3.17.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "3.18.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "3.19.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unsupported key type/format"
+   },
+   {
+    "version": "3.20.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.21.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.22.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ],
+  "golang-jwt with keyfunc": [
+   {
+    "version": "3.3.5",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.3.6",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.3.7",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.3.8",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.3.9",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.3.10",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.3.11",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.4.0",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.5.0",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.6.0",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.6.1",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   },
+   {
+    "version": "3.6.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.7.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.8.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.8.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.8.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.9.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.9.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.9.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ],
+  "Auth0 go-jwt-middleware": [
+   {
+    "version": "2.2.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to deserialize token claims: error getting the keys from the key func: could not decode jwks: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "2.3.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to deserialize token claims: error getting the keys from the key func: could not decode jwks: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "2.3.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to deserialize token claims: error getting the keys from the key func: could not decode jwks: go-jose/go-jose: unknown json web key type 'AKP'"
+   },
+   {
+    "version": "2.3.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.0.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "error getting the keys from the key func: could not fetch JWKS: jwk.Parse: failed to unmarshal JWK set: failed to decode key #1 in \"keys\": invalid key type from JSON (AKP)"
+   },
+   {
+    "version": "3.1.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "error getting the keys from the key func: could not fetch JWKS: failed to parse JWKS: jwk.ParseReader: failed to parse reader: jwk.Parse: failed to unmarshal JWK set: failed to decode key #1 in \"keys\""
+   },
+   {
+    "version": "3.2.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "error getting the keys from the key func: could not fetch JWKS: failed to parse JWKS: jwk.ParseReader: failed to parse reader: jwk.Parse: failed to unmarshal JWK set: failed to decode key #1 in \"keys\""
+   },
+   {
+    "version": "3.3.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "error getting the keys from the key func: could not fetch JWKS: failed to parse JWKS: jwk.ParseReader: failed to parse reader: jwk.Parse: failed to unmarshal JWK set: failed to decode key #1 in \"keys\""
+   },
+   {
+    "version": "3.4.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "error getting the keys from the key func: could not fetch JWKS: failed to parse JWKS: jwk.ParseReader: failed to parse reader: jwk.Parse: failed to unmarshal JWK set: failed to decode key #1 in \"keys\""
+   },
+   {
+    "version": "3.4.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ],
+  "ruby-jwt": [
+   {
+    "version": "2.9.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "2.10.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "2.10.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "2.10.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "2.10.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "3.0.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "3.1.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "3.1.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "3.1.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "3.2.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   },
+   {
+    "version": "3.3.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.3.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.3.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.4.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "3.5.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ],
+  "jsonwebtoken": [
+   {
+    "version": "9.3.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "unknown variant `ML-DSA-44`, expected one of `HS256`, `HS384`, `HS512`, `ES256`, `ES384`, `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `EdDSA`, `RSA1_5`, `RSA-OAEP`, `RSA-OAEP-256` at line 1 "
+   },
+   {
+    "version": "9.3.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "unknown variant `ML-DSA-44`, expected one of `HS256`, `HS384`, `HS512`, `ES256`, `ES384`, `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `EdDSA`, `RSA1_5`, `RSA-OAEP`, `RSA-OAEP-256` at line 1 "
+   },
+   {
+    "version": "10.0.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "data did not match any variant of untagged enum AlgorithmParameters at line 1 column 2238"
+   },
+   {
+    "version": "10.1.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "data did not match any variant of untagged enum AlgorithmParameters at line 1 column 2238"
+   },
+   {
+    "version": "10.2.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "data did not match any variant of untagged enum AlgorithmParameters at line 1 column 2238"
+   },
+   {
+    "version": "10.3.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "data did not match any variant of untagged enum AlgorithmParameters at line 1 column 2238"
+   },
+   {
+    "version": "10.4.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "data did not match any variant of untagged enum AlgorithmParameters at line 1 column 2238"
+   },
+   {
+    "version": "11.0.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "11.1.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   {
+    "version": "12.0.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  ]
+ }
+}
