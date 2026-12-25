@@ -1,6 +1,6 @@
 # Milestone 06 · Request size and key identity
 
-19–21 December 2026 · Windows · Node 24.13.0 · jose 6.3.1 · Codex model and effort unknown
+19–21 December 2026 · Windows · Node 24.13.0 · jose 6.3.1 · Codex gpt-6.3-astra, effort high, [from Codex’s own records](codex-usage.json)
 
 [Dashboard instructions](../README.md#check-request-size-and-key-identity) · [Q3 screenshot](request-size.png) · [Q4 screenshot](key-identity.png) · [Compatibility tests](../test/compatibility.test.mjs)
 

@@ -1,0 +1,396 @@
+{
+ "version": 1,
+ "source": "Codex session files on the owner’s computer",
+ "copied": "Times, settings and counts only",
+ "requests": [
+  {
+   "start": "2026-12-17T09:51:58Z",
+   "end": "2026-12-17T09:53:00Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 4,
+   "commits": []
+  },
+  {
+   "start": "2026-12-17T09:56:13Z",
+   "end": "2026-12-17T10:00:25Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 23,
+   "commits": []
+  },
+  {
+   "start": "2026-12-17T10:04:59Z",
+   "end": "2026-12-17T10:05:08Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 0,
+   "commits": []
+  },
+  {
+   "start": "2026-12-17T10:07:15Z",
+   "end": "2026-12-17T10:08:16Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 3,
+   "commits": []
+  },
+  {
+   "start": "2026-12-17T10:11:20Z",
+   "end": "2026-12-17T10:14:57Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 21,
+   "commits": []
+  },
+  {
+   "start": "2026-12-17T10:43:43Z",
+   "end": "2026-12-17T10:46:59Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 24,
+   "commits": []
+  },
+  {
+   "start": "2026-12-17T11:13:41Z",
+   "end": "2026-12-17T11:20:38Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 23,
+   "commits": []
+  },
+  {
+   "start": "2026-12-17T11:27:38Z",
+   "end": "2026-12-17T11:33:35Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 20,
+   "commits": []
+  },
+  {
+   "start": "2026-12-17T11:35:38Z",
+   "end": null,
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 25,
+   "commits": []
+  },
+  {
+   "start": "2026-12-18T04:40:09Z",
+   "end": "2026-12-18T04:46:05Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 6,
+   "commits": []
+  },
+  {
+   "start": "2026-12-18T04:53:42Z",
+   "end": "2026-12-18T05:00:24Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 34,
+   "commits": []
+  },
+  {
+   "start": "2026-12-18T05:23:36Z",
+   "end": "2026-12-18T05:33:14Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 49,
+   "commits": []
+  },
+  {
+   "start": "2026-12-18T05:33:51Z",
+   "end": "2026-12-18T05:38:36Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 20,
+   "commits": []
+  },
+  {
+   "start": "2026-12-18T05:42:30Z",
+   "end": "2026-12-18T05:44:13Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 6,
+   "commits": []
+  },
+  {
+   "start": "2026-12-18T05:47:22Z",
+   "end": "2026-12-18T05:53:42Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 15,
+   "commits": []
+  },
+  {
+   "start": "2026-12-18T05:54:52Z",
+   "end": "2026-12-18T06:08:19Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 51,
+   "commits": [
+    "89ebc92",
+    "74c34bc",
+    "7625879",
+    "26aa88b",
+    "628aed1",
+    "933c331"
+   ]
+  },
+  {
+   "start": "2026-12-18T06:16:24Z",
+   "end": "2026-12-18T06:28:45Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 51,
+   "commits": [
+    "8588348"
+   ]
+  },
+  {
+   "start": "2026-12-19T06:17:03Z",
+   "end": "2026-12-19T06:28:58Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 54,
+   "commits": [
+    "f183951",
+    "30f11f1",
+    "8911bfe"
+   ]
+  },
+  {
+   "start": "2026-12-19T06:34:34Z",
+   "end": "2026-12-19T06:43:24Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 52,
+   "commits": [
+    "b8545a0",
+    "3754959",
+    "e8d1ff1",
+    "e63701e"
+   ]
+  },
+  {
+   "start": "2026-12-19T06:45:08Z",
+   "end": "2026-12-19T06:53:33Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 47,
+   "commits": [
+    "9a6d761",
+    "e03cdbd",
+    "fb8cd44"
+   ]
+  },
+  {
+   "start": "2026-12-19T07:00:15Z",
+   "end": "2026-12-19T07:09:25Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 48,
+   "commits": [
+    "77f8472",
+    "f1bc2d3",
+    "32776fe",
+    "a51285d"
+   ]
+  },
+  {
+   "start": "2026-12-19T07:11:35Z",
+   "end": "2026-12-19T07:18:07Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 33,
+   "commits": [
+    "5ec53ee"
+   ]
+  },
+  {
+   "start": "2026-12-21T05:41:02Z",
+   "end": "2026-12-21T05:43:36Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 13,
+   "commits": [
+    "e64576a",
+    "3c4c9cd"
+   ]
+  },
+  {
+   "start": "2026-12-21T05:43:49Z",
+   "end": "2026-12-21T05:52:59Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 52,
+   "commits": [
+    "05949fb",
+    "f68f523",
+    "6314312"
+   ]
+  },
+  {
+   "start": "2026-12-21T05:53:09Z",
+   "end": "2026-12-21T06:04:21Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 73,
+   "commits": [
+    "afd40d0",
+    "b7371de",
+    "54e7d19"
+   ]
+  },
+  {
+   "start": "2026-12-21T06:12:08Z",
+   "end": "2026-12-21T06:24:36Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 54,
+   "commits": [
+    "21a130a",
+    "df45d46",
+    "1f86f6e"
+   ]
+  },
+  {
+   "start": "2026-12-21T06:26:51Z",
+   "end": "2026-12-21T06:35:58Z",
+   "settings": [
+    {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    }
+   ],
+   "toolCalls": 49,
+   "commits": [
+    "3a7fe09",
+    "ed1c69e",
+    "74b7ada"
+   ]
+  }
+ ],
+ "otherCommits": [
+  "18dc2d2",
+  "7dba9b1",
+  "0488af2",
+  "bc79ba4",
+  "364f2b9",
+  "fd7cac8",
+  "521c818",
+  "f0e41a1",
+  "dbdf62f",
+  "6d41bbf",
+  "d3dd245",
+  "92c1b36",
+  "89bffc1",
+  "005fbdb",
+  "66ff655"
+ ]
+}

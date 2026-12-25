@@ -90,71 +90,71 @@ The test should bind each key to an explicitly permitted algorithm, issuer, audi
 
 ## Evidence from each paper
 
-Page references count from the first PDF page. Each link opens the local copy. Results below are the authors’ reports unless identified as a calculation or a proposal. The review combines a full-text search of all pages with close reading of relevant methods, results and limitations. I did not run the papers’ implementations or reproduce their statistical analyses.
+Page references count from the first PDF page. Each link opens the publisher's record. The review used local copies, which are not part of this repository. Results below are the authors’ reports unless identified as a calculation or a proposal. The review combines a full-text search of all pages with close reading of relevant methods, results and limitations. I did not run the papers’ implementations or reproduce their statistical analyses.
 
-### [01 · Sunera et al.](papers/01-Sunera-Secure-Enhanced-JWT.pdf) · End-to-end JWT framework
+### [01 · Sunera et al.](https://doi.org/10.1109/CCAI69603.2026.11642104) · End-to-end JWT framework
 
 **pp. 3–6, Tables II–V** — The four components handle signing, key publication, validation and revocation. The integrated run covered 200 HTTP requests across 50 iterations. A separate example changes a protected response from 200 to 401 after revocation. This gives us an observable negative control. The RSA and PQ systems differ in multiple components, so a latency difference cannot be assigned to the signature alone. Table II reports 67.64 ms overall versus 67.245 ms elsewhere on p. 5. Avoid treating either as a precise target.
 
-### [02 · Özetci & Demir](papers/02-Ozetci-JWT-Spring-Boot.pdf) · Spring Boot token benchmarks
+### [02 · Özetci & Demir](https://doi.org/10.1109/UBMK71847.2026.11745105) · Spring Boot token benchmarks
 
 **pp. 3–5, Tables II–IV** — JMH timings and JMeter throughput do not always rank algorithms the same. At 50 virtual users the reported verification throughput for RSA-2048 and ML-DSA-44 is 20,662 and 20,020 requests/s respectively. The client and server shared a host and the encoded payload was fixed at 78 bytes. Repeat tests at different payload sizes and across the actual HTTP hop. Cookie-limit discussion alone is not an observed browser failure.
 
-### [03 · Campbell](papers/03-Campbell-Agentic-Cryptographic-Debt.pdf) · Migration scoring and its own bugs
+### [03 · Campbell](https://doi.org/10.3390/computers15090625) · Migration scoring and its own bugs
 
 **pp. 11–14, 20, 28, 36–39** — The study evaluates two coding models across 56 runs in a bounded setting. The strongest evidence for us is the post-review working Go migration. Its six checks include issuance, published-key verification, negative cases and metadata. It exposed four checks that could reject correct work. A final PQ-only verifier correctly rejects RSA in that experiment. A transitional verifier might have to accept an unexpired RSA token. Test policy by phase and verify the test harness itself.
 
-### [04 · Sharma et al.](papers/04-Sharma-Dependency-Aware-Planning.pdf) · Dependency ordering
+### [04 · Sharma et al.](https://doi.org/10.1109/ICAISET66439.2026.11541993) · Dependency ordering
 
 **pp. 1, 3–6, Algorithm 1 and Tables VI–VII** — Across 90 synthetic runs, mean modeled failures fell from 1,016.1 under random order to 115.7 under the proposed order. The risk-only comparison against optimized ordering has a corrected p-value of 0.075. The majority threshold, cycle handling and inconsistent description of direction limit its use to a comparison strategy. Model publishing, verification and signing as separate changes.
 
-### [05 · Ahmed](papers/05-Ahmed-Legacy-Microservices-Rollback.pdf) · Microservice rollback
+### [05 · Ahmed](https://doi.org/10.1109/INSECT68872.2026.11663812) · Microservice rollback
 
 **pp. 3–6, Tables I–III** — The proposed sidecar tracks errors and resource budgets, then reverts the cryptographic configuration after instability. Tables cover overhead, utilization and scalability. The text discusses recovery, but Table II lists resource utilization and does not show per-token recovery. The reported anomaly improvement cannot establish session continuity. Test a low-volume endpoint separately even if global metrics stay healthy.
 
-### [06 · Das](papers/06-Das-CryptoLineage-PQ.pdf) · Evidence requirements for a migration plan
+### [06 · Das](https://doi.org/10.1109/ICOSICS70095.2026.11746759) · Evidence requirements for a migration plan
 
 **pp. 3–6, Table IV** — The scheduler requires inventory, compatibility, rollback, fallback, observability and approval. For 5,000 synthetic assets, the stricter approach leaves 50.73% modeled exposure versus 48.09% for repaired weighting, while scoring higher on readiness. The benchmark assigns evidence availability. A replay can supply evidence for a specific connection. It cannot approve an organization’s change.
 
-### [07 · Fabrizio et al.](papers/07-Fabrizio-Federated-Identity.pdf) · University identity federation
+### [07 · Fabrizio et al.](https://doi.org/10.23919/TMA66427.2025.11097002) · University identity federation
 
 **pp. 4–9** — The authors combine 25 days of SURFconext records covering about 106 million requests with operation-level timing to estimate load at a shared hub. This anchors the campus example in a real architecture. They explicitly leave network transport for future work. Use a shared issuer and two applications with different traffic patterns. Avoid claiming that a local fixture recreates their production traffic.
 
-### [08 · Alwash et al.](papers/08-Alwash-PQReach-OT.pdf) · Safety of the recovery path
+### [08 · Alwash et al.](https://doi.org/10.3390/electronics15184338) · Safety of the recovery path
 
 **pp. 29–32, Table 7** — Across 570 designed cases, both the strongest reactive comparison and PQReach-OT avoided unauthorized authority. The distinction is advance detection of 510 unsafe recovery cases and selection of alternatives in 390 applicable cases. A missing recovery state changed the coverage result. Apply the idea to stale verifier configurations and show which paths were never exercised. Those case counts do not estimate production risk.
 
-### [09 · Dissanayake et al.](papers/09-Dissanayake-Web-Authentication-Review.pdf) · Web authentication review
+### [09 · Dissanayake et al.](https://doi.org/10.1109/ISDFS69419.2026.11459000) · Web authentication review
 
 **pp. 1, 3–5** — The review retained 38 studies from 110 records, covering literature through December 2025. It discusses key-set growth, caching, backward compatibility and missing federation rollback tests. Use it to identify questions. Its timing predates RFC 9964, so check standards and current implementation support separately.
 
-### [10 · Mittal & Gupta](papers/10-Mittal-Digital-Twin-Simulation.pdf) · Planning with a digital twin
+### [10 · Mittal & Gupta](https://doi.org/10.1109/MCNA69896.2026.11574227) · Planning with a digital twin
 
 **pp. 3–6** — The model separates urgency from deployment difficulty, including parser constraints, sizes and maintenance windows. It proposes recalibrating rankings with pilot measurements. Its sensitivity analysis measures ranking stability. A useful pilot result would be the difference between the predicted and measured first failure.
 
-### [11 · Gupta & Mittal](papers/11-Gupta-AI-Crypto-Agility.pdf) · Automation and release decisions
+### [11 · Gupta & Mittal](https://doi.org/10.1109/MCNA69896.2026.11574236) · Automation and release decisions
 
 **pp. 3–6** — Worked examples separate evidence extraction from approval. A blocked change can be missing a demonstrated rollback even when the proposed algorithm fits. The paper specifies local deployment and a bounded role for AI, without a production performance evaluation. Keep pass/fail logic deterministic. Explanations can be optional.
 
-### [12 · Dumitraş & Narasimhan](papers/12-Dumitras-Why-Upgrades-Fail.pdf) · Mixed-version failures
+### [12 · Dumitraş & Narasimhan](https://doi.org/10.1007/978-3-642-10445-9_18) · Mixed-version failures
 
 **pp. 13–19** — The RUBiS experiments inject upgrade faults and distinguish successful application work from simple HTTP availability. Imago isolates versions to avoid mixed states. A token issued before a change can still reach the new environment even if servers are isolated. Carry test credentials across that boundary and inspect the authorization result.
 
-### [13 · Mondal et al.](papers/13-Mondal-Smart-Grid-Digital-Twin.pdf) · Simulation and rollback rehearsal
+### [13 · Mondal et al.](https://doi.org/10.26782/jmcms.2026.09.00002) · Simulation and rollback rehearsal
 
 **pp. 18–22** — The smart-grid study explicitly replays rollback before live changes. The authors also show that public device cycle counts imply roughly 32.9 ms for signing alone, undermining a much shorter emulated timing. Some fault checks were constructed around the simulated events. The transferable lesson is to challenge predictions with independent measurements and avoid reporting simulated detection rates as field performance.
 
-### [14 · Schardong et al.](papers/14-Schardong-Post-Quantum-Electronic-Identity.pdf) · OpenID Connect across layers
+### [14 · Schardong et al.](https://doi.org/10.1007/978-3-031-20974-1_20) · OpenID Connect across layers
 
 **pp. 12–18** — Their Python and Docker setup follows a 22-request exchange with two key-set fetches and eight JWT occurrences. The second fetch accounts for possible rotation. It does not demonstrate independent caches converging on different schedules. The experiment also varies network latency. Reuse the request sequence, with current libraries and separate timings for key retrieval, verification and HTTP transport.
 
-### [15 · Sim et al.](papers/15-Sim-Zero-Downtime-TLS-Migration-preprint.pdf) · Staged TLS migration, preprint
+### [15 · Sim et al.](https://doi.org/10.1007/978-981-95-8034-7_7) · Staged TLS migration, preprint
 
 **pp. 9–14, 16–19** — Routing policies and hot reload preserve existing connections while changing how new connections are handled. The paper reports 200 repeated handshake measurements per configuration. A bearer token can be reused on a different connection, so these timings cannot establish token continuity. Borrow the staged transition diagram and explicitly test reconnection with an older token.
 
 ## Limits and next decision
 
-This is a targeted engineering review of the supplied shortlist. Selection followed the earlier [Scopus screening](scopus/download-checklist.md). It cannot establish that no other product exists, certify a deployment, or establish demand. The primary audience to test is a developer who controls both an issuer and a consuming API. Teams using managed sign-in may have no ability to change algorithm or cache settings.
+This is a targeted engineering review of the supplied shortlist. Selection followed the earlier Scopus screening, which is not part of this repository. It cannot establish that no other product exists, certify a deployment, or establish demand. The primary audience to test is a developer who controls both an issuer and a consuming API. Teams using managed sign-in may have no ability to change algorithm or cache settings.
 
 Before a public release, keep licensed paper files private and publish original analysis and DOI links. The shortlist records the source of each copy.
 

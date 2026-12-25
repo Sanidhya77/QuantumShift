@@ -9,6 +9,7 @@ import { edge, madeUp, reach, signer } from './pictures.mjs';
 import { film } from './film.mjs';
 import { flood, word } from './squares.mjs';
 import { follow, story } from './story.mjs';
+import * as libraries from './libraries.mjs';
 
 const yes = true, no = false;
 const stages = [
@@ -141,6 +142,7 @@ export function open() {
   word(fix, 'Fix', { color: ground, ground: COL.pq, get: () => half(fix), crumble: () => up(fix) > 0.97 ? 0 : 1 });
   word(change, 'Switch', { color: COL.pq, from: COL.rsa, get: () => half(change), turned: () => clamp((up(change) - 0.6) / 0.4) });
   word($('#sign'), 'QuantumShift', { color: COL.pq, cell: 30, get: () => { const box = $('#sign').getBoundingClientRect(); return box.top < innerHeight - box.height * 0.35 ? 1 : 0; } });
+  libraries.open();
   field($('#home-field'), 'two');
   keys = blocks($('#home-keys'), [rsaBlock(rsaBytes, 0.2, 1, 0), pqBlock(pqBytes, 0.7, 1, 0)]);
   small = cards.map(({ canvas, kind }) => madeUp(canvas, kind, () => stage));

@@ -2,7 +2,7 @@
 
 18 December 2026 · Windows · Node 24.13.0 · npm 11.6.2 · jose 6.3.1
 
-The owner asked Codex to start building the combined verifier and migration assistant, keep a local Git history and document challenge evidence. The exact model and reasoning-effort settings were unavailable. This log records actions, decisions and results. No migration was approved or deployed.
+The owner asked Codex to start building the combined verifier and migration assistant, keep a local Git history and document challenge evidence. The exact model and reasoning-effort settings were unavailable when this was written. On 25 December both were read from [Codex’s own records](codex-usage.json): gpt-6.3-astra, effort high. This log records actions, decisions and results. No migration was approved or deployed.
 
 ## Work performed with Codex
 

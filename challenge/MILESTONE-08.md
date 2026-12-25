@@ -6,7 +6,7 @@
 
 ## What changed
 
-The user asked Codex to implement Q7, preserve local Git history and document the challenge work. The model setting and reasoning effort were unrecorded. Starting at `6314312`, Codex reviewed the existing checks, implemented the shared policy checker and added the evaluation in `afd40d0`. Commit `b7371de` exposes the results and adds integration assertions.
+The user asked Codex to implement Q7, preserve local Git history and document the challenge work. The model setting and reasoning effort were unrecorded when this was written. On 25 December both were read from [Codex’s own records](codex-usage.json): gpt-6.3-astra, effort high. Starting at `6314312`, Codex reviewed the existing checks, implemented the shared policy checker and added the evaluation in `afd40d0`. Commit `b7371de` exposes the results and adds integration assertions.
 
 - The earlier rollback gate counted warm histories and total rows. Replacing one consumer with a duplicate could preserve both counts. Each required observation now has a request identity that includes time, cohort and fetch history for rollback, or issuance time and control status for retirement. The independent expectation wins over any supplied by an observation.
 - Issuer and audience share a JOSE rejection code. Both [rollback](../src/worker.mjs) and [retirement](../src/retirement-replay.mjs) record the symbolic failed claim. Each valid acceptance requires a matching synthetic identity. A wrong reason or an HTTP 431 refusal fails the check. Missing evidence prevents READY. Observed violations still take precedence over incomplete coverage.

@@ -175,6 +175,20 @@ try {
     assert.equal(new Set(tops).size,1);
   });
 
+  await visit('the libraries that broke fall, and each one says what to do',{},async(page,$)=>{
+    await page.goto(site.origin+'/#/libraries');
+    const states = async() => { const words = await $('.lib .state').allInnerTexts(); return ['Works','Refused','Depends'].map(word=>words.filter(text=>text.trim()===word).length); };
+    await $('.lib').first().waitFor();
+    assert.deepEqual(await states(),[15,10,2]);
+    assert.ok(await $('#libraries h2').evaluate(node=>{ const {top} = node.getBoundingClientRect(); return top>=0 && top<innerHeight; }));
+    await $('#lib-versions button').nth(1).click();
+    assert.deepEqual(await states(),[23,3,1]);
+    await $('.lib').filter({hasText:'ruby-jwt'}).focus();
+    await page.keyboard.press('Enter');
+    assert.match(await $('#lib-detail').innerText(),/ruby-jwt[^]*2\.9\.3 refused[^]*3\.5\.0 skipped[^]*Update it/);
+    if (pictures) { await page.waitForTimeout(2000); await $('#libraries').screenshot({path:pictures+'/libraries.png'}); }
+  });
+
   await visit('setup problems and a wrong form say what to do',{},async(page,$)=>{
     const app = await both.start({port:0,jwksUrl,issuer,audience:'another-app'});
     await page.goto(site.origin+'/#/check');

@@ -1,6 +1,6 @@
 # Milestone 05 · Can delayed key delivery change the rollback decision?
 
-19 December 2026 · Windows · Node 24.13.0 · jose 6.3.1 · Codex model and reasoning effort unknown
+19 December 2026 · Windows · Node 24.13.0 · jose 6.3.1 · Codex gpt-6.3-astra, effort high, [from Codex’s own records](codex-usage.json)
 
 **Yes, in this fixture.** A resolver that received a delayed public key response rejected the new backup signer at 90 s. The same token succeeded at 94 s. A separate delayed resolver first tested at 93 s accepted a newly signed session in both instrumented trials.
 

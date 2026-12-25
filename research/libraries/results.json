@@ -1,0 +1,505 @@
+{
+ "version": 1,
+ "date": "2026-12-25",
+ "newKey": "ML-DSA-44, kty AKP",
+ "login": "RS256",
+ "versions": {
+  "now": "newest on 2026-12-25",
+  "twoYearsOld": "newest on 2024-12-24"
+ },
+ "results": [
+  {
+   "name": "jose",
+   "language": "JavaScript",
+   "now": {
+    "version": "6.3.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "5.9.6",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "jsonwebtoken with jwks-rsa",
+   "language": "JavaScript",
+   "now": {
+    "version": "9.0.3 with 4.1.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "9.0.2 with 3.1.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "express-oauth2-jwt-bearer",
+   "language": "JavaScript",
+   "now": {
+    "version": "1.11.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "1.6.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "fast-jwt with get-jwks",
+   "language": "JavaScript",
+   "now": {
+    "version": "6.3.8 with 11.0.3",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "5.0.2 with 11.0.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "aws-jwt-verify",
+   "language": "JavaScript",
+   "now": {
+    "version": "5.2.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "4.0.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "node-jose",
+   "language": "JavaScript",
+   "now": {
+    "version": "2.2.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "Error: unsupported key type"
+   },
+   "twoYearsOld": {
+    "version": "2.2.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "Error: unsupported key type"
+   }
+  },
+  {
+   "name": "PyJWT",
+   "language": "Python",
+   "now": {
+    "version": "2.15.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "2.10.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "python-jose",
+   "language": "Python",
+   "now": {
+    "version": "3.5.0",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "JWKError: Incorrect key type. Expected: 'RSA', Received: AKP"
+   },
+   "twoYearsOld": {
+    "version": "3.3.0",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "JWKError: Incorrect key type. Expected: 'RSA', Received: AKP"
+   }
+  },
+  {
+   "name": "Authlib, its authlib.jose module",
+   "language": "Python",
+   "now": {
+    "version": "1.10.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "KeyError: 'AKP'"
+   },
+   "twoYearsOld": {
+    "version": "1.4.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "KeyError: 'AKP'"
+   }
+  },
+  {
+   "name": "joserfc",
+   "language": "Python",
+   "now": {
+    "version": "1.8.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "1.0.1",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "ValueError: Invalid key type: \"AKP\""
+   }
+  },
+  {
+   "name": "jwcrypto",
+   "language": "Python",
+   "now": {
+    "version": "1.6.4",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "1.5.6",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "InvalidJWKType: Unknown type \"AKP\", valid types are: ['EC', 'RSA', 'oct', 'OKP']"
+   }
+  },
+  {
+   "name": "go-jose",
+   "language": "Go",
+   "now": {
+    "version": "4.1.9",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "4.0.4",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "go-jose/go-jose: unknown json web key type 'AKP'"
+   }
+  },
+  {
+   "name": "go-oidc",
+   "language": "Go",
+   "now": {
+    "version": "3.22.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "3.11.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to verify signature: fetching keys oidc: failed to decode keys: got Content-Type = application/json, but could not unmarshal as JSON: go-jose/go-jose: unknown json web key type 'AKP' {\"keys\":[{"
+   }
+  },
+  {
+   "name": "golang-jwt with keyfunc",
+   "language": "Go",
+   "now": {
+    "version": "5.4.0 with 3.9.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "5.2.1 with 3.3.5",
+    "result": "DEPENDS_ON_ORDER",
+    "newKeyLast": true,
+    "newKeyFirst": false,
+    "reason": "token is unverifiable: error while executing keyfunc: key not found \"rsa-1\" failed keyfunc: could not read JWK from storage"
+   }
+  },
+  {
+   "name": "jwx",
+   "language": "Go",
+   "now": {
+    "version": "3.5.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "jwk.Parse: failed to unmarshal JWK set: failed to decode key #1 in \"keys\": jwk.ParseKey: invalid key type from JSON (AKP)"
+   },
+   "twoYearsOld": {
+    "version": "2.1.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to unmarshal JWK set: failed to decode key #1 in \"keys\": invalid key type from JSON (AKP)"
+   }
+  },
+  {
+   "name": "Auth0 go-jwt-middleware",
+   "language": "Go",
+   "now": {
+    "version": "3.4.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "2.2.2",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "failed to deserialize token claims: error getting the keys from the key func: could not decode jwks: go-jose/go-jose: unknown json web key type 'AKP'"
+   }
+  },
+  {
+   "name": "Nimbus JOSE+JWT",
+   "language": "Java",
+   "now": {
+    "version": "10.11.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "9.48",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "Spring Security",
+   "language": "Java",
+   "now": {
+    "version": "7.2.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "6.4.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "jose4j",
+   "language": "Java",
+   "now": {
+    "version": "0.9.7",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "0.9.6",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "Auth0 java-jwt with jwks-rsa",
+   "language": "Java",
+   "now": {
+    "version": "4.6.2 with 0.24.3",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "4.4.0 with 0.22.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "JJWT",
+   "language": "Java",
+   "now": {
+    "version": "0.13.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "0.12.6",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "ruby-jwt",
+   "language": "Ruby",
+   "now": {
+    "version": "3.5.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "2.9.3",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "JWT::JWKError: Key type AKP not supported"
+   }
+  },
+  {
+   "name": "json-jwt",
+   "language": "Ruby",
+   "now": {
+    "version": "1.17.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "1.16.7",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "Firebase PHP-JWT",
+   "language": "PHP",
+   "now": {
+    "version": "7.3.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "6.10.2",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "web-token JWT",
+   "language": "PHP",
+   "now": {
+    "version": "4.4.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "4.0.1",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "Microsoft IdentityModel",
+   "language": "C#",
+   "now": {
+    "version": "8.26.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "8.3.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   }
+  },
+  {
+   "name": "jsonwebtoken",
+   "language": "Rust",
+   "now": {
+    "version": "12.0.0",
+    "result": "KEEPS_WORKING",
+    "newKeyLast": true,
+    "newKeyFirst": true,
+    "reason": null
+   },
+   "twoYearsOld": {
+    "version": "9.3.0",
+    "result": "LOCKS_OUT",
+    "newKeyLast": false,
+    "newKeyFirst": false,
+    "reason": "unknown variant `ML-DSA-44`, expected one of `HS256`, `HS384`, `HS512`, `ES256`, `ES384`, `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `EdDSA`, `RSA1_5`, `RSA-OAEP`, `RSA-OAEP-256` at line 1 "
+   }
+  }
+ ],
+ "jwxWithStrictKeySetParsingOff": {
+  "version": "3.5.2",
+  "result": "KEEPS_WORKING",
+  "newKeyLast": true,
+  "newKeyFirst": true,
+  "reason": null
+ }
+}

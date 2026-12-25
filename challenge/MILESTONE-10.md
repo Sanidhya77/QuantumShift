@@ -32,5 +32,5 @@ The saved suite log shows 57 of 57 tests passing on Windows. The suite was run a
 
 - Codex wrote the labels and knew the design, so this is an internal check, not independent evidence.
 - The result covers one reference schedule in whole seconds. It is not a general waiting rule.
-- The model, the effort setting and the owner's exact request were not recorded. They are **unknown**.
+- The owner's exact request was not recorded. It is **unknown**. The model and effort were unknown too, until they were read from [Codex’s own records](codex-usage.json) on 25 December: gpt-6.3-astra, effort high.
 - [The dashboard picture](dashboard.png) and Milestones 1 to 9 still show 93 s, which was the correct result at that time.

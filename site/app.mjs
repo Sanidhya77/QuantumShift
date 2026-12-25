@@ -12,6 +12,7 @@ import * as plan from './switch.mjs';
 const screens = {
   home: ['home', home, 'QuantumShift'], check: ['check', check, 'Check your app'], fix: ['fix', fix, 'Report'],
   sample: ['fix', fix, 'Sample report'], switch: ['switch', plan, 'Plan a switch'],
+  libraries: ['home', home, 'QuantumShift'],
   // A shortcut from the story: opens Check and starts the sample that hides the lockout.
   lockout: ['check', check, 'Check your app']
 };
@@ -28,10 +29,10 @@ async function show(route, focus) {
     else step.removeAttribute('aria-current');
   }
   if (before) screens[before][1].close?.();
-  const main = $('main[data-view="' + view + '"]'), place = route === 'home' && location.hash.length > 1 && !location.hash.startsWith('#/') && document.getElementById(location.hash.slice(1));
-  if (place) place.scrollIntoView();
+  const main = $('main[data-view="' + view + '"]'), place = route === 'libraries' ? $('#libraries') : route === 'home' && location.hash.length > 1 && !location.hash.startsWith('#/') && document.getElementById(location.hash.slice(1));
+  if (place) place.scrollIntoView({ behavior: 'instant' });
   else scrollTo({ top: 0, behavior: 'instant' });
-  if (focus) $('h1', main).focus({ preventScroll: true });
+  if (focus) $(route === 'libraries' ? '#libraries h2' : 'h1', main).focus({ preventScroll: true });
   const opened = screen.open(route);
   unveil();
   unveil = reveal(main);

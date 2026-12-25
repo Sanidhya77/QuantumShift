@@ -1,6 +1,6 @@
 # Milestone 03 · When can the outgoing signer retire?
 
-19 December 2026 · Windows · Node 24.13.0 · jose 6.3.1 · Codex model and reasoning effort unknown
+19 December 2026 · Windows · Node 24.13.0 · jose 6.3.1 · Codex gpt-6.3-astra, effort high, [from Codex’s own records](codex-usage.json)
 
 [Run locally](../README.md#check-key-retirement) · [Screenshot](retirement.png) · [Measured results](retirement-results.json) · [Comparison script](retirement-matrix.mjs)
 

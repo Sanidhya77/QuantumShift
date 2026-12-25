@@ -1,6 +1,6 @@
 # Milestone 02 · A local dashboard for rollback reviews
 
-19 December 2026 · Windows · Node 24.13.0 · Codex model and effort settings unknown
+19 December 2026 · Windows · Node 24.13.0 · Codex gpt-6.3-astra, effort high, [from Codex’s own records](codex-usage.json)
 
 [Dashboard screenshot](dashboard.png) · [Launch instructions](../README.md#open-the-local-dashboard) · [Browser check](dashboard.browser.mjs)
 

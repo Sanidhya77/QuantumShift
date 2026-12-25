@@ -98,7 +98,7 @@ function render(data, sample) {
   $('#first').hidden = !text.cause;
   $('#cause').textContent = text.cause ?? '';
   $('#fix-steps').replaceChildren(...text.steps.map(([title, more], i) => {
-    const bar = el('i'), step = el('div', '', el('div', 'step-no', bar, el('b', '', String(i + 1))), el('h3', '', title), el('p', 'soft', more));
+    const bar = el('i'), step = el('div', '', el('div', 'step-no', bar, el('b', '', String(i + 1))), el('h3', '', title), el('p', 'soft', more), text.focus === 'after' && more.startsWith('Or use one') ? link('See which libraries kept working', '#/libraries') : null);
     step.dataset.r = i * 2 + 1;
     bar.dataset.x = i * 4 + 4;
     return step;
