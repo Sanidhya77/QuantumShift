@@ -12,7 +12,7 @@ node challenge/codex-usage.mjs > challenge/codex-usage.json
 
 *Reason: the steps are fixed and the result is a pass or a fail.*
 
-> Read AGENTS.md. On this Windows computer run npm ci --ignore-scripts, npm test, npm run rollback and npm start. Open the printed address and run both sample apps on the Check screen. Do not change code. Write challenge/MILESTONE-16.md with the Node version, the number of tests, every failure with its message, and what you did not test. Add a row to challenge/EVIDENCE.md with your model and effort. Commit.
+> Read AGENTS.md. On this Windows computer run npm ci --ignore-scripts, npm test, npm run rollback and npm start. Open the printed address and run both sample apps on the Check screen. If Docker Desktop is installed, also run node cli.mjs check-app with --container, --start and --stop on examples/apps/both.mjs in a node:24-slim container, as challenge/MILESTONE-16.md shows. Do not change code. Write challenge/MILESTONE-17.md with the Node version, the number of tests, every failure with its message, and what you did not test. Add a row to challenge/EVIDENCE.md with your model and effort. Commit.
 
 If something fails, fix it in a new chat with medium effort.
 
@@ -20,7 +20,7 @@ If something fails, fix it in a new chat with medium effort.
 
 *Reason: false passes are hard to see, and a wrong "Ready" locks people out.*
 
-> Read AGENTS.md, challenge/MILESTONE-11.md and challenge/MILESTONE-14.md. Review src/check, src/plan, src/site.mjs and site as a hostile reviewer. Claude wrote them, so do not trust the notes. Look first for an app that would break in real use but gets Ready, then for a plan that would lock people out but is shown as holding, then for a login or private key that reaches a file, the page or another computer. For each finding write a failing test before you fix it. Also list what you suspected and could not confirm. Record findings, my decisions and commits in a new milestone and in challenge/EVIDENCE.md. Commit.
+> Read AGENTS.md, challenge/MILESTONE-11.md, challenge/MILESTONE-14.md and challenge/MILESTONE-16.md. Review src/check, src/scan, site/packages.mjs, src/plan, src/site.mjs and site as a hostile reviewer. Claude wrote them, so do not trust the notes. Look first for an app that would break in real use but gets Ready, then for a plan that would lock people out but is shown as holding, then for a login or private key that reaches a file, the page or another computer. For each finding write a failing test before you fix it. Also list what you suspected and could not confirm. Record findings, my decisions and commits in a new milestone and in challenge/EVIDENCE.md. Commit.
 
 ## 3. Repeat the library test · medium effort
 

@@ -1,6 +1,29 @@
 # QuantumShift
 
-QuantumShift helps small teams add quantum-safe login keys without locking people out. It tests a copy of your own app on your computer, says what would break and what to change, and plans the switch from RSA to ML-DSA-44.
+[![Tests](https://github.com/Sanidhya77/QuantumShift/actions/workflows/verification.yml/badge.svg)](https://github.com/Sanidhya77/QuantumShift/actions/workflows/verification.yml)
+
+**Add post-quantum login keys to your app without locking people out.** QuantumShift tests a copy of your own app on your computer, says what would break and what to change, and plans the switch of your JWT signing keys (JWKS) from RSA, ES256 or EdDSA to quantum-safe ML-DSA-44.
+
+![A scene from the site: a quantum-safe key joined the key list, the app now trusts no key, and people who log in are turned away.](challenge/site-story.jpg)
+
+## Is your project at risk?
+
+This takes a few seconds and needs no setup. It reads your lock files and names the login libraries that refuse every login when a quantum-safe key joins the key list, with the version that fixes each one. It runs nothing from your project and sends nothing.
+
+With Node.js 24.13.0 or newer, run this in your project folder:
+
+```sh
+npx github:Sanidhya77/QuantumShift scan
+```
+
+Or, from a copy of this repository, `node cli.mjs scan path/to/your/project`.
+
+```
+  Breaks   pyjwt 2.4.0  in requirements.txt
+           Refuses every login when the new key joins the list. Update it to 2.5.0 or newer.
+```
+
+It knows 27 libraries in JavaScript, Python, Go, Java, Ruby, PHP, C# and Rust, from [tests of 137 releases and 54 library versions](research/libraries/README.md). It exits with 2 if one breaks, so a script can stop there. The Home page can read the same files. A version is only a hint, so test the app itself as well.
 
 ## Check your own app
 
@@ -21,7 +44,7 @@ To check an app of your own:
 2. Enter the address of a page that only works after sign-in, such as `http://localhost:3000/api/me`.
 3. Say if the app should accept quantum-safe logins yet, and press **Run 6 checks**.
 
-QuantumShift publishes throwaway keys on `127.0.0.1:4310` and sends six test logins: a normal one before and after the new key, a quantum-safe one, a large one, an expired one and a fake one. If your app still remembers the old key list, the run waits up to 90 seconds. Restart the test copy then, and it continues at once.
+QuantumShift publishes throwaway public keys on `127.0.0.1:4310`, and on Docker's own network if there is one. It sends six test logins: a normal one before and after the new key, a quantum-safe one, a large one, an expired one and a fake one. If your app still remembers the old key list, the run waits up to 90 seconds. Restart the test copy then, and it continues at once.
 
 The same check runs in a terminal. In one, start a sample app that rejects unknown keys. In the other, check it.
 
@@ -33,19 +56,42 @@ node examples/apps/strict.mjs
 node cli.mjs check-app --url http://127.0.0.1:3000/api/me
 ```
 
+Or let QuantumShift start your app. It then restarts the app by itself when the new key joins the list, which is when a hidden fault shows. `--env` gives your app the test settings under the names that it uses.
+
+```sh
+node cli.mjs check-app --url http://localhost:3000/api/me --start "npm run dev" --env OIDC_KEYS={keys} --env OIDC_ISSUER={issuer}
+```
+
+| If your app | Add |
+|---|---|
+| Signs logins with ES256, ES384, EdDSA, PS256, RS384 or RS512 today | `--alg ES256` |
+| Reads the login from a cookie | `--cookie session` |
+| Reads it from another header | `--header X-Access-Token` |
+| Looks the user up, or needs a role | `--subject test-user --claims '{"role":"admin"}'` |
+| Runs in Docker | `--container` |
+| Runs several processes | `--processes 4` |
+| Runs in the background | `--stop "docker compose down"`, together with `--start` |
+
+The site has the same choices under **More settings**, except for starting your app. `node cli.mjs check-app --help` lists everything.
+
+**Docker.** Your container reads the test keys from `http://host.docker.internal:4310/keys`. On Linux, start it with `--add-host host.docker.internal:host-gateway`. Publish its port on this computer, so that the check can reach it.
+
+**Cookies.** Browsers drop a cookie of more than 4,096 bytes. A quantum-safe login takes about 3,400 before you add details, so QuantumShift fails a login that would not fit, even if the app accepts it.
+
 It exits with 0 if the app is ready, 2 if it is not ready or not proven, and 1 if the check could not run. Add `--accept rsa` if the app should not accept quantum-safe logins yet, and `--json` for a result a script can read. Stop `npm start` first, because both use port 4310.
 
 When your app passes, open **Switch** and enter two times: how long your apps remember the key list, and how long a login lasts. You get the three steps with their times. **Test this plan** then runs them with real test keys, twelve model apps and a fast clock. It also shows what happens if one number is wrong, or if you don't wait. It tests the plan, not your own app.
 
-**This problem is real.** PyJWT is a Python login library. Versions 2.3.0 and 2.4.0 reject the whole key list when they find an ML-DSA key in it. An app that is already running carries on with the keys it remembers, and refuses every login after its next restart. Versions 2.5.0 and 2.15.1 skip the key. We then tested 27 libraries in 8 languages. With versions from December 2024, 12 of 27 refused a normal login after the change. With the newest, 4 still do. [See the list and what to do](research/libraries/README.md). [Try it with the Python sample](examples/apps/python-app.py), or read [how it was tested](challenge/MILESTONE-11.md).
+**This problem is real.** PyJWT is a Python login library. Versions 2.0.0 to 2.4.0 reject the whole key list when they find an ML-DSA key in it. An app that is already running carries on with the keys it remembers, and refuses every login after its next restart. Versions 2.5.0 and 2.15.1 skip the key. We then tested 27 libraries in 8 languages. With versions from December 2024, 12 of 27 refused a normal login after the change. With the newest, 4 still do. [See the list and what to do](research/libraries/README.md). [Try it with the Python sample](examples/apps/python-app.py), or read [how it was tested](challenge/MILESTONE-11.md).
 
 **What a result covers.** Six logins to one page of one test copy.
 
-- The app must read its keys from an address and take the login from an `Authorization: Bearer` header. Logins in cookies are not tested.
-- RS256 and ML-DSA-44 only.
-- If the test copy runs several processes, use one during the check. Each may remember a different list.
+- The app must read its keys from an address. Apps with the key typed into their settings can't be checked.
+- The new key is always ML-DSA-44.
+- With several processes, each login is sent often enough to very likely reach them all: 34 times for four. That is a strong hint and not a proof.
 - 400, 401, 403, 422 and redirects count as refused. Every other status outside 200 to 299 fails the check.
-- Containers are not tested yet. Inside a container, `127.0.0.1` means the container itself.
+- Containers were tested with Docker on Linux. Docker Desktop on Windows and Mac is not tested yet.
+- A login split over several cookies is not tested.
 - The likely cause is a guess from the app's answers. Its own log is the proof.
 
 The test keys and logins stay in memory. Reports never contain a login or a private key.

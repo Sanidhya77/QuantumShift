@@ -2,7 +2,7 @@
 
 This repository demonstrates a local JWT migration audit. Use Node 24.13 and the lockfile. Run `node --test test/demo.test.mjs` after changing the engine, adapter, skill integration or MCP tools. Run `node cli.mjs audit ML-DSA-44` for a reviewable sample and `node cli.mjs audit ML-DSA-65` for the expected HTTP block.
 
-Run `node --test test/check-*.test.mjs test/site*.test.mjs` after changing `src/check`, `src/site.mjs`, `site` or the sample apps. `challenge/site.browser.mjs` tests the pages in a real browser. `site/libraries.mjs` shows `research/libraries/results.json`, so never edit that file by hand.
+Run `node --test test/check-*.test.mjs test/site*.test.mjs` after changing `src/check`, `src/site.mjs`, `site` or the sample apps. `challenge/site.browser.mjs` tests the pages in a real browser. `site/libraries.mjs` shows `research/libraries/results.json`, so never edit that file by hand. The same goes for `research/libraries/releases.json`. Run `node --test test/scan.test.mjs` after changing `src/scan` or `site/packages.mjs`.
 
 Keep tests on synthetic credentials and disposable loopback listeners. Never put secrets, signed tokens, private keys or university PDFs into commits. Keep the candidate checks distinct from deliberately failing comparisons. Retain the read-only MCP boundary and obtain explicit approval of the exact review before generating staged copies outside a test fixture. No deployment is part of the demo.
 
