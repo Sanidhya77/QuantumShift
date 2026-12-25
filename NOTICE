@@ -1,0 +1,12 @@
+QuantumShift
+Copyright 2026 Sanidhya (https://github.com/Sanidhya77)
+
+This project is licensed under the Apache License, Version 2.0. See LICENSE.
+
+These parts come from other projects and keep their own licenses:
+
+- Archivo font: SIL Open Font License 1.1, site/Archivo-LICENSE.txt
+- JetBrains Mono font: SIL Open Font License 1.1, site/JetBrains-Mono-LICENSE.txt
+- DM Sans font: SIL Open Font License 1.1, dashboard/DM-Sans-LICENSE.txt
+- GitHub icon from Octicons: MIT License, site/octicons-license.txt
+- Agent skills apple-design, benchmark-checklist, tdd and verification-before-completion: MIT License, see the LICENSE file in each folder under .agents/skills

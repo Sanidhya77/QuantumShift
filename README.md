@@ -250,3 +250,7 @@ See the [build plan](BUILD_PLAN.md), [Codex evidence tracker](challenge/EVIDENCE
 ## Made by
 
 [Sanidhya77 on GitHub](https://github.com/Sanidhya77), for the GeeksforGeeks Build with Codex challenge.
+
+## License
+
+[Apache License 2.0](LICENSE). You may use, change and share QuantumShift, also at work. Keep the license and the [notice](NOTICE), and say which files you changed. Fonts, icons and four agent skills come from other projects and keep their own licenses, listed in the notice.
