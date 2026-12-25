@@ -1,0 +1,58 @@
+// node cli.mjs scan FOLDER
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { join, relative, resolve, sep } from 'node:path';
+import { parseArgs } from 'node:util';
+import { canRead, scan } from '../../site/packages.mjs';
+
+export const usage = `Usage: node cli.mjs scan [FOLDER] [--json]
+
+Looks for login libraries in lock files and similar files, and says which versions refuse every login
+when a quantum-safe key joins the key list. It reads files only. It runs nothing and sends nothing.
+
+Exit code 0: no version that we know to break. 2: at least one breaks. 1: nothing to read.`;
+// Copies of other people's packages would only repeat what the lock files say.
+const skip = new Set(['node_modules','.git','vendor','venv','.venv','site-packages','dist','build','target','bin','obj','.next','.tox']);
+const largest = 30e6, deepest = 8;
+const labels = {LOCKS_OUT:'Breaks ',DEPENDS_ON_ORDER:'Depends',UNKNOWN:'Unknown',KEEPS_WORKING:'Works  '};
+
+export async function collect(folder) {
+  const files = [], skipped = [];
+  const name = path => relative(folder,path).split(sep).join('/');
+  async function walk(at, depth) {
+    let entries;
+    try { entries = await readdir(at,{withFileTypes:true}); } catch (error) { if (!depth) throw error; skipped.push(name(at)); return; }
+    for (const entry of entries) {
+      const path = join(at,entry.name);
+      if (entry.isDirectory()) { if (!skip.has(entry.name)) { if (depth<deepest) await walk(path,depth+1); else skipped.push(name(path)); } }
+      // Links are not followed, so a scan stays inside the folder.
+      else if (entry.isFile() && canRead(entry.name)) {
+        if ((await stat(path)).size>largest) skipped.push(name(path));
+        else files.push({path:name(path), text:await readFile(path,'utf8')});
+      }
+    }
+  }
+  await walk(folder,0);
+  return {files, skipped};
+}
+const data = async name => JSON.parse(await readFile(new URL('../../research/libraries/'+name,import.meta.url),'utf8'));
+
+export async function command(args) {
+  let values, positionals;
+  try { ({values,positionals} = parseArgs({args, allowPositionals:true, options:{json:{type:'boolean'},help:{type:'boolean'}}})); } catch (error) { throw Error(error.message+'\n\n'+usage); }
+  if (values.help) return console.log(usage);
+  if (positionals.length>1) throw Error(usage);
+  const folder = resolve(positionals[0] ?? '.');
+  const {files, skipped} = await collect(folder).catch(()=>{ throw Error('This folder cannot be read: '+folder); });
+  const result = {...scan(files,await data('results.json'),await data('releases.json'))};
+  result.unreadable.push(...skipped);
+  const broken = result.found.filter(({result})=>result==='LOCKS_OUT' || result==='DEPENDS_ON_ORDER');
+  process.exitCode = !result.read.length ? 1 : broken.length ? 2 : 0;
+  if (values.json) return console.log(JSON.stringify({version:1, ...result},null,2));
+  if (!result.read.length) return console.error('No package file found in '+folder+'. Try the folder that holds package-lock.json, requirements.txt, go.mod, pom.xml or a similar file.');
+  console.log('\nRead '+result.read.length+' package '+(result.read.length===1 ? 'file' : 'files')+' in '+folder+'\n');
+  for (const {result:outcome,package:name,version,file,reason,next,tested} of result.found)
+    console.log('  '+labels[outcome]+'  '+name+' '+(version ?? '')+'  in '+file+'\n           '+[reason,next,tested===false && outcome!=='UNKNOWN' && 'Not tested itself: the versions around it gave this result.'].filter(Boolean).join(' '));
+  if (!result.found.length) console.log('  None of the 27 libraries we tested is listed here. Your app may use another one.');
+  if (result.unreadable.length) console.log('\nNot read: '+result.unreadable.join(', '));
+  console.log('\nThis compares versions only. It cannot see if your app uses the library to check logins, or how. Test the app itself: node cli.mjs check-app --help');
+}
