@@ -3,8 +3,9 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { canRead, scan } from '../../site/packages.mjs';
+import { program } from '../program.mjs';
 
-export const usage = `Usage: node cli.mjs scan [FOLDER] [--json]
+export const usage = `Usage: ${program} scan [FOLDER] [--json]
 
 Looks for login libraries in lock files and similar files, and says which versions refuse every login
 when a quantum-safe key joins the key list. It reads files only. It runs nothing and sends nothing.
@@ -54,5 +55,5 @@ export async function command(args) {
     console.log('  '+labels[outcome]+'  '+name+' '+(version ?? '')+'  in '+file+'\n           '+[reason,next,tested===false && outcome!=='UNKNOWN' && 'Not tested itself: the versions around it gave this result.'].filter(Boolean).join(' '));
   if (!result.found.length) console.log('  None of the 27 libraries we tested is listed here. Your app may use another one.');
   if (result.unreadable.length) console.log('\nNot read: '+result.unreadable.join(', '));
-  console.log('\nThis compares versions only. It cannot see if your app uses the library to check logins, or how. Test the app itself: node cli.mjs check-app --help');
+  console.log('\nThis compares versions only. It cannot see if your app uses the library to check logins, or how. Test the app itself: '+program+' check-app --help');
 }

@@ -6,8 +6,9 @@ import { checkApp } from './run.mjs';
 import { explain, setupHelp } from './advice.mjs';
 import { loginName, signers } from './decide.mjs';
 import { environment, manage } from './start.mjs';
+import { program } from '../program.mjs';
 
-export const usage = `Usage: node cli.mjs check-app --url http://localhost:3000/api/me [options]
+export const usage = `Usage: ${program} check-app --url http://localhost:3000/api/me [options]
 
 What the app should do
   --accept both|rsa      both: also accept quantum-safe logins (default). rsa: only keep today's logins working.
@@ -32,7 +33,7 @@ How your app runs
   --json                 Print the result as JSON.
 
 Exit code 0: ready. 2: not ready or not proven. 1: the check could not run.`;
-const wrong = 'Run node cli.mjs check-app --help to see the options.';
+const wrong = 'Run '+program+' check-app --help to see the options.';
 const words = {pass:'Passed    ',fail:'Failed    ',unproven:'Not proven'};
 const titles = {READY:'Ready',NOT_READY:'Not ready',NOT_PROVEN:'Not proven',SETUP:'Not tested'};
 const text = {type:'string'}, flag = {type:'boolean',default:false};

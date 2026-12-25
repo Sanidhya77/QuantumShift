@@ -20,6 +20,8 @@ const wanted = new Map(known.map(([system,name,library,part=0])=>[system+' '+nam
 
 const all = (text, pattern) => [...text.matchAll(pattern)];
 const pin = value => /^\s*=*\s*v?(\d[\w.+-]*)\s*$/.exec(value ?? '')?.[1] ?? null;
+// In package.json, 2.2.0 is one version, but 2.2 and ^2.2.0 are ranges.
+const exactNpm = value => /^\s*=?\s*v?(\d+\.\d+\.\d+(?:[-+][\w.+-]+)?)\s*$/.exec(value ?? '')?.[1] ?? null;
 const pypi = name => name.toLowerCase().replace(/[-_.]+/g,'-');
 // [[package]] blocks in Cargo.lock, poetry.lock, uv.lock and pdm.lock.
 const blocks = system => text => text.split(/^\[\[package\]\]\s*$/m).slice(1).map(block=>{
@@ -58,7 +60,7 @@ const readers = [
   ['npm',/^(package-lock|npm-shrinkwrap)\.json$/,npmLock], ['npm',/^yarn\.lock$/,yarn],
   ['npm',/^pnpm-lock\.yaml$/,text=>all(text,/^\s+['"]?\/?(@?[\w.-]+(?:\/[\w.-]+)?)[@/](\d[^:('"\s]*)[^:\n]*:\s*$/gm).map(([,name,version])=>['npm',name,version])],
   ['npm',/^bun\.lock$/,text=>all(text,/\[\s*"(@?[^@"]+)@(\d[^"]*)"/g).map(([,name,version])=>['npm',name,version])],
-  ['npm',/^package\.json$/,text=>{ const {dependencies,devDependencies} = JSON.parse(text); return Object.entries({...devDependencies,...dependencies}).map(([name])=>['npm',name,null]); },true],
+  ['npm',/^package\.json$/,text=>{ const {dependencies,devDependencies} = JSON.parse(text); return Object.entries({...devDependencies,...dependencies}).map(([name,version])=>['npm',name,exactNpm(version)]); },true],
   ['pypi',/^(poetry|uv|pdm)\.lock$/,blocks('pypi')],
   ['pypi',/^Pipfile\.lock$/,text=>{ const {default:main,develop} = JSON.parse(text); return Object.entries({...develop,...main}).map(([name,{version}])=>['pypi',pypi(name),pin(version)]); }],
   ['pypi',/^[\w.-]*requirements[\w.-]*\.(txt|in)$/,text=>all(text,/^[ \t]*([A-Za-z0-9][\w.-]*)[ \t]*(?:\[[^\]]*\])?[ \t]*([^#;\n\\]*)/gm).map(([,name,version])=>['pypi',pypi(name),/^===?/.test(version.trim()) ? pin(version.replace(/--hash.*/,'')) : null])],

@@ -49,9 +49,12 @@ To see if repeated logins reach every process, 100 runs were counted for two, fo
 - **A crash was called "accepts fake logins".** If an app answered a fake or expired login with an error, the report gave the wrong headline. This was there since Milestone 11. It now says that the app fails on a login that it should refuse.
 - **Moving up can bring the fault back.** Auth0's Go middleware works in 2.3.2 and fails again from 3.0.0 to 3.4.0. The scan therefore names a fix in the same major version.
 
+- **The scan ignored exact versions in package.json.** Without a lock file, `"node-jose": "2.2.0"` was reported as "no exact version". It is now judged. Ranges such as `^2.2.0` still are not.
+- **After a scan with npx, the printed next command could not work.** It named a file that the user does not have. It now prints the npx form. Both were found by trying the scan as a new user, from the public copy.
+
 ## Tests
 
-- 134 of 134 tests passed on Linux with Node 24.13.0, and ten browser flows passed in Chromium.
+- 135 of 135 tests passed on Linux with Node 24.13.0, and ten browser flows passed in Chromium.
 - New tests cover one broken process among four, a cookie that is too large, every kind of key, the start and restart, and 16 kinds of package files.
 
 ## Limits and unknowns

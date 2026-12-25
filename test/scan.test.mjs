@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compare, judge, scan } from '../site/packages.mjs';
+import { startedBy } from '../src/program.mjs';
 
 const read = async name => JSON.parse(await readFile(new URL('../research/libraries/'+name,import.meta.url),'utf8'));
 const tests = await read('results.json'), releases = await read('releases.json');
@@ -21,6 +22,7 @@ test('versions are found in the files of each language', ()=>{
     ['pnpm-lock.yaml','packages:\n\n  jose@5.9.6:\n    resolution: {}\n\n  /node-jose@2.2.0(x@1):\n    dev: false\n',[['node-jose','2.2.0',bad],['jose','5.9.6',good]]],
     ['bun.lock','{"packages":{"node-jose": ["node-jose@2.2.0", "", {}]}}',[['node-jose','2.2.0',bad]]],
     ['package.json','{"dependencies":{"node-jose":"^2.0.0"}}',[['node-jose',null,unknown]]],
+    ['package.json','{"dependencies":{"node-jose":"2.2.0","jose":"5"},"devDependencies":{"jwks-rsa":"workspace:*"}}',[['node-jose','2.2.0',bad],['jwks-rsa',null,unknown],['jose',null,unknown]]],
     ['requirements-dev.txt','Flask==3\nPyJWT[crypto]==2.4.0 ; python_version>"3" # x\njwcrypto>=1.5\n',[['pyjwt','2.4.0',bad],['jwcrypto',null,unknown]]],
     ['requirements.txt','joserfc==1.7.4 \\\n    --hash=sha256:00\n',[['joserfc','1.7.4',bad]]],
     ['uv.lock','version = 1\n\n[[package]]\nname = "Joserfc"\nversion = "1.7.5"\nsource = { registry = "x" }\n',[['joserfc','1.7.5',good]]],
@@ -88,4 +90,9 @@ test('scan reads a folder, skips installed packages and gives a code for scripts
   assert.equal(result.found[0].package,'pyjwt');
   assert.deepEqual(result.unreadable,['composer.lock']);
   assert.equal((await cli(join(folder,'missing'))).code,1);
+});
+
+test('printed commands work for a copy that npx downloaded', ()=>{
+  assert.equal(startedBy('file:///C:/Users/me/AppData/Local/npm-cache/_npx/1a2b/node_modules/quantumshift/src/program.mjs'),'npx github:Sanidhya77/QuantumShift');
+  assert.equal(startedBy('file:///home/me/QuantumShift/src/program.mjs'),'node cli.mjs');
 });
