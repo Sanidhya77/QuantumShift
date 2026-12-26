@@ -34,6 +34,12 @@ Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide
 
 **27 login libraries tested, 25 December 2026, built with Claude** · [Results and limits](../research/libraries/README.md) · [What changed](MILESTONE-15.md) · [Picture](site-libraries.jpg)
 
+**Project scan and app settings, 25 December 2026, built with Claude** · [Implementation and prior measurements](MILESTONE-16.md)
+
+**Independent review, 26 December 2026, with Codex** · [Findings, failing tests, decisions and limitations](MILESTONE-17.md). The owner requested a test before each fix, a PowerShell run and local commits only. Commit `9e5f13f` corrected four false Ready cases. Commit `376cfb9` corrected three false Holds cases on custom model schedules. Commit `f959cae` limits local output, rechecks destinations and clears stale reports. Commit `e3b8aed` corrects dependency resolution and confidence labels. After the timing correction in `e2b67fa`, all 11 [browser checks](site.browser.mjs) passed. [Usage record](codex-usage.json)
+
+PowerShell `npm test` passed 153 of 153 tests on Node 24.13.0. The usage export was taken during the open request, so the five change commits above appear in `otherCommits`. No live-system lockout, off-computer delivery or private signing key exposure was demonstrated.
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.

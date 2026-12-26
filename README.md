@@ -44,7 +44,7 @@ To check an app of your own:
 2. Enter the address of a page that only works after sign-in, such as `http://localhost:3000/api/me`.
 3. Say if the app should accept quantum-safe logins yet, and press **Run 6 checks**.
 
-QuantumShift publishes throwaway public keys on `127.0.0.1:4310`, and on Docker's own network if there is one. It sends six test logins: a normal one before and after the new key, a quantum-safe one, a large one, an expired one and a fake one. If your app still remembers the old key list, the run waits up to 90 seconds. Restart the test copy then, and it continues at once.
+QuantumShift publishes throwaway public keys on `127.0.0.1:4310`, and on Docker's own network if there is one. Its six checks cover normal logins before and after the change, a quantum-safe login, a large login, expiry and signature verification. When the new signer passes in both mode, the last two checks exercise each signer. JSON includes the individual attempts. If your app still remembers the old key list, the run waits up to 90 seconds. Restart the test copy then, and it continues at once.
 
 The same check runs in a terminal. In one, start a sample app that rejects unknown keys. In the other, check it.
 
@@ -84,7 +84,7 @@ When your app passes, open **Switch** and enter two times: how long your apps re
 
 **This problem is real.** PyJWT is a Python login library. Versions 2.0.0 to 2.4.0 reject the whole key list when they find an ML-DSA key in it. An app that is already running carries on with the keys it remembers, and refuses every login after its next restart. Versions 2.5.0 and 2.15.1 skip the key. We then tested 27 libraries in 8 languages. With versions from December 2024, 12 of 27 refused a normal login after the change. With the newest, 4 still do. [See the list and what to do](research/libraries/README.md). [Try it with the Python sample](examples/apps/python-app.py), or read [how it was tested](challenge/MILESTONE-11.md).
 
-**What a result covers.** Six logins to one page of one test copy.
+**What a result covers.** Six checks against one page of one test copy. The mixed key list puts ML-DSA-44 first. A pass only covers that ordering. If the original login recovers without consistent success on the spare key, the change remains unproven.
 
 - The app must read its keys from an address. Apps with the key typed into their settings can't be checked.
 - The new key is always ML-DSA-44.
@@ -94,7 +94,7 @@ When your app passes, open **Switch** and enter two times: how long your apps re
 - A login split over several cookies is not tested.
 - The likely cause is a guess from the app's answers. Its own log is the proof.
 
-The test keys and logins stay in memory. Reports never contain a login or a private key.
+Use synthetic inputs only. QuantumShift keeps signing keys and generated logins out of its reports. Custom request paths are hidden, and the browser no longer saves the endpoint or audience. App names and cookie or header names can appear in reports and browser settings. Never put credentials there. Starting a new check replaces the previous report of that kind, even if setup fails. The CLI hides managed command output. Your app may still write its own logs.
 
 ## Open the rollback dashboard
 
