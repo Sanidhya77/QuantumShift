@@ -9,7 +9,8 @@ import * as both from '../examples/apps/both.mjs';
 
 const { chromium } = (await import(pathToFileURL(process.env.QS_PLAYWRIGHT ?? 'tmp/dashboard-browser/node_modules/playwright-core/index.mjs').href)).default;
 const pictures = process.env.QS_PICTURES;
-const site = await listen({port:0, issuerPort:0, wait:{every:200,limit:4000}});
+const wait = {every:200,limit:4000};
+const site = await listen({port:0, issuerPort:0, wait});
 const {jwksUrl,issuer} = site.issuer.settings;
 const browser = await chromium.launch({...(process.env.QS_CHROME && {executablePath:process.env.QS_CHROME})});
 let done = 0;
@@ -131,6 +132,8 @@ try {
     for (const n of [0,2,1]) await lit(n);
     await $('#found').evaluate(part=>scrollTo({top:part.offsetTop+100,behavior:'instant'}));
     await page.waitForFunction(()=>getComputedStyle(document.querySelector('#found-text')).opacity==='1');
+    // Keep the interactive restart available while Chromium renders the queued events.
+    wait.limit = 30000;
     await $('text=Break a sample app yourself').click();
     await $('#restart').waitFor();
     assert.equal(new URL(page.url()).hash,'#/check');
@@ -140,6 +143,7 @@ try {
     assert.equal(await page.evaluate(()=>document.activeElement.id),'stop');
     await finish($);
     assert.match(await $('#log').innerText(),/Restarted the sample app/);
+    wait.limit = 4000;
     assert.match(await $('#over-note').innerText(),/^Not ready\./);
     await page.goBack();
     await $('#story').waitFor();
