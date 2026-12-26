@@ -29,8 +29,10 @@ export async function* eventsOf(path, input, signal) {
   }
 }
 export async function* checkEvents(input, signal) {
+  const slot = input.sample ? 'sample' : 'own';
   for await (const event of eventsOf('/api/check', input, signal)) {
-    if (event.type === 'done' && event.text) store[input.sample ? 'sample' : 'own'] = { result: event.result, text: event.text };
+    if (event.type === 'keys') store[slot] = null;
+    if (event.type === 'done') store[slot] = event.text ? { result: event.result, text: event.text } : null;
     yield event;
   }
 }

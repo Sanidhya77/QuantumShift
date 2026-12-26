@@ -16,7 +16,7 @@ let drawings = [], shown = null;
 
 const link = (label, href, className) => { const node = el('a', className, label); node.href = href; return node; };
 const button = (label, className, action) => { const node = el('button', className, label); node.type = 'button'; node.addEventListener('click', action); return node; };
-const answerOf = check => check.reason ? 'Not sent' : check.mixed ? 'Mixed' : check.status === null ? problems[check.problem] ?? 'no answer' : String(check.status);
+const answerOf = check => !check.alg ? 'Not sent' : check.mixed ? 'Mixed' : check.status === null ? problems[check.problem] ?? 'no answer' : String(check.status);
 const wanted = (id, mode) => id === 'larger' ? 'Should not be too large' : expectation(id, mode) === 'accepted' ? 'Should be accepted' : 'Should be refused';
 
 function hero(kind, block) {
@@ -38,14 +38,14 @@ function go(action) {
 // Where a login most likely stops. Only the app's answer is certain.
 function stop(check, result) {
   const after = result.checks.find(({ id }) => id === 'after');
-  if (check.reason) return 'unsent';
+  if (!check.alg) return 'unsent';
   if (check.meaning === 'accepted') return 'through';
   if (check.meaning === 'large') return 'at-size';
   return check.id !== 'before' && check.meaning === 'refused' && after.meaning === 'refused' ? 'at-list' : '';
 }
 function circuit({ result, text }) {
   const rows = result.checks.map((check, i) => {
-    const place = stop(check, result), [tone, word] = results[check.result], pq = check.id === 'quantum', failed = check.result === 'fail';
+    const place = stop(check, result), [tone, word] = results[check.result], pq = check.id === 'quantum' || check.alg === 'ML-DSA-44', failed = check.result === 'fail';
     const quiet = check.result === 'pass' && check.expected === 'same' && check.meaning === 'refused';
     const hit = at => failed && place === at ? ' hit' : '';
     const wire = el('span', 'wire ' + place + (pq ? ' pq' : ''),
@@ -59,7 +59,7 @@ function circuit({ result, text }) {
     row.append(el('span', 'name', el('b', '', loginName(check.id, result.alg)), el('span', 'small', wanted(check.id, result.mode))), wire, mark([tone, word], 'result'));
     return row;
   });
-  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', 'ML-DSA-44')), el('span', 'small', { OLD_LIST: 'Never read', NOT_USED: 'Read, not used', SOME_OLD: 'Used by some copies' }[result.checks[1].reason] ?? (result.checks[1].meaning === 'accepted' ? 'Used by the app' : 'Read by the app')));
+  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', 'ML-DSA-44')), el('span', 'small', { RECOVERED: 'Use unconfirmed', OLD_LIST: 'Never read', NOT_USED: 'Read, not used', SOME_OLD: 'Used by some copies' }[result.checks[1].reason] ?? (result.checks[1].meaning === 'accepted' ? 'Used by the app' : 'Read by the app')));
   function choose(i) {
     rows.forEach((row, k) => row.setAttribute('aria-pressed', String(k === i)));
     const check = result.checks[i], words = text.checks[i];
@@ -67,7 +67,7 @@ function circuit({ result, text }) {
     $('p', detail).textContent = words.text;
     $('p:last-child span', detail).textContent = words.next;
     const facts = [['Request', 'GET ' + result.path], ['Expected', check.expected === 'same' ? 'same as the login before the padding' : check.expected]];
-    if (!check.reason) facts.push(
+    if (check.alg) facts.push(
       ['Signed with', check.alg + (check.id === 'fake' ? ', by a stranger as ' : ', key ') + check.kid, check.alg === 'ML-DSA-44' ? 'pq' : 'rsa'],
       ['Key list', check.keys.join(', ')], ['Login size', check.size.toLocaleString('en') + ' characters'],
       ['Answer', answerOf(check) + (check.status === null || check.mixed ? '' : ' ' + answers[check.meaning]), { pass: 'ok', fail: 'no', unproven: 'un' }[check.result]]);

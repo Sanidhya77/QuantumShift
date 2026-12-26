@@ -1,7 +1,7 @@
 // Runs the setup steps and the six checks, and reports each event as it happens.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { send } from './target.mjs';
-import { cookieLimit, expectation, judge, logins, meaning, together, verdict } from './decide.mjs';
+import { cookieLimit, expectation, judge, logins, meaning, reportPath, together, verdict } from './decide.mjs';
 
 const round = started => Math.round(performance.now()-started);
 class Stopped extends Error {}
@@ -17,7 +17,7 @@ const confirmations = 8, atOnce = 8;
 export async function* checkApp({target, issuer, mode='both', carry={}, processes=1, restart, wait={every:5000,limit:90000}, signal}) {
   const started = performance.now();
   const at = new Date().toISOString();
-  const path = target.pathname;
+  const path = reportPath(target);
   const checks = [];
   // Milliseconds from publishing the new list until the app used it.
   let usedAfter = null, restarted = false;
@@ -117,7 +117,7 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       yield event('restarted',{back});
       // An app that read the new list and then stopped has failed, and there is nobody to wait for.
       if (!back && issuer.wasRead()) return true;
-      if (!back) throw Error('Your app did not start again after QuantumShift stopped it. Its own output is above.');
+      if (!back) throw Error('Your app did not start again after QuantumShift stopped it. Check its local logs.');
       return yield* until('new-list',step);
     }
 

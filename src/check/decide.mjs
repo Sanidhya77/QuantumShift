@@ -18,6 +18,15 @@ export const loginName = (id, alg) => inWords(logins.find(login=>login.id===id).
 // Browsers drop a cookie when its name and value are longer than this together.
 export const cookieLimit = 4096;
 
+// Even a path segment can be a credential. Only show the fixed example routes.
+export function reportPath(address) {
+  try {
+    const {pathname} = new URL(address);
+    if (pathname==='/' || pathname==='/api/me') return pathname;
+  } catch { /* Invalid form values must stay out of the activity log too. */ }
+  return '[local route]';
+}
+
 export function expectation(id, mode) {
   if (id==='expired' || id==='fake' || (id==='quantum' && mode==='rsa')) return 'refused';
   return id==='larger' ? 'same' : 'accepted';

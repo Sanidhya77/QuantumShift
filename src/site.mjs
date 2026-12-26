@@ -66,6 +66,7 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
     try {
       try { await issuer.configure(input); } catch (error) { return fail(400,error.message); }
       const target = parseTarget(input.sample ? await sampleAddress(input.sample,input.audience) : input.url);
+      latest[input.sample ? 'sample' : 'own'] = null;
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8'});
       for await (const event of checkApp({target, issuer, mode:input.mode, carry:carrier(input), processes:input.processes, signal:stop.signal, wait:wait ?? (input.sample ? {every:1000,limit:90000} : undefined)})) {
         if (event.type==='done') {

@@ -4,6 +4,7 @@ import { createServer, get } from 'node:http';
 import { once } from 'node:events';
 import { listen } from '../src/site.mjs';
 import * as cached from '../examples/apps/cached.mjs';
+import * as both from '../examples/apps/both.mjs';
 
 async function open(t) {
   const site = await listen({port:0, issuerPort:0, wait:{every:20,limit:300}});
@@ -13,6 +14,29 @@ async function open(t) {
 const form = {name:'Orders', mode:'both', audience:'my-app', claims:{}, type:'JWT'};
 const post = (origin,data,headers={}) => fetch(origin+'/api/check',{method:'POST',headers:{origin,'content-type':'application/json',...headers},body:typeof data==='string'?data:JSON.stringify(data)});
 const events = async response => (await response.text()).trim().split('\n').map(line=>JSON.parse(line));
+
+test('a setup failure supersedes the previous ready result and downloads', async t=>{
+  const {origin,issuer} = await open(t);
+  const app = await both.start({...issuer.settings,port:0});
+  t.after(app.close);
+  const check = async audience=>(await events(await post(origin,{...form,url:app.url,audience}))).at(-1).result;
+  assert.equal((await check('my-app')).verdict,'READY');
+  assert.equal((await check('other')).verdict,'SETUP');
+  const state = await (await fetch(origin+'/api/state')).json();
+  assert.ok(!state.own);
+  for (const extension of ['json','html']) assert.equal((await fetch(origin+'/api/own.'+extension)).status,404);
+});
+
+test('login material in the request URL stays out of events, state and reports', async t=>{
+  const {origin,issuer} = await open(t);
+  const app = await both.start({...issuer.settings,port:0});
+  t.after(app.close);
+  const url = app.url+'/path-canary?login=query-canary';
+  const stream = await (await post(origin,{...form,url})).text();
+  assert.match(stream,/READY/);
+  const outputs = await Promise.all(['state','own.html','own.json'].map(async path=>(await fetch(origin+'/api/'+path)).text()));
+  assert.ok([stream,...outputs].every(text=>!text.includes('canary')));
+});
 
 test('the page and everything it loads come from this computer', async t=>{
   const {origin} = await open(t);

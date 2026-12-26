@@ -36,6 +36,8 @@ const loginHeader = (token, {cookie, header}) => cookie ? {Cookie:cookie+'='+tok
 
 // Resolves with the status only. The body is never read.
 export function send(target, token, {timeout=8000, signal, carry={}}={}) {
+  // URL instances are mutable. Validate a private copy at the transport boundary.
+  target = parseTarget(target);
   const started = performance.now();
   return new Promise(resolve=>{
     let over = false;

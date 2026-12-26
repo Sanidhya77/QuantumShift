@@ -31,6 +31,24 @@ const wide = page => page.evaluate(()=>document.documentElement.scrollWidth<=inn
 const finish = $ => $('#over').waitFor();
 
 try {
+  await visit('request locations stay out of browser storage and the activity log',{reducedMotion:'reduce'},async(page,$)=>{
+    const app = await both.start({port:0,jwksUrl,issuer,audience:'my-app'});
+    try {
+      await page.goto(site.origin+'/#/check');
+      await $('#name').fill('Private route');
+      await $('#url').fill(app.url+'/path-canary?login=query-canary');
+      await $('#idle button').click();
+      await finish($);
+      assert.ok(!await page.evaluate(()=>JSON.stringify(localStorage).includes('canary')));
+      assert.ok(!(await $('body').innerText()).includes('canary'));
+      await $('#url').fill('http://127.0.0.1:9/');
+      await $('#idle button').click();
+      await $('#problem').waitFor();
+      await $('[data-step=switch]').click();
+      assert.match(await $('#switch-ready').innerText(),/No app checked yet/);
+    } finally { await app.close(); }
+  });
+
   await visit('the sample goes from Home to a report, a fixed app and a plan',{},async(page,$)=>{
     await page.goto(site.origin);
     await $('.pitch >> text=Check my app').click();

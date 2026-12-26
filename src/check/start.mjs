@@ -19,20 +19,19 @@ export function environment(pairs, {jwksUrl, issuer, audience}) {
   return env;
 }
 
-export function manage({command, stopCommand, env, target, limit=60000, output=process.stderr}) {
+export function manage({command, stopCommand, env, target, limit=60000}) {
   let child = null;
   const over = () => !child || child.exitCode!==null || child.signalCode!==null;
   const taken = async () => (await send(target,undefined,{timeout:2000})).problem!=='offline';
   // Docker opens the port before the app inside is up and drops the connection, so only a real answer counts.
   const answers = async () => (await send(target,undefined,{timeout:2000})).status!==null;
-  const run = line => spawn(line,{shell:true, detached:!windows, windowsHide:true, env:{...process.env,...env}, stdio:['ignore','pipe','pipe']});
-  const show = one => { for (const stream of [one.stdout,one.stderr]) stream.on('data',data=>output.write(data)); };
+  // Either command can print request headers. Never relay them into the parent transcript.
+  const run = line => spawn(line,{shell:true, detached:!windows, windowsHide:true, env:{...process.env,...env}, stdio:'ignore'});
 
   // Returns false if the app ended or never answered.
   async function start() {
     if (await taken()) throw Error('Something already answers at '+target.origin+'. Stop it first, so that QuantumShift tests the app it starts.');
     child = run(command);
-    show(child);
     child.on('error',()=>{});
     const end = performance.now()+limit;
     while (performance.now()<end) {
@@ -51,7 +50,7 @@ export function manage({command, stopCommand, env, target, limit=60000, output=p
   }
   async function stop() {
     if (!child) return;
-    if (stopCommand) { const one = run(stopCommand); show(one); await Promise.race([once(one,'close').catch(()=>{}),sleep(limit,undefined,{ref:false})]); }
+    if (stopCommand) { const one = run(stopCommand); await Promise.race([once(one,'close').catch(()=>{}),sleep(limit,undefined,{ref:false})]); }
     kill('SIGTERM');
     const end = performance.now()+10000;
     let forced = false;

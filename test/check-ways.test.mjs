@@ -1,13 +1,13 @@
 // How real apps differ from the samples: other keys, cookies, several processes, containers, and apps that QuantumShift starts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
+import http, { createServer } from 'node:http';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createIssuer } from '../src/check/issuer.mjs';
 import { checkApp, roundsFor } from '../src/check/run.mjs';
-import { carrier, parseTarget } from '../src/check/target.mjs';
+import { carrier, parseTarget, send } from '../src/check/target.mjs';
 import { explain, setupHelp } from '../src/check/advice.mjs';
 import { reportPage } from '../src/check/report.mjs';
 import { signers, together } from '../src/check/decide.mjs';
@@ -152,6 +152,20 @@ async function cli(app, ...more) {
   const left = await fetch(url).then(()=>true,()=>false);
   return {code,out,left};
 }
+test('the sender rechecks a changed target before constructing a request',async t=>{
+  const request = t.mock.method(http,'request',()=>{ throw Error('unexpected transport'); });
+  const target = parseTarget('http://127.0.0.1/');
+  target.hostname = '192.0.2.1';
+  await assert.rejects(async ()=>send(target,'synthetic-marker'),/on this computer/);
+  assert.equal(request.mock.callCount(),0);
+});
+
+test('managed command and child output stay out of the CLI transcript',async ()=>{
+  const {code,out} = await cli('-e "console.log(process.env.MARKER);console.error(process.env.MARKER);process.exit(3)"','--env','MARKER=child-canary');
+  assert.equal(code,1);
+  assert.ok(!out.includes('child-canary') && !out.includes('process.env.MARKER'));
+});
+
 test('QuantumShift starts the app, restarts it for the new key and stops it at the end', async ()=>{
   const [good,quiet,dead] = await Promise.all([cli('examples/apps/cached.mjs'),cli('examples/apps/keeps-old.mjs','--accept','rsa'),cli('-e "process.exit(3)"')]);
   assert.equal(good.code,0,good.out);

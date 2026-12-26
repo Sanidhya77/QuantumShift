@@ -4,7 +4,7 @@ import { createIssuer } from './issuer.mjs';
 import { carrier, parseTarget } from './target.mjs';
 import { checkApp } from './run.mjs';
 import { explain, setupHelp } from './advice.mjs';
-import { loginName, signers } from './decide.mjs';
+import { loginName, reportPath, signers } from './decide.mjs';
 import { environment, manage } from './start.mjs';
 import { program } from '../program.mjs';
 
@@ -67,11 +67,11 @@ export async function command(args) {
     if (values.start) app = manage({command:values.start, stopCommand:values.stop, env:environment(values.env,issuer.settings), target});
     if (app) for (const signal of ['SIGINT','SIGTERM']) process.once(signal,quit);
     if (app) {
-      say('\nStarting your app: '+values.start+'\nIts own output appears below.\n');
-      if (!await app.start()) throw Error('Your app did not answer at '+target.origin+' within a minute, or it stopped. Its own output is above.');
+      say('\nStarting your app. Command and app output are hidden for privacy.\n');
+      if (!await app.start()) throw Error('Your app did not answer at '+target.origin+' within a minute, or it stopped. Check its local logs.');
     } else say('\nSet these in your test copy, then restart it. Your setting names may differ.\n  JWKS_URL='+jwksUrl+'\n  ISSUER='+name+'\n  AUDIENCE='+audience);
     if (values.container && process.platform==='linux') say('\nOn Linux, start the container with --add-host host.docker.internal:host-gateway');
-    say('\nTesting '+target.origin+target.pathname+'\n');
+    say('\nTesting '+target.origin+' '+reportPath(target)+'\n');
     let result, waiting = '';
     for await (const event of checkApp({target, issuer, mode:values.accept, carry, processes, restart:app && app.restart})) {
       if (event.type==='waiting' && waiting!==event.for+event.fetched) {
@@ -82,7 +82,7 @@ export async function command(args) {
       if (event.type==='restarted' && !event.back) say('  Your app did not start again');
       if (event.type==='check') {
         const {id,result:outcome,status,reason,mixed} = event.check;
-        say('  '+words[outcome]+'  '+loginName(id,values.alg).padEnd(34)+(reason ? 'not sent' : mixed ? 'mixed answers' : status ?? 'no answer'));
+        say('  '+words[outcome]+'  '+loginName(id,values.alg).padEnd(34)+(reason==='RECOVERED' ? 'change unconfirmed' : reason ? 'not sent' : mixed ? 'mixed answers' : status ?? 'no answer'));
       }
       if (event.type==='done') result = event.result;
     }

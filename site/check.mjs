@@ -1,6 +1,6 @@
 // The Check screen. Rows, scanner and log follow the real events of a run.
 import { $, el, icon, results, verdicts } from './dom.mjs';
-import { expectation, isRsa, loginName, logins } from './decide.mjs';
+import { expectation, isRsa, loginName, logins, reportPath } from './decide.mjs';
 import { COL, field, still } from './motion.mjs';
 import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
@@ -134,7 +134,8 @@ function apply(event) {
       if (check.result === 'fail') block?.crack(0, 1);
       rowOf[check.id].result.className = 'result ' + tone;
       rowOf[check.id].result.prepend(icon(tone));
-      if (check.reason) line(at, 'Skip', check.reason === 'NOT_USED' ? 'The app still used the old key list' : 'The app never read the new key list', '', el('span', tone, word));
+      if (check.reason === 'RECOVERED') line(at, 'Got', 'Original login recovered. Key change unconfirmed.', '', el('span', tone, word));
+      else if (check.reason) line(at, 'Skip', check.reason === 'OLD_LIST' ? 'The app never read the new key list' : 'Use of the new key list is unconfirmed', '', el('span', tone, word));
       else line(at, 'Got', outcome(check), '', el('span', tone, word));
       return 170;
     }
@@ -213,7 +214,7 @@ export async function start(input) {
   log.replaceChildren(caret);
   const abort = new AbortController(), queue = [];
   let wake = () => {}, ended = false, problem = null, finished = false;
-  run = { abort, mode: input.mode, alg: input.alg ?? 'RS256', sample: input.sample, path: input.sample ? '/api/me' : pathOf(input.url), skip: still() };
+  run = { abort, mode: input.mode, alg: input.alg ?? 'RS256', sample: input.sample, path: input.sample ? '/api/me' : reportPath(input.url), skip: still() };
   lastInput = input;
   wants();
   show('busy', 'Setting up');
@@ -251,7 +252,6 @@ export async function start(input) {
     $('#check-when').textContent = 'Not checked yet';
   }
 }
-const pathOf = address => { try { return new URL(address).pathname; } catch { return '/'; } };
 
 function stopOrSkip() {
   if (!run) return;
@@ -295,15 +295,20 @@ function settings() {
 }
 const setName = name => { $('#check-name').textContent = name || 'Your app'; };
 
-// The address and choices stay in this browser. Extra details are not kept, because they may be about a person.
+// Never persist a request URL, audience, subject or claims, including in older saved forms.
 const memory = 'quantumshift-form';
-function remember({ name, url, mode, audience, type }) {
+function remember({ name, mode, type }) {
   const { alg, place, carrier, container, processes } = form.elements;
-  try { localStorage.setItem(memory, JSON.stringify({ name, url, mode, audience, type, alg: alg.value, place: place.value, carrier: carrier.value.trim(), container: container.value, processes: processes.value })); } catch { /* A private window may refuse. */ }
+  try { localStorage.setItem(memory, JSON.stringify({ name, mode, type, alg: alg.value, place: place.value, carrier: carrier.value.trim(), container: container.value, processes: processes.value })); } catch { /* A private window may refuse. */ }
 }
 function recall() {
   try {
-    for (const [key, value] of Object.entries(JSON.parse(localStorage.getItem(memory)) ?? {})) if (typeof value === 'string' && form.elements[key]) form.elements[key].value = value;
+    const saved = JSON.parse(localStorage.getItem(memory));
+    if (!saved) return;
+    for (const key of ['name','mode','type','alg','place','carrier','container','processes']) {
+      if (typeof saved[key] === 'string') form.elements[key].value = saved[key];
+    }
+    remember(saved);
   } catch { /* Start with an empty form. */ }
 }
 
