@@ -51,7 +51,7 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
     return pairs.get(kind);
   }
   let [usual,stranger] = await pairFor(signer);
-  let quantum = null, spare = null, published = [usual], read = false, inside = null;
+  let quantum = null, spare = null, otherQuantum = null, published = [usual], read = false, inside = null;
 
   const answer = (req,res)=>{
     const send = body => res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(body));
@@ -106,6 +106,10 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
       case 'spare': return sign(spare);
       case 'expired': return sign(usual,{issued:now()-lifetime-600});
       case 'fake': return sign(stranger,{kid:usual.kid});
+      case 'expired-quantum': return sign(quantum,{issued:now()-lifetime-600});
+      case 'fake-quantum':
+        otherQuantum ??= await makeKey('ML-DSA-44','stranger');
+        return sign(otherQuantum,{kid:quantum.kid});
       case 'unlisted': return sign(usual,{kid:prefix(signer)+'-'+randomBytes(3).toString('hex')});
       case 'padded': {
         // Base64 turns three bytes into four characters, so the added claim is three quarters of the gap.
@@ -128,7 +132,7 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
       [quantum,spare] = await Promise.all([makeKey('ML-DSA-44','pq'),makeKey(signer,'spare')]);
       reader = app; published = [usual]; read = false;
     },
-    publishNew() { published = [usual,quantum,spare]; read = false; },
+    publishNew({newFirst=false}={}) { published = newFirst ? [quantum,usual,spare] : [usual,quantum,spare]; read = false; },
     // For the list as it is now, and for any list this app has fetched since the issuer started.
     wasRead:()=>read,
     wasEverRead:()=>readers.has(reader),

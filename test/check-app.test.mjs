@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import { decodeProtectedHeader, decodeJwt } from 'jose';
 import { createIssuer } from '../src/check/issuer.mjs';
 import { checkApp } from '../src/check/run.mjs';
 import { parseTarget } from '../src/check/target.mjs';
@@ -37,6 +38,58 @@ async function finish(url, issuer, mode='both', wait=quick, signal) {
 }
 const statuses = result => result.checks.map(c=>c.status);
 const results = result => result.checks.map(c=>c.result);
+
+test('two transient refusals cannot prove the new list was adopted', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t, rsaOnly, issuer);
+  let interruptions = 0;
+  const url = await plain(t, async (q,r)=>{
+    const authorization = q.headers.authorization;
+    if (!authorization) return r.writeHead(401).end();
+    const {kid} = decodeProtectedHeader(authorization.slice(7));
+    if (issuer.names().length>1) {
+      await (await fetch(issuer.settings.jwksUrl)).text();
+      if (kid.startsWith('spare') || interruptions++<2) return r.writeHead(401).end();
+    }
+    r.writeHead((await fetch(app.url,{headers:{authorization}})).status).end();
+  });
+  const {result} = await finish(url,issuer,'rsa');
+  assert.equal(result.verdict,'NOT_PROVEN');
+  assert.equal(result.usedAfter,null);
+});
+
+test('the app check exercises a list with the new key first', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t,rsaOnly,issuer);
+  const url = await plain(t,async (q,r)=>{
+    const {keys} = await (await fetch(issuer.settings.jwksUrl)).json();
+    const authorization = q.headers.authorization;
+    if (!authorization || keys[0].alg==='ML-DSA-44') return r.writeHead(401).end();
+    r.writeHead((await fetch(app.url,{headers:{authorization}})).status).end();
+  });
+  const {result} = await finish(url,issuer,'rsa');
+  assert.equal(result.verdict,'NOT_READY');
+  assert.equal(result.checks[1].status,401);
+});
+
+for (const control of ['expired','fake']) test('both mode checks the new signer for '+control+' logins', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t,both,issuer);
+  const url = await plain(t, async (q,r)=>{
+    const authorization = q.headers.authorization;
+    if (!authorization) return r.writeHead(401).end();
+    const {status} = await fetch(app.url,{headers:{authorization}});
+    const token = authorization.slice(7);
+    const expired = decodeJwt(token).exp < Date.now()/1000;
+    const missed = status===401 && decodeProtectedHeader(token).alg==='ML-DSA-44' && expired===(control==='expired');
+    r.writeHead(missed ? 200 : status).end();
+  });
+  const {result} = await finish(url, issuer);
+  assert.equal(result.verdict,'NOT_READY');
+  const row = result.checks.find(c=>c.id===control);
+  assert.equal(row.result,'fail');
+  assert.equal(row.alg,'ML-DSA-44');
+});
 
 // Expected values come from the trial recorded in design/BUILD_BRIEF.md, before this engine existed.
 for (const [name, sample, codes, expected, verdict] of [
@@ -140,7 +193,7 @@ test('a second run uses a new quantum-safe key name and starts again from one ke
   const lists = r => r.events.filter(e=>e.type==='keys').map(e=>e.list);
   assert.deepEqual(lists(first).map(l=>l.length), [1,3]);
   assert.deepEqual(lists(second).map(l=>l.length), [1,3]);
-  for (const i of [1,2]) assert.notEqual(lists(first)[1][i], lists(second)[1][i]);
+  for (const i of [0,2]) assert.notEqual(lists(first)[1][i], lists(second)[1][i]);
   assert.equal(second.result.verdict, 'READY');
 });
 

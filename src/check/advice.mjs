@@ -72,6 +72,7 @@ const goodText = {
 };
 
 function one(check, {mode, alg='RS256', carry={}}) {
+  if (check.reason==='RECOVERED') return ['Key change unconfirmed','The original login recovered, but the spare key never worked consistently.','restart the app and check again.'];
   const {id,result} = check, answer = said(check);
   if (check.reason==='NOT_USED') return ['Not tested','The app fetched the new list but still used the old one, so an answer here could be misleading.','restart your test copy when the run asks for it, then run again.'];
   if (check.reason==='SOME_OLD') return ['Not tested','Some copies of the app used the new list and others still used the old one, so one answer could be misleading.','restart every process of your test copy, then run again.'];
@@ -118,9 +119,10 @@ function explainRsa(result) {
     return {focus, ...fixes[key], checks:details};
   }
   const plain = (headline,summary,warning) => ({focus:null, headline, summary, warning, cause:null, steps:[], checks:details});
-  const others = 'This covers one page of one test copy. Check every app that reads your keys before you ';
+  const others = 'This covers one page of one test copy with the new key first. Check every app that reads your keys before you ';
   if (verdict==='READY') return mode==='both' ? plain('This app is ready for the new key','It accepted RSA and quantum-safe logins, and refused the expired and fake ones.',others+'switch.')
     : plain('Adding the new key does not break this app','RSA logins still work with both keys in the list. The app refuses quantum-safe logins, as you asked.',others+'add the new key.');
+  if (checks.some(check=>check.reason==='RECOVERED')) return plain('The key change is unconfirmed','The original login recovered after a failure. Restart the test copy and check again.','The app may still be using its old list.');
   if (checks.some(check=>check.reason==='SOME_OLD')) return plain('Some copies of the app still use the old key list','The app runs several processes and each remembers its own list. Run again, and restart every process when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
   if (checks.some(check=>check.reason==='NOT_USED')) return plain('The app fetched the new key list but does not use it',
     'It may have failed to read the list and kept the old one. If so, nobody can log in after the next restart. Run again, and restart your test copy when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');

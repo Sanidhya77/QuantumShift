@@ -87,7 +87,7 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
 
     // Fetching the new list is not enough: some apps fail to read it and carry on with the old one until they restart.
     // The app has moved on when it accepts the spare key, or when it no longer accepts the first one.
-    let someOld = false;
+    let someOld = false, confirmed = false;
     // No answer, or one of these, usually means that the app is restarting.
     const refuses = answer => meaning(answer)!=='accepted' && ![null,502,503,504].includes(answer.status);
     const step = async function*() {
@@ -97,7 +97,8 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       if (spare.accepted) {
         const all = await askTimes((await issuer.login('spare')).token, Math.max(confirmations,rounds));
         someOld = all.some(refuses);
-        return all.every(answer=>meaning(answer)==='accepted');
+        confirmed = all.every(answer=>meaning(answer)==='accepted');
+        return confirmed;
       }
       const usual = await probe('rsa');
       yield usual.event;
@@ -120,14 +121,15 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       return yield* until('new-list',step);
     }
 
-    let after, usesNewList = false;
+    let after, usesNewList = false, acceptsQuantum = false;
     for (const {id,kind} of logins) {
       if (id==='after') {
-        issuer.publishNew();
+        // Exercise readers that stop at the first unfamiliar key.
+        issuer.publishNew({newFirst:true});
         yield event('keys',{list:issuer.names()});
         const published = performance.now();
         usesNewList = yield* movedOn();
-        if (usesNewList && !restarted) usedAfter = round(published);
+        if (confirmed && !restarted) usedAfter = round(published);
       }
       const expected = expectation(id,mode);
       if (id!=='before' && !usesNewList) {
@@ -135,14 +137,26 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
         checks.push(check); yield event('check',{check});
         continue;
       }
-      const login = await issuer.login(kind);
-      yield event('sent',{id, alg:login.alg, kid:login.kid, signature:login.signature, size:login.token.length});
-      const answer = together(await askTimes(login.token, rounds));
-      if (carry.cookie && carry.cookie.length+login.token.length>cookieLimit) answer.dropped = true;
-      if (id==='after') after = answer;
-      const {meaning:got, result} = judge(id, answer, mode, after);
-      const check = {id, expected, alg:login.alg, kid:login.kid, keys:issuer.names(), size:login.token.length,
-        status:answer.status, ...(answer.problem && {problem:answer.problem}), ...(answer.mixed && {mixed:answer.mixed}), ...(answer.dropped && {dropped:true}), meaning:got, result, ms:answer.ms};
+      const kinds = acceptsQuantum && (id==='expired' || id==='fake') ? [kind,kind+'-quantum'] : [kind];
+      const attempts = [];
+      for (const variant of kinds) {
+        const login = await issuer.login(variant);
+        yield event('sent',{id, alg:login.alg, kid:login.kid, signature:login.signature, size:login.token.length});
+        const answer = together(await askTimes(login.token, rounds));
+        if (carry.cookie && carry.cookie.length+login.token.length>cookieLimit) answer.dropped = true;
+        if (id==='after') after = answer;
+        const decision = judge(id, answer, mode, after);
+        if (id==='quantum') acceptsQuantum = mode==='both' && decision.result==='pass';
+        attempts.push({alg:login.alg, kid:login.kid, size:login.token.length, ...answer, ...decision});
+      }
+      const primary = attempts.find(a=>a.result==='fail') ?? attempts[0];
+      const check = {id, expected, keys:issuer.names(), ...primary, ...(attempts.length>1 && {attempts})};
+      // Refusals can reveal a lockout. They cannot demonstrate adoption if the old login recovers.
+      if (id==='after' && !confirmed && check.result==='pass') {
+        check.result = 'unproven';
+        check.reason = 'RECOVERED';
+        usesNewList = false;
+      }
       checks.push(check); yield event('check',{check});
     }
     yield done(verdict(checks),null);
