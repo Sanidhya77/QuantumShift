@@ -18,6 +18,7 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | Research, the login replay, the assistant, the dashboard, the offline test packages, the read-only MCP server and the evaluations | Codex · gpt-6.3-astra · high | 36, up to `a5eb3e0` |
 | The original app check, site, plan test, library tests and project scan | Claude · Claude Opus 5.6 · effort not shown to the owner | [Milestones 11–16](EVIDENCE.md), through `d592c31` |
 | Independent review, regression fixes and a separate six-reader repeat | Codex · [recorded settings](codex-usage.json) | [Milestone 17](MILESTONE-17.md) and [Milestone 18](MILESTONE-18.md) |
+| A check of that review, and four repairs | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | [Milestone 19](MILESTONE-19.md) |
 
 The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 
