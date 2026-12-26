@@ -101,11 +101,15 @@ input.addEventListener('change', async () => {
     const [tests, releases] = await Promise.all(['/libraries.json', '/releases.json'].map(async path => { const response = await fetch(path); if (!response.ok) throw Error(); return response.json(); }));
     // Two files can have the same name, so each keeps its place in the list.
     const files = await Promise.all(chosen.map(async (file, i) => ({ path: i + '/' + file.name, text: await file.text() })));
-    const { read, found } = scan(files, tests, releases), name = path => path.slice(path.indexOf('/') + 1);
+    const { read, found, unreadable } = scan(files, tests, releases), name = path => path.slice(path.indexOf('/') + 1);
     box.replaceChildren(...!read.length ? [el('p', '', 'These files could not be read as package lists. Try a lock file.')]
       : !found.length ? [el('p', '', 'None of the 27 libraries we tested is in there. Your app may use another one, so run the check on it.')]
-      : [...found.map(({ result, package: library, version, file, reason, next }) => el('div', 'own-row', mark(outcomes[result], 'state'), el('div', '', el('b', 'mono', library + (version ? ' ' + version : '')), el('p', 'soft', reason + (next ? ' ' + next : '')), el('span', 'small', name(file))))),
+      : [...found.map(({ result, package: library, version, file, reason, next, tested }) => {
+          const confidence = tested===false && result!=='UNKNOWN' ? ' Inferred from nearby tested releases.' : '';
+          return el('div', 'own-row', mark(outcomes[result], 'state'), el('div', '', el('b', 'mono', library + (version ? ' ' + version : '')), el('p', 'soft', reason + confidence + (next ? ' ' + next : '')), el('span', 'small', name(file))));
+        }),
         el('p', 'small', 'This compares versions only. Run the check on your app to be sure.')]);
+    if (unreadable.length) box.prepend(el('p', '', 'Not read — ' + unreadable.map(name).join(', ')));
   } catch { box.replaceChildren(el('p', '', offline)); }
   // Choosing the same file again should read it again.
   input.value = '';

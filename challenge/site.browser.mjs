@@ -45,7 +45,17 @@ try {
       await $('#idle button').click();
       await $('#problem').waitFor();
       await $('[data-step=switch]').click();
+      await $('#plan').waitFor();
       assert.match(await $('#switch-ready').innerText(),/No app checked yet/);
+      await page.goto(site.origin+'/#/libraries');
+      await $('#own-files').setInputFiles([
+        {name:'requirements.txt',mimeType:'text/plain',buffer:Buffer.from('pyjwt==2.12.0')},
+        {name:'package-lock.json',mimeType:'application/json',buffer:Buffer.from('{')}
+      ]);
+      await $('.own-row').waitFor();
+      const note = await $('#own-found').innerText();
+      assert.match(note,/Not read.*package-lock.json/i);
+      assert.match(note,/inferred/i);
     } finally { await app.close(); }
   });
 

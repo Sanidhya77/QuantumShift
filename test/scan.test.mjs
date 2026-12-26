@@ -12,6 +12,48 @@ const read = async name => JSON.parse(await readFile(new URL('../research/librar
 const tests = await read('results.json'), releases = await read('releases.json');
 const one = (path,text) => scan([{path,text}],tests,releases).found.map(({package:name,version,result})=>[name,version,result]);
 
+test('npm aliases use the installed library identity',()=>{
+  const expected = [['node-jose','2.2.0','LOCKS_OUT']];
+  assert.deepEqual(one('package-lock.json','{"packages":{"node_modules/jose":{"name":"node-jose","version":"2.2.0"}}}'),expected);
+  assert.deepEqual(one('package.json','{"dependencies":{"auth":"npm:node-jose@2.2.0"}}'),expected);
+  assert.deepEqual(one('package-lock.json','{"dependencies":{"auth":{"version":"npm:node-jose@2.2.0"}}}'),expected);
+});
+
+test('an unreadable lock cannot hide a broken manifest from the CLI', async t=>{
+  const folder = await mkdtemp(join(tmpdir(),'qs-parse-'));
+  t.after(()=>rm(folder,{recursive:true,force:true}));
+  await writeFile(join(folder,'package-lock.json'),'{');
+  await writeFile(join(folder,'package.json'),'{"dependencies":{"node-jose":"2.2.0"}}');
+  const {code,out} = await cli(folder,'--json');
+  assert.equal(code,2);
+  assert.deepEqual(JSON.parse(out).unreadable,['package-lock.json']);
+});
+
+test('a dependency source or malformed value is never printed as a version',()=>{
+  for (const version of ['git+https://source-canary@example.invalid/repo.git', {source:'source-canary'}, '2.0.0\nsource-canary']) {
+    const rows = one('package-lock.json',JSON.stringify({dependencies:{jose:{version}}}));
+    assert.deepEqual(rows,[['jose',null,'UNKNOWN']]);
+  }
+});
+
+test('a Go replacement changes the helper actually used by go-oidc',()=>{
+  const name = 'github.com/go-jose/go-jose/v4';
+  const base = 'require github.com/coreos/go-oidc/v3 v3.15.0\nrequire '+name+' v4.1.9\n';
+  for (const line of ['replace '+name+' => '+name+' v4.1.7','replace (\n '+name+' v4.1.9 => '+name+' v4.1.7\n)']) {
+    const rows = one('go.mod',base+line);
+    assert.ok(rows.every(row=>row[2]==='LOCKS_OUT'));
+    assert.ok(rows.some(row=>row[1]==='4.1.7'));
+  }
+  assert.equal(one('go.mod',base+'replace '+name+' => ../local').find(row=>row[0]===name)[2],'UNKNOWN');
+});
+
+test('updates stop at a known regression and do not prescribe a downgrade for a future release',()=>{
+  const library = 'Auth0 go-jwt-middleware';
+  assert.doesNotMatch(judge(library,0,'2.3.1',tests,releases).next,/or newer/);
+  assert.equal(judge(library,0,'99.0.0',tests,releases).result,'UNKNOWN');
+  assert.doesNotMatch(judge(library,0,'99.0.0',tests,releases).next,/Update it/);
+});
+
 test('versions are found in the files of each language', ()=>{
   const bad = 'LOCKS_OUT', good = 'KEEPS_WORKING', unknown = 'UNKNOWN';
   for (const [path,text,expected] of [
@@ -44,7 +86,7 @@ test('a version is judged by the tests on both sides of it, and never by a guess
   assert.deepEqual(j('PyJWT','2.4.0'),['LOCKS_OUT',true,'Update it to 2.5.0 or newer.']);
   assert.deepEqual(j('PyJWT','2.12.0'),['KEEPS_WORKING',false,'']);
   assert.equal(j('PyJWT','1.7.1')[0],'UNKNOWN');
-  assert.equal(j('PyJWT','3.0.0')[0],'KEEPS_WORKING');
+  assert.equal(j('PyJWT','3.0.0')[0],'UNKNOWN');
   assert.equal(j('jwx','3.9.0')[0],'UNKNOWN');
   assert.match(j('node-jose','2.2.0')[2],/Move to jose/);
   // Each major version has its own fix.

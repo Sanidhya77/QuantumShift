@@ -29,11 +29,27 @@ const blocks = system => text => text.split(/^\[\[package\]\]\s*$/m).slice(1).ma
   return name && [system, system==='pypi' ? pypi(name) : name, version ?? null];
 }).filter(Boolean);
 
+function npmEntry(name, spec) {
+  const alias = typeof spec==='string' && /^npm:((?:@[^/]+\/)?[^@]+)(?:@(.+))?$/.exec(spec);
+  return alias ? ['npm',alias[1],exactNpm(alias[2])] : ['npm',name,typeof spec==='string' ? exactNpm(spec) : null];
+}
 function npmLock(text) {
   const {packages, dependencies} = JSON.parse(text), out = [];
-  if (packages) for (const [path,{version}] of Object.entries(packages)) { if (path.includes('node_modules/')) out.push(['npm',path.split('node_modules/').at(-1),version ?? null]); }
-  else (function walk(list) { for (const [name,item] of Object.entries(list ?? {})) { out.push(['npm',name,item.version ?? null]); walk(item.dependencies); } })(dependencies);
+  if (packages) for (const [path,{name,version}] of Object.entries(packages)) { if (path.includes('node_modules/')) out.push(npmEntry(name ?? path.split('node_modules/').at(-1),version)); }
+  else (function walk(list) { for (const [name,item] of Object.entries(list ?? {})) { out.push(npmEntry(name,item.version)); walk(item.dependencies); } })(dependencies);
   return out;
+}
+function goMod(text) {
+  const plain = text.replace(/\/\/.*$/gm,'');
+  const replacements = new Map();
+  for (const [,name,version,target,pin] of all(plain,/^[ \t]*(?:replace[ \t]+)?(\S+)(?:[ \t]+v(\S+))?[ \t]+=>[ \t]+(\S+)(?:[ \t]+v(\S+))?[ \t]*$/gm)) {
+    // A local path or a fork supplies no version evidence for the original library.
+    replacements.set(name+'@'+(version ?? ''),target===name ? pin ?? null : null);
+  }
+  return all(plain,/^\s*(?:require\s+)?([\w.-]+\.[\w.-]+\/\S+)\s+v(\d\S*)\s*$/gm).map(([,name,version])=>{
+    const key = [name+'@'+version,name+'@'].find(id=>replacements.has(id));
+    return ['go',name.toLowerCase(),key ? replacements.get(key) : version];
+  });
 }
 function yarn(text) {
   return text.split(/\n(?=\S)/).flatMap(block=>{
@@ -60,12 +76,12 @@ const readers = [
   ['npm',/^(package-lock|npm-shrinkwrap)\.json$/,npmLock], ['npm',/^yarn\.lock$/,yarn],
   ['npm',/^pnpm-lock\.yaml$/,text=>all(text,/^\s+['"]?\/?(@?[\w.-]+(?:\/[\w.-]+)?)[@/](\d[^:('"\s]*)[^:\n]*:\s*$/gm).map(([,name,version])=>['npm',name,version])],
   ['npm',/^bun\.lock$/,text=>all(text,/\[\s*"(@?[^@"]+)@(\d[^"]*)"/g).map(([,name,version])=>['npm',name,version])],
-  ['npm',/^package\.json$/,text=>{ const {dependencies,devDependencies} = JSON.parse(text); return Object.entries({...devDependencies,...dependencies}).map(([name,version])=>['npm',name,exactNpm(version)]); },true],
+  ['npm',/^package\.json$/,text=>{ const {dependencies,devDependencies} = JSON.parse(text); return Object.entries({...devDependencies,...dependencies}).map(([name,version])=>npmEntry(name,version)); },true],
   ['pypi',/^(poetry|uv|pdm)\.lock$/,blocks('pypi')],
   ['pypi',/^Pipfile\.lock$/,text=>{ const {default:main,develop} = JSON.parse(text); return Object.entries({...develop,...main}).map(([name,{version}])=>['pypi',pypi(name),pin(version)]); }],
   ['pypi',/^[\w.-]*requirements[\w.-]*\.(txt|in)$/,text=>all(text,/^[ \t]*([A-Za-z0-9][\w.-]*)[ \t]*(?:\[[^\]]*\])?[ \t]*([^#;\n\\]*)/gm).map(([,name,version])=>['pypi',pypi(name),/^===?/.test(version.trim()) ? pin(version.replace(/--hash.*/,'')) : null])],
   ['pypi',/^pyproject\.toml$/,text=>known.filter(([system,name])=>system==='pypi' && new RegExp('^\\s*["\']?'+name.replace('-','[-_.]')+'["\']?\\s*(\\[|[=<>~!,"\']|$)','im').test(text)).map(([,name])=>['pypi',name,null]),true],
-  ['go',/^go\.mod$/,text=>all(text.replace(/\/\/.*$/gm,''),/^\s*(?:require\s+)?([\w.-]+\.[\w.-]+\/\S+)\s+v(\d\S*)\s*$/gm).map(([,name,version])=>['go',name.toLowerCase(),version])],
+  ['go',/^go\.mod$/,goMod],
   ['maven',/^gradle\.lockfile$/,text=>all(text,/^([^#:=\s]+:[^:=\s]+):([^:=\s]+)=/gm).map(([,name,version])=>['maven',name,version])],
   ['maven',/^pom\.xml$/,maven],
   ['maven',/^build\.gradle(\.kts)?$/,text=>all(text,/["']([\w.-]+:[\w.-]+)(?::([^"':@]+))?["']/g).map(([,name,version])=>['maven',name,pin(version)]),true],
@@ -100,15 +116,15 @@ export function judge(library, part, version, tests, releases) {
   // A fix in the same major version is the smaller step. Some libraries have one in each.
   const fixIn = some => { const at = some.findLastIndex(([,result])=>result!=='KEEPS_WORKING')+1; return at && at<some.length ? some[at][0] : null; };
   const major = value => value.split('.')[0], fix = (version && fixIn(list.filter(([other])=>major(other)===major(version)))) ?? fixIn(list);
-  const update = fix ? 'Update it to '+fix+' or newer.' : help[library] ?? '';
+  const regressed = fix && list.some(([v,result])=>compare(v,fix)>0 && result!=='KEEPS_WORKING');
+  const update = fix ? 'Update it to '+fix+(regressed ? '. Check other releases separately.' : ' or newer.') : help[library] ?? '';
   if (!version) return {result:'UNKNOWN', tested:false, reason:'No exact version in this file.', next:'Look up the installed version, or run the check on your app.'};
   const exact = list.find(([other])=>compare(other,version)===0);
   const below = list.findLast(([other])=>compare(other,version)<0), above = list.find(([other])=>compare(other,version)>0);
-  // A version newer than all tests is expected to stay fixed, but not to stay broken.
-  const result = exact ? exact[1] : below && above ? (below[1]===above[1] ? below[1] : 'UNKNOWN') : below?.[1]==='KEEPS_WORKING' ? 'KEEPS_WORKING' : 'UNKNOWN';
+  const result = exact ? exact[1] : below && above && below[1]===above[1] ? below[1] : 'UNKNOWN';
   const reason = {KEEPS_WORKING:'Skips the new key.', LOCKS_OUT:'Refuses every login when the new key joins the list.', DEPENDS_ON_ORDER:'Refuses every login if the new key comes first in the list.',
     UNKNOWN:!below ? 'Older than the versions we tested.' : !above ? 'Newer than the versions we tested.' : 'Between a version that broke and one that worked.'}[result];
-  const next = result==='KEEPS_WORKING' ? '' : result==='UNKNOWN' ? (update+' Or run the check on your app.').trim() : update;
+  const next = result==='KEEPS_WORKING' ? '' : result==='UNKNOWN' ? 'Run the check on your app.' : update;
   return {result, tested:Boolean(exact), reason, next};
 }
 
@@ -117,10 +133,16 @@ export function scan(files, tests, releases) {
   const found = new Map(), read = [], unreadable = [];
   const place = path => path.slice(0,path.lastIndexOf('/')+1);
   const inputs = files.map(({path,text})=>({path,text,reader:readerOf(path.slice(place(path).length))})).filter(({reader})=>reader);
+  const locked = new Set();
+  inputs.sort((a,b)=>Number(Boolean(a.reader[3]))-Number(Boolean(b.reader[3])));
   for (const {path,text,reader:[system,,parse,loose]} of inputs) {
-    if (loose && inputs.some(other=>other.reader[0]===system && !other.reader[3] && place(other.path)===place(path))) continue;
+    const group = system+' '+place(path);
+    if (loose && locked.has(group)) continue;
     let packages;
-    try { packages = parse(text); } catch { unreadable.push(path); continue; }
+    try {
+      packages = parse(text).map(([kind,name,v])=>[kind,name,typeof v==='string' && v.length<=128 && /^\d[\w.+-]*$/.test(v) ? v : null]);
+    } catch { unreadable.push(path); continue; }
+    if (!loose && packages.length) locked.add(group);
     read.push(path);
     for (const [kind,name,version] of packages) {
       const entry = wanted.get(kind+' '+name);
