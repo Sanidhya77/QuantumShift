@@ -38,7 +38,11 @@ Working draft for the [build plan](../BUILD_PLAN.md). This is a collection guide
 
 **Independent review, 26 December 2026, with Codex** · [Findings, failing tests, decisions and limitations](MILESTONE-17.md). The owner requested a test before each fix, a PowerShell run and local commits only. Commit `9e5f13f` corrected four false Ready cases. Commit `376cfb9` corrected three false Holds cases on custom model schedules. Commit `f959cae` limits local output, rechecks destinations and clears stale reports. Commit `e3b8aed` corrects dependency resolution and confidence labels. After the timing correction in `e2b67fa`, all 11 [browser checks](site.browser.mjs) passed. [Usage record](codex-usage.json)
 
-PowerShell `npm test` passed 153 of 153 tests on Node 24.13.0. The usage export was taken during the open request, so the five change commits above appear in `otherCommits`. No live-system lockout, off-computer delivery or private signing key exposure was demonstrated.
+PowerShell `npm test` passed 153 of 153 tests on Node 24.13.0. The first usage export was taken during the open request. The Milestone 18 refresh attributes all six Milestone 17 commits to the completed request. No live-system lockout, off-computer delivery or private signing key exposure was demonstrated.
+
+**Independent research validation, 26 December 2026, with Codex** · The owner requested a repeat of the compatibility research. [Milestone 18](MILESTONE-18.md) records the decisions, setup failure, corrected run and limits. Codex froze a [six-reader protocol](../research/libraries/validation/PROTOCOL.md) in `1d6aaee`, then implemented and tested it in `191fa45`. Both 72-check runs matched all 12 reader-edition results. The [API review](../research/libraries/validation/METHODS.md) covers all 27 integrations. The [fresh measurements](../research/libraries/validation/observations.json) cover six.
+
+PowerShell `npm test` passed 159 of 159 tests. The [usage export](codex-usage.json) records gpt-6.3-astra at high effort for this request. The two implementation commits appear in `otherCommits` until a subsequent export can see the completed request.
 
 ## Stage map
 

@@ -1,6 +1,6 @@
 # QuantumShift · Evidence pack
 
-**The problem.** Apps check logins with a public key list. Teams must soon add quantum-safe keys to it. We added one real ML-DSA-44 key and tested 27 login libraries: with versions from December 2024, [12 of 27 refused a normal login](../research/libraries/README.md). QuantumShift finds this in your own app before your users do.
+**The problem.** Publishing a quantum-safe key can interrupt existing RSA logins before anyone switches signers. In the December 2024 snapshot, [12 of 27 integrations refused a normal login in at least one key order](../research/libraries/README.md). Ten refused both orders and two depended on order. In the December 2026 snapshot four were affected. A [separate Windows implementation](MILESTONE-18.md) repeated six integrations across both snapshots and matched all 12 outcomes.
 
 **Try it in two minutes.** With Node.js 24.13.0 or newer:
 
@@ -16,11 +16,12 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | Part | Tool, model and effort | Commits |
 |---|---|---|
 | Research, the login replay, the assistant, the dashboard, the offline test packages, the read-only MCP server and the evaluations | Codex · gpt-6.3-astra · high | 36, up to `a5eb3e0` |
-| The check for your own app, the site, the plan test, the library tests and the project scan | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | All after `a5eb3e0` |
+| The original app check, site, plan test, library tests and project scan | Claude · Claude Opus 5.6 · effort not shown to the owner | [Milestones 11–16](EVIDENCE.md), through `d592c31` |
+| Independent review, regression fixes and a separate six-reader repeat | Codex · [recorded settings](codex-usage.json) | [Milestone 17](MILESTONE-17.md) and [Milestone 18](MILESTONE-18.md) |
 
-The Codex settings are not from memory. [A script](codex-usage.mjs) reads them from Codex's own session files, and [its output](codex-usage.json) lists the time, model, effort and commits of each of the 27 requests. It copies no prompts and no answers.
+The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 
-**What the record also shows.** Every request used the same model at high effort, small ones too. The [next Codex tasks](../design/CODEX_TASKS.md) each name an effort and a reason before they start.
+**What the record also shows.** The first 30 recorded requests used the same model at high effort, including small tasks. The [suggested effort levels](../design/CODEX_TASKS.md) are planning notes. Milestone 18 ran at high effort despite the medium recommendation.
 
 ## The eight stages
 
@@ -47,6 +48,6 @@ The first and last names are from the [challenge page](https://www.geeksforgeeks
 
 - Docker was tested on Linux only. Docker Desktop on Windows and Mac is not.
 - With several processes, a run very likely reaches each one, but it cannot prove it.
-- A pass covers six logins to one page of one test copy. It is not a security audit.
+- A pass covers six checks on one page of one test copy. Additional requests exercise controls and key-list adoption. A full security audit is outside the scope.
 
 The [full log](EVIDENCE.md) has one row for each piece of work, with the owner's decisions and the commits.

@@ -2,9 +2,11 @@
 
 Tested 25 December 2026 with Claude, not Codex · Claude Opus 5.6 · Ubuntu 24.04, Node.js 24.24.0
 
-**With versions from December 2024, 12 of 27 libraries refused a normal RSA login after an ML-DSA-44 key joined the key list. With the newest versions, 4 of 27 still did.**
+**In the December 2024 snapshot, 12 of 27 integrations refused a normal RSA login in at least one mixed key order. In the December 2026 snapshot, 4 of 27 did.**
 
-The key list standard, [RFC 7517, section 5](https://www.rfc-editor.org/rfc/rfc7517#section-5), says a reader should ignore keys of a type it does not know. These libraries reject the whole list instead, so the RSA key in it is lost too.
+The key list standard, [RFC 7517, section 5](https://www.rfc-editor.org/rfc/rfc7517#section-5), recommends ignoring keys of an unfamiliar type. Ten older integrations refused both orders and two depended on order. In the newer snapshot three refused both orders and one depended on order.
+
+**Independent repeat on Windows, 26 December.** [Milestone 18](../../challenge/MILESTONE-18.md) independently exercised six of these integrations across both snapshots. All 12 reader-edition results matched, including the direction of the order effect. See the [protocol](validation/PROTOCOL.md), [API review](validation/METHODS.md) and [measurements](validation/observations.json).
 
 | Language | Library | Version, December 2024 | RSA login | Newest version | RSA login |
 |---|---|---|---|---|---|
@@ -115,7 +117,7 @@ It needs Node.js, Python, Go, Java 17 with Maven, Ruby, PHP with Composer, .NET 
 - aws-jwt-verify only downloads from HTTPS, so the test handed it the list as text.
 - RSA logins only. This does not say which libraries accept quantum-safe logins.
 - An app that is already running often keeps its old list for a while, so it can fail much later than the change. The [check in QuantumShift](../../README.md#check-your-own-app) shows this for your own app.
-- Linux only. Projects may have fixed this since.
+- The original matrix ran on Linux. The Windows repeat covers only the six readers above. Projects may have changed since.
 
 ## Related work
 
