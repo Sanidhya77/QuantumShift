@@ -82,9 +82,9 @@ It exits with 0 if the app is ready, 2 if it is not ready or not proven, and 1 i
 
 When your app passes, open **Switch** and enter two times: how long your apps remember the key list, and how long a login lasts. You get the three steps with their times. **Test this plan** then runs them with real test keys, twelve model apps and a fast clock. It also shows what happens if one number is wrong, or if you don't wait. It tests the plan, not your own app.
 
-**This problem is real.** PyJWT is a Python login library. Versions 2.0.0 to 2.4.0 reject the whole key list when they find an ML-DSA key in it. An app that is already running carries on with the keys it remembers, and refuses every login after its next restart. Versions 2.5.0 and 2.15.1 skip the key. We then tested 27 libraries in 8 languages. With versions from December 2024, 12 of 27 refused a normal login after the change. With the newest, 4 still do. [See the list and what to do](research/libraries/README.md). [Try it with the Python sample](examples/apps/python-app.py), or read [how it was tested](challenge/MILESTONE-11.md).
+**This problem is real.** PyJWT is a Python login library. Versions 2.0.0 to 2.4.0 reject the whole key list when they find an ML-DSA key in it. An app that is already running carries on with the keys it remembers, and refuses every login after its next restart. Versions 2.5.0 and 2.15.1 skip the key. We then tested 27 libraries in 8 languages. With versions from December 2024, 12 of 27 refused a normal login after the change, 2 of them only when the new key came first in the list. With the newest, 4 still do, 1 of them only in that order. [See the list and what to do](research/libraries/README.md). [Try it with the Python sample](examples/apps/python-app.py), or read [how it was tested](challenge/MILESTONE-11.md).
 
-**What a result covers.** Six checks against one page of one test copy. The mixed key list puts ML-DSA-44 first. A pass only covers that ordering. If the original login recovers without consistent success on the spare key, the change remains unproven.
+**What a result covers.** Six checks against one page of one test copy. The new key comes first in the list, which is the harder order: none of the library versions we tested failed only with the new key last. If a normal login fails, the check tries the new key last too, and says if that is a quick fix. If the original login recovers without consistent success on the spare key, the change remains unproven.
 
 - The app must read its keys from an address. Apps with the key typed into their settings can't be checked.
 - The new key is always ML-DSA-44.
@@ -94,7 +94,7 @@ When your app passes, open **Switch** and enter two times: how long your apps re
 - A login split over several cookies is not tested.
 - The likely cause is a guess from the app's answers. Its own log is the proof.
 
-Use synthetic inputs only. QuantumShift keeps signing keys and generated logins out of its reports. Custom request paths are hidden, and the browser no longer saves the endpoint or audience. App names and cookie or header names can appear in reports and browser settings. Never put credentials there. Starting a new check replaces the previous report of that kind, even if setup fails. The CLI hides managed command output. Your app may still write its own logs.
+Use synthetic inputs only. QuantumShift keeps signing keys and generated logins out of its reports. Reports name the page you tested, without its query. Parts of the address that look like a login, a key, an email address or a long random value are hidden. The browser does not save the address or the audience. App names and cookie or header names can appear in reports and browser settings. Never put credentials there. Starting a new check replaces the previous report of that kind, even if setup fails. With `--start`, the output of your app stays hidden. Only if the app does not start, you see its last 20 lines, with anything that looks like a login, a key or a password hidden, and with the values you gave in `--env` hidden. This can miss a secret, so read the lines before you share them.
 
 ## Open the rollback dashboard
 

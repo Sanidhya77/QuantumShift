@@ -19,8 +19,8 @@ test('the published list holds public keys only and gains a quantum-safe key and
   assert.deepEqual(one.keys.map(k=>k.kty), ['RSA']);
   issuer.publishNew();
   const two = await list(issuer);
-  assert.deepEqual(two.keys.map(k=>[k.kty,k.alg,k.use]), [['RSA','RS256','sig'],['AKP','ML-DSA-44','sig'],['RSA','RS256','sig']]);
-  assert.equal(Buffer.from(two.keys[1].pub,'base64url').length, 1312);
+  assert.deepEqual(two.keys.map(k=>[k.kty,k.alg,k.use]), [['RSA','RS256','sig'],['RSA','RS256','sig'],['AKP','ML-DSA-44','sig']]);
+  assert.equal(Buffer.from(two.keys[2].pub,'base64url').length, 1312);
   for (const key of two.keys) for (const secret of ['d','p','q','dp','dq','qi','priv']) assert.equal(key[secret], undefined);
   for (const path of ['/.well-known/jwks.json']) assert.deepEqual(await (await fetch(issuer.settings.issuer+path)).json(), two);
   const discovery = await (await fetch(issuer.settings.issuer+'/.well-known/openid-configuration')).json();

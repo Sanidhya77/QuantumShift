@@ -37,11 +37,12 @@ try {
     try {
       await page.goto(site.origin+'/#/check');
       await $('#name').fill('Private route');
-      await $('#url').fill(app.url+'/path-canary?login=query-canary');
+      await $('#url').fill(app.url+'/orders/eyJhbGciOiJSUzI1NiJ9.canary0123456789.canary?login=query-canary');
       await $('#idle button').click();
       await finish($);
       assert.ok(!await page.evaluate(()=>JSON.stringify(localStorage).includes('canary')));
       assert.ok(!(await $('body').innerText()).includes('canary'));
+      assert.match(await $('body').innerText(),/\/api\/me\/orders\/\[hidden\]/);
       await $('#url').fill('http://127.0.0.1:9/');
       await $('#idle button').click();
       await $('#problem').waitFor();

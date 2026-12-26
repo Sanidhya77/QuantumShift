@@ -12,6 +12,7 @@ import { explain, setupHelp } from '../src/check/advice.mjs';
 import { reportPage } from '../src/check/report.mjs';
 import { signers, together } from '../src/check/decide.mjs';
 import { environment } from '../src/check/start.mjs';
+import { clean } from '../src/check/output.mjs';
 import * as both from '../examples/apps/both.mjs';
 import * as cached from '../examples/apps/cached.mjs';
 import * as strict from '../examples/apps/strict.mjs';
@@ -166,6 +167,27 @@ test('managed command and child output stay out of the CLI transcript',async ()=
   assert.ok(!out.includes('child-canary') && !out.includes('process.env.MARKER'));
 });
 
+test('an app that does not start shows its last lines, without logins, keys or given settings', async ()=>{
+  const secret = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJl';
+  const {code,out} = await cli('-e "for (let i=0;i<40;i++) console.log(\'line \'+i); console.log(\'Bearer \'+process.env.LOGIN); throw Error(\'Missing DATABASE_URL\')"','--env','LOGIN='+secret);
+  assert.equal(code,1);
+  assert.match(out,/stopped with code 1[^]*line 39[^]*Missing DATABASE_URL/);
+  assert.ok(!out.includes('line 5\n') && !out.includes(secret));
+});
+
+test('text that looks like a login, a key or a password is hidden, and an error stays readable', ()=>{
+  const jwt = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJl', random = 'q7Zk2v9XwB4tLm8RcY1nHs5D';
+  for (const [line,gone] of [['login '+jwt+' refused',jwt],['Authorization: Basic YWxhZGRpbg==','YWxh'],['Cookie: sid=abc; other=def','def'],['DB_PASSWORD=short','short'],
+    ['{"client_secret":"a b"}','a b'],['postgres://admin:hunter2@db/app','hunter2'],['id '+random,random],['-----BEGIN PRIVATE KEY-----\nabc\ndef\n-----END PRIVATE KEY-----','abc'],['abc\ndef\n-----END PRIVATE KEY-----','abc'],['a value','value']]) {
+    const safe = clean(line,['value']);
+    assert.ok(!safe.includes(gone) && safe.includes('[hidden]'),line+' -> '+safe);
+  }
+  for (const line of ["Error: Cannot find module '/home/me/shop/node_modules/express/index.js'",'    at Module._compile (node:internal/modules/cjs/loader:1554:14)',"code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'",
+    'org.springframework.security.oauth2.jwt.JwtDecoderInitializationException: Failed','Error: listen EADDRINUSE: address already in use 127.0.0.1:3000','KeyError: \'DATABASE_URL\'']) assert.equal(clean(line),line);
+  assert.equal(clean('\u001b[31mred\u001b[0m\u0007'),'red');
+  assert.equal(clean('blue-sky',['blue','blue-sky']),'[hidden]');
+});
+
 test('QuantumShift starts the app, restarts it for the new key and stops it at the end', async ()=>{
   const [good,quiet,dead] = await Promise.all([cli('examples/apps/cached.mjs'),cli('examples/apps/keeps-old.mjs','--accept','rsa'),cli('-e "process.exit(3)"')]);
   assert.equal(good.code,0,good.out);
@@ -173,7 +195,7 @@ test('QuantumShift starts the app, restarts it for the new key and stops it at t
   assert.equal(quiet.code,2,quiet.out);
   assert.match(quiet.out,/stops everyone logging in/);
   assert.equal(dead.code,1);
-  assert.match(dead.out,/did not answer/);
+  assert.match(dead.out,/did not answer[^]*stopped with code 3[^]*printed nothing/);
   for (const {left} of [good,quiet,dead]) assert.equal(left,false);
 });
 

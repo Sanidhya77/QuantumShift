@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { recorder } from './output.mjs';
 import { send } from './target.mjs';
 
 const windows = process.platform==='win32';
@@ -19,25 +20,33 @@ export function environment(pairs, {jwksUrl, issuer, audience}) {
   return env;
 }
 
-export function manage({command, stopCommand, env, target, limit=60000}) {
-  let child = null;
+// hide lists settings that must never be shown, such as a password given with --env.
+export function manage({command, stopCommand, env, target, hide=[], limit=60000}) {
+  let child = null, output = null;
   const over = () => !child || child.exitCode!==null || child.signalCode!==null;
   const taken = async () => (await send(target,undefined,{timeout:2000})).problem!=='offline';
   // Docker opens the port before the app inside is up and drops the connection, so only a real answer counts.
   const answers = async () => (await send(target,undefined,{timeout:2000})).status!==null;
-  // Either command can print request headers. Never relay them into the parent transcript.
-  const run = line => spawn(line,{shell:true, detached:!windows, windowsHide:true, env:{...process.env,...env}, stdio:'ignore'});
+  // An app can print the logins it gets, so its output is never passed on. The end of it is kept for an app that does not start.
+  const run = (line,stdio='ignore') => spawn(line,{shell:true, detached:!windows, windowsHide:true, env:{...process.env,...env}, stdio});
 
   // Returns false if the app ended or never answered.
   async function start() {
     if (await taken()) throw Error('Something already answers at '+target.origin+'. Stop it first, so that QuantumShift tests the app it starts.');
-    child = run(command);
+    child = run(command,['ignore','pipe','pipe']);
     child.on('error',()=>{});
+    output = recorder(hide);
+    output.listen(child.stdout); output.listen(child.stderr);
+    const closed = once(child,'close').catch(()=>{});
     const end = performance.now()+limit;
     while (performance.now()<end) {
       if (await answers()) return true;
       // "docker run -d" and similar commands end at once and leave the app running.
-      if (over() && child.exitCode!==0) return false;
+      if (over() && child.exitCode!==0) {
+        // The last lines can arrive after the end.
+        await Promise.race([closed,sleep(1000,undefined,{ref:false})]);
+        return false;
+      }
       await sleep(200);
     }
     return false;
@@ -61,5 +70,11 @@ export function manage({command, stopCommand, env, target, limit=60000}) {
     }
     child = null;
   }
-  return {start, stop, kill:()=>child && kill('SIGKILL'), async restart() { await stop(); return start(); }};
+  // Call it after a start that failed.
+  function why() {
+    const last = output?.last();
+    return (over() ? child?.exitCode ? 'It stopped with code '+child.exitCode+'.' : 'Its command ended.' : 'It still runs but gave no answer within '+Math.round(limit/1000)+' seconds. Check the port.')
+      +(last ? ' These are its last lines. Anything that looks like a login or a key is hidden.\n\n'+last.replace(/^/gm,'    ')+'\n' : ' It printed nothing.');
+  }
+  return {start, stop, why, kill:()=>child && kill('SIGKILL'), async restart() { await stop(); return start(); }};
 }

@@ -18,13 +18,19 @@ export const loginName = (id, alg) => inWords(logins.find(login=>login.id===id).
 // Browsers drop a cookie when its name and value are longer than this together.
 export const cookieLimit = 4096;
 
-// Even a path segment can be a credential. Only show the fixed example routes.
+// Long random text, such as a key, a login or an ID. Plain names stay readable, even long ones.
+export const looksPrivate = text => /^[0-9a-f]{16,}$/i.test(text) && /\d/.test(text) || (text.length>=20 && /\d/.test(text) && /[a-z]/i.test(text)) || text.length>=48;
+
+// Names the page in reports. A path can hold a login, a key or a person's address, so those parts are hidden.
 export function reportPath(address) {
-  try {
-    const {pathname} = new URL(address);
-    if (pathname==='/' || pathname==='/api/me') return pathname;
-  } catch { /* Invalid form values must stay out of the activity log too. */ }
-  return '[local route]';
+  let pathname;
+  // Invalid form values must stay out of the activity log too.
+  try { ({pathname} = new URL(address)); } catch { return '[unknown page]'; }
+  return pathname.split('/').map(part=>{
+    let plain;
+    try { plain = decodeURIComponent(part); } catch { return '[hidden]'; }
+    return /[^\w.~-]/.test(plain) || looksPrivate(plain) ? '[hidden]' : plain;
+  }).join('/');
 }
 
 export function expectation(id, mode) {

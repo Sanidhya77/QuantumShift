@@ -42,6 +42,10 @@ const fixes = {
     warning:'Do not add a quantum-safe key to your live key list until this app passes.',
     cause:'the app’s login library rejects the whole key list when it finds a key type it does not know. The key list standard says it should skip such keys.',
     steps:[['Update the login library','Or use one that skips keys it does not know.'],['Restart the test copy','It must read the key list again.'],['Run the same six checks','The second login should now answer 200.']]},
+  afterOrder:{headline:'This app breaks when the new key comes first', summary:'With a quantum-safe key first in the key list, a normal login failed. With the same key last, the login worked.',
+    warning:'Do not add a quantum-safe key to your live key list until it is certain to stay last, or until this app passes.',
+    cause:'the app’s login library stops at the first key it does not know, before it reaches the right one.',
+    steps:[['Put the new key last','This is the quick fix if you control the key list. A login service may choose the order itself.'],['Update the login library','Or use one that skips keys it does not know. Then the order no longer matters.'],['Run the same six checks','The second login should answer 200 with the new key first.']]},
   afterError:{headline:'Adding the new key makes the app fail', summary:'The app accepted a normal login. With a quantum-safe key in the list, the same kind of login answers with an error.',
     warning:'Do not add a quantum-safe key to your live key list until this app passes.',
     cause:'the app or its login library stops with an error when it finds a key type it does not know.',
@@ -116,7 +120,11 @@ function explainRsa(result) {
     const focus = letIn('fake') ? 'fake' : ['before','after'].find(failed) ?? (letIn('expired') ? 'expired' : ['larger','quantum','expired','fake'].find(failed));
     const check = failed(focus), bad = focus==='fake' || focus==='expired';
     const key = bad ? (letIn(focus) ? focus : 'unclear') : check.mixed?.accepted ? 'mixed' : focus==='larger' && check.dropped ? 'cookie' : focus==='after' && check.meaning!=='refused' ? 'afterError' : focus==='quantum' && mode==='rsa' && check.meaning==='accepted' ? 'tooEarly' : focus;
-    return {focus, ...fixes[key], checks:details};
+    if (!['after','afterError'].includes(key)) return {focus, ...fixes[key], checks:details};
+    if (result.newKeyLast==='works') return {focus, ...fixes.afterOrder, checks:details};
+    const order = result.newKeyLast==='fails' ? ' It made no difference if the new key was first or last in the list.'
+      : ' We could not test the other key order, because the app did not use the list again in time.';
+    return {focus, ...fixes[key], summary:fixes[key].summary+order, checks:details};
   }
   const plain = (headline,summary,warning) => ({focus:null, headline, summary, warning, cause:null, steps:[], checks:details});
   const others = 'This covers one page of one test copy with the new key first. Check every app that reads your keys before you ';

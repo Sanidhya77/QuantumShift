@@ -31,11 +31,14 @@ test('login material in the request URL stays out of events, state and reports',
   const {origin,issuer} = await open(t);
   const app = await both.start({...issuer.settings,port:0});
   t.after(app.close);
-  const url = app.url+'/path-canary?login=query-canary';
+  const canary = 'eyJhbGciOiJSUzI1NiJ9.canary0123456789.canary';
+  const url = app.url+'/orders/'+canary+'/anna@example.com?login=query-canary';
   const stream = await (await post(origin,{...form,url})).text();
   assert.match(stream,/READY/);
   const outputs = await Promise.all(['state','own.html','own.json'].map(async path=>(await fetch(origin+'/api/'+path)).text()));
-  assert.ok([stream,...outputs].every(text=>!text.includes('canary')));
+  assert.ok([stream,...outputs].every(text=>!text.includes('canary') && !text.includes('anna')));
+  // The page itself has a name, so that two reports can be told apart.
+  assert.ok(outputs.every(text=>text.includes('/api/me/orders/[hidden]/[hidden]')));
 });
 
 test('the page and everything it loads come from this computer', async t=>{

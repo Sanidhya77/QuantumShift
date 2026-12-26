@@ -85,8 +85,17 @@ test('a version is judged by the tests on both sides of it, and never by a guess
   const j = (library,version,part=0) => { const {result,tested,next} = judge(library,part,version,tests,releases); return [result,tested,next]; };
   assert.deepEqual(j('PyJWT','2.4.0'),['LOCKS_OUT',true,'Update it to 2.5.0 or newer.']);
   assert.deepEqual(j('PyJWT','2.12.0'),['KEEPS_WORKING',false,'']);
-  assert.equal(j('PyJWT','1.7.1')[0],'UNKNOWN');
-  assert.equal(j('PyJWT','3.0.0')[0],'UNKNOWN');
+  // A newer release of the same major version is expected to stay fixed. It is marked as not tested.
+  assert.deepEqual(j('PyJWT','2.99.0'),['KEEPS_WORKING',false,'']);
+  assert.deepEqual(j('jose','6.99.1'),['KEEPS_WORKING',false,'']);
+  // Before 1.0, a new minor version may change everything.
+  assert.equal(j('JJWT','0.13.99')[0],'KEEPS_WORKING');
+  assert.equal(j('JJWT','0.99.0')[0],'UNKNOWN');
+  // An older version without a clear answer still learns which version works.
+  assert.deepEqual(j('PyJWT','1.7.1'),['UNKNOWN',false,'Update it to 2.5.0 or newer, or run the check on your app.']);
+  assert.match(j('PyJWT','2.4.1')[2],/2\.5\.0 or newer, or run/);
+  assert.equal(j('jwx','3.9.0')[2],'Run the check on your app.');
+  assert.deepEqual(j('PyJWT','3.0.0'),['UNKNOWN',false,'Run the check on your app.']);
   assert.equal(j('jwx','3.9.0')[0],'UNKNOWN');
   assert.match(j('node-jose','2.2.0')[2],/Move to jose/);
   // Each major version has its own fix.
@@ -99,6 +108,16 @@ test('a version is judged by the tests on both sides of it, and never by a guess
 test('a newer go-jose repairs an older go-oidc beside it', ()=>{
   const mod = jose => one('go.mod','require (\n\tgithub.com/coreos/go-oidc/v3 v3.15.0\n\tgithub.com/go-jose/go-jose/v4 v'+jose+'\n)')[0];
   assert.deepEqual([mod('4.1.7')[2],mod('4.1.9')[2]],['LOCKS_OUT','KEEPS_WORKING']);
+});
+
+test('in every library we tested, a fix held within its major version', ()=>{
+  const major = version => /^0\.\d+|^\d+/.exec(version)[0];
+  for (const [name,list] of Object.entries(releases.libraries)) {
+    const sorted = list.toSorted((a,b)=>compare(a.version,b.version));
+    sorted.forEach((row,i)=>{ const before = sorted[i-1]; if (before?.result==='KEEPS_WORKING' && major(before.version)===major(row.version)) assert.equal(row.result,'KEEPS_WORKING',name+' '+row.version); });
+  }
+  // The check puts the new key first. No library failed only with the new key last.
+  for (const row of [...tests.results.flatMap(({now,twoYearsOld})=>[now,twoYearsOld]),...Object.values(releases.libraries).flat()]) assert.ok(row.newKeyLast || !row.newKeyFirst);
 });
 
 test('every release test ran, and the page and notes name the right fix', async ()=>{

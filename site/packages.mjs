@@ -115,16 +115,21 @@ export function judge(library, part, version, tests, releases) {
   const list = tested(library,part,tests,releases);
   // A fix in the same major version is the smaller step. Some libraries have one in each.
   const fixIn = some => { const at = some.findLastIndex(([,result])=>result!=='KEEPS_WORKING')+1; return at && at<some.length ? some[at][0] : null; };
-  const major = value => value.split('.')[0], fix = (version && fixIn(list.filter(([other])=>major(other)===major(version)))) ?? fixIn(list);
+  // Before 1.0, a new minor version may change as much as a new major version.
+  const major = value => /^0\.\d+|^\d+/.exec(value)?.[0], fix = (version && fixIn(list.filter(([other])=>major(other)===major(version)))) ?? fixIn(list);
   const regressed = fix && list.some(([v,result])=>compare(v,fix)>0 && result!=='KEEPS_WORKING');
   const update = fix ? 'Update it to '+fix+(regressed ? '. Check other releases separately.' : ' or newer.') : help[library] ?? '';
   if (!version) return {result:'UNKNOWN', tested:false, reason:'No exact version in this file.', next:'Look up the installed version, or run the check on your app.'};
   const exact = list.find(([other])=>compare(other,version)===0);
   const below = list.findLast(([other])=>compare(other,version)<0), above = list.find(([other])=>compare(other,version)>0);
-  const result = exact ? exact[1] : below && above && below[1]===above[1] ? below[1] : 'UNKNOWN';
+  // In all libraries we tested, a fix held within its major version. A new major version can bring the fault back.
+  const newer = below && !above && below[1]==='KEEPS_WORKING' && major(below[0])===major(version);
+  const result = exact ? exact[1] : newer || (below && above && below[1]===above[1]) ? below[1] : 'UNKNOWN';
   const reason = {KEEPS_WORKING:'Skips the new key.', LOCKS_OUT:'Refuses every login when the new key joins the list.', DEPENDS_ON_ORDER:'Refuses every login if the new key comes first in the list.',
     UNKNOWN:!below ? 'Older than the versions we tested.' : !above ? 'Newer than the versions we tested.' : 'Between a version that broke and one that worked.'}[result];
-  const next = result==='KEEPS_WORKING' ? '' : result==='UNKNOWN' ? 'Run the check on your app.' : update;
+  // Never send anyone back to an older version.
+  const ahead = fix && compare(fix,version)>0;
+  const next = result==='KEEPS_WORKING' ? '' : result!=='UNKNOWN' ? update : !ahead ? 'Run the check on your app.' : regressed ? 'Update it to '+fix+', or run the check on your app.' : 'Update it to '+fix+' or newer, or run the check on your app.';
   return {result, tested:Boolean(exact), reason, next};
 }
 

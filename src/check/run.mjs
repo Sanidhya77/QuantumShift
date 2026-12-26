@@ -21,6 +21,8 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
   const checks = [];
   // Milliseconds from publishing the new list until the app used it.
   let usedAfter = null, restarted = false;
+  // 'works' or 'fails' if a normal login was refused and the other key order was tried too.
+  let newKeyLast = null;
   const rounds = roundsFor(processes), alg = issuer.alg;
   const event = (type,data) => ({type, at:round(started), ...data});
   const active = () => { if (signal?.aborted) throw new Stopped(); };
@@ -32,7 +34,7 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
     return answers;
   };
   const pause = async () => { try { await sleep(wait.every, undefined, {signal}); } catch { throw new Stopped(); } };
-  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, carry, processes, verdict:outcome, setup, checks, usedAfter, restarted, ms:round(started), node:process.version}});
+  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, carry, processes, verdict:outcome, setup, checks, newKeyLast, usedAfter, restarted, ms:round(started), node:process.version}});
   const failed = (code,status) => done('SETUP',{code, status:status ?? null});
 
   try {
@@ -53,13 +55,13 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       return {answer, accepted:meaning(answer)==='accepted', event:event('probe',{alg, kid, status:answer.status})};
     };
     // Repeats a step until it returns true, the time is up or the run is stopped.
-    async function* until(reason, step) {
+    async function* until(reason, step, limit=wait.limit) {
       const begin = performance.now();
       while (true) {
         if (yield* step()) return true;
         const waited = round(begin);
-        if (waited>=wait.limit) return false;
-        yield event('waiting',{for:reason, fetched:issuer.wasRead(), waited, limit:wait.limit});
+        if (waited>=limit) return false;
+        yield event('waiting',{for:reason, fetched:issuer.wasRead(), waited, limit});
         await pause();
       }
     }
@@ -117,8 +119,24 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       yield event('restarted',{back});
       // An app that read the new list and then stopped has failed, and there is nobody to wait for.
       if (!back && issuer.wasRead()) return true;
-      if (!back) throw Error('Your app did not start again after QuantumShift stopped it. Check its local logs.');
+      if (!back) throw Error('Your app did not start again after QuantumShift stopped it.');
       return yield* until('new-list',step);
+    }
+    // Some libraries stop at the first key they do not know. They work if the new key is last, which is a quick fix.
+    async function* tryLast() {
+      confirmed = false;
+      issuer.publishNew();
+      yield event('order',{list:issuer.names()});
+      if (restart) {
+        const back = await restart();
+        active();
+        yield event('restarted',{back});
+        if (!back) return issuer.wasRead() ? 'fails' : null;
+      }
+      // An app that remembers the refusal for longer is not worth another long wait.
+      if (!(yield* until('new-list',step,Math.min(wait.limit,30000)))) return null;
+      if (!confirmed) return 'fails';
+      return meaning(together(await askTimes((await issuer.login('rsa')).token,Math.max(confirmations,rounds))))==='accepted' ? 'works' : 'fails';
     }
 
     let after, usesNewList = false, acceptsQuantum = false;
@@ -159,6 +177,8 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       }
       checks.push(check); yield event('check',{check});
     }
+    const second = checks.find(({id})=>id==='after');
+    if (second.result==='fail' && !second.mixed) newKeyLast = yield* tryLast();
     yield done(verdict(checks),null);
   } catch (error) {
     if (!(error instanceof Stopped) && !signal?.aborted) throw error;

@@ -5,6 +5,8 @@ import { once } from 'node:events';
 import { decodeProtectedHeader, decodeJwt } from 'jose';
 import { createIssuer } from '../src/check/issuer.mjs';
 import { checkApp } from '../src/check/run.mjs';
+import { explain } from '../src/check/advice.mjs';
+import { reportPath } from '../src/check/decide.mjs';
 import { parseTarget } from '../src/check/target.mjs';
 import * as both from '../examples/apps/both.mjs';
 import * as rsaOnly from '../examples/apps/rsa-only.mjs';
@@ -15,6 +17,13 @@ import * as cached from '../examples/apps/cached.mjs';
 import * as keepsOld from '../examples/apps/keeps-old.mjs';
 
 const quick = {every:20, limit:400};
+
+test('a report names the page, and hides the parts that look like a login, a key or a person', ()=>{
+  for (const [path,shown] of [['/','/'],['/api/orders','/api/orders'],['/api/orders?login=x#y','/api/orders'],['/v2/users/42/settings','/v2/users/42/settings'],['/admin/customer-invoices-overview','/admin/customer-invoices-overview'],
+    ['/reset/9f86d081884c7d65','/reset/[hidden]'],['/s/q7Zk2v9XwB4tLm8RcY1n/edit','/s/[hidden]/edit'],['/u/anna@example.com','/u/[hidden]'],['/u/anna%40example.com','/u/[hidden]'],['/k/550e8400-e29b-41d4-a716-446655440000','/k/[hidden]'],
+    ['/a;token=abc/b','/[hidden]/b'],['/x/%E0%A4%A','/x/[hidden]']]) assert.equal(reportPath('http://127.0.0.1:3000'+path),shown);
+  assert.equal(reportPath('not an address'),'[unknown page]');
+});
 async function issuerFor(t, options={}) {
   const issuer = await createIssuer({port:0, ...options});
   t.after(()=>issuer.close());
@@ -70,6 +79,44 @@ test('the app check exercises a list with the new key first', async t=>{
   const {result} = await finish(url,issuer,'rsa');
   assert.equal(result.verdict,'NOT_READY');
   assert.equal(result.checks[1].status,401);
+  // The same app works with the new key last, so the advice names the order and the quick fix.
+  assert.equal(result.newKeyLast,'works');
+  const {headline,steps} = explain(result);
+  assert.match(headline,/when the new key comes first/);
+  assert.match(steps[0].join(' '),/new key last/);
+});
+
+test('an app that refuses both orders is told that the order does not help', async t=>{
+  const issuer = await issuerFor(t);
+  const {result} = await finish((await appFor(t,strict,issuer)).url,issuer,'rsa');
+  assert.equal(result.newKeyLast,'fails');
+  assert.match(explain(result).summary,/first or last/);
+  assert.match(explain(result).steps[0][0],/Update the login library/);
+});
+
+test('without a new look at the list, the report does not guess about the order', async t=>{
+  const issuer = await issuerFor(t);
+  const app = await appFor(t,rsaOnly,issuer);
+  let broken = false;
+  // This one fails on the first list with the new key and never reads another.
+  const url = await plain(t,async (q,r)=>{
+    const authorization = q.headers.authorization;
+    if (!authorization || broken) return r.writeHead(401).end();
+    const {keys} = await (await fetch(issuer.settings.jwksUrl)).json();
+    if (keys[0].alg==='ML-DSA-44') { broken = true; return r.writeHead(401).end(); }
+    r.writeHead((await fetch(app.url,{headers:{authorization}})).status).end();
+  });
+  const {result} = await finish(url,issuer,'rsa');
+  assert.equal(result.verdict,'NOT_READY');
+  assert.equal(result.newKeyLast,null);
+  assert.match(explain(result).summary,/could not test/);
+});
+
+test('a passing app is not asked about the order', async t=>{
+  const issuer = await issuerFor(t);
+  const {result} = await finish((await appFor(t,rsaOnly,issuer)).url,issuer,'rsa');
+  assert.equal(result.verdict,'READY');
+  assert.equal(result.newKeyLast,null);
 });
 
 for (const control of ['expired','fake']) test('both mode checks the new signer for '+control+' logins', async t=>{

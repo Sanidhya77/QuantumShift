@@ -59,19 +59,23 @@ export async function command(args) {
   const target = parseTarget(values.url), carry = carrier(values);
   const issuer = await createIssuer({port, audience:values.audience, claims, type:values.type, alg:values.alg, container:values.container, ...(values.subject && {subject:values.subject})});
   const say = values.json ? ()=>{} : line=>console.log(line);
+  // With --json, only the result goes to standard output.
+  const tell = values.json ? line=>console.error(line) : say;
   const {jwksUrl, issuer:name, audience} = issuer.settings;
   let app;
   // The app runs in its own process group, so Ctrl+C here does not reach it.
   const quit = async () => { try { await app?.stop(); } catch { app.kill(); } process.exit(1); };
   try {
-    if (values.start) app = manage({command:values.start, stopCommand:values.stop, env:environment(values.env,issuer.settings), target});
+    // Settings that the person gave can be secrets. Very short ones, such as 1 or yes, would hide too much.
+    const hide = values.env.map(pair=>pair.slice(pair.indexOf('=')+1)).filter(value=>value.length>3 && !/\{(keys|issuer|audience)\}/.test(value));
+    if (values.start) app = manage({command:values.start, stopCommand:values.stop, env:environment(values.env,issuer.settings), target, hide});
     if (app) for (const signal of ['SIGINT','SIGTERM']) process.once(signal,quit);
     if (app) {
-      say('\nStarting your app. Command and app output are hidden for privacy.\n');
-      if (!await app.start()) throw Error('Your app did not answer at '+target.origin+' within a minute, or it stopped. Check its local logs.');
+      say('\nStarting your app. What it prints stays hidden, unless it does not start.\n');
+      if (!await app.start()) throw Error('Your app did not answer at '+target.origin+'. '+app.why());
     } else say('\nSet these in your test copy, then restart it. Your setting names may differ.\n  JWKS_URL='+jwksUrl+'\n  ISSUER='+name+'\n  AUDIENCE='+audience);
     if (values.container && process.platform==='linux') say('\nOn Linux, start the container with --add-host host.docker.internal:host-gateway');
-    say('\nTesting '+target.origin+' '+reportPath(target)+'\n');
+    say('\nTesting '+target.origin+reportPath(target)+'\n');
     let result, waiting = '';
     for await (const event of checkApp({target, issuer, mode:values.accept, carry, processes, restart:app && app.restart})) {
       if (event.type==='waiting' && waiting!==event.for+event.fetched) {
@@ -79,7 +83,8 @@ export async function command(args) {
         say('  Waiting for your app to '+(event.for==='first-list' ? 'read the test keys' : event.fetched ? 'use the new key list it fetched' : 'read the new key list')+', up to '+event.limit/1000+' s.'+(app ? '' : ' Restart your test copy to continue at once.'));
       }
       if (event.type==='restart') say('  The new key is in the list. Restarting your app');
-      if (event.type==='restarted' && !event.back) say('  Your app did not start again');
+      if (event.type==='restarted' && !event.back) tell('  Your app did not start again. '+app.why());
+      if (event.type==='order') { waiting = ''; say('  Trying once more, with the new key last in the list'); }
       if (event.type==='check') {
         const {id,result:outcome,status,reason,mixed} = event.check;
         say('  '+words[outcome]+'  '+loginName(id,values.alg).padEnd(34)+(reason==='RECOVERED' ? 'change unconfirmed' : reason ? 'not sent' : mixed ? 'mixed answers' : status ?? 'no answer'));

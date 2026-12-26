@@ -52,7 +52,7 @@ export async function command(args) {
   if (!result.read.length) return console.error('No package file found in '+folder+'. Try the folder that holds package-lock.json, requirements.txt, go.mod, pom.xml or a similar file.');
   console.log('\nRead '+result.read.length+' package '+(result.read.length===1 ? 'file' : 'files')+' in '+folder+'\n');
   for (const {result:outcome,package:name,version,file,reason,next,tested} of result.found)
-    console.log('  '+labels[outcome]+'  '+name+' '+(version ?? '')+'  in '+file+'\n           '+[reason,next,tested===false && outcome!=='UNKNOWN' && 'Not tested itself: the versions around it gave this result.'].filter(Boolean).join(' '));
+    console.log('  '+labels[outcome]+'  '+name+' '+(version ?? '')+'  in '+file+'\n           '+[reason,next,tested===false && outcome!=='UNKNOWN' && 'Not tested itself. This is what the nearest versions we tested did.'].filter(Boolean).join(' '));
   if (!result.found.length) console.log('  None of the 27 libraries we tested is listed here. Your app may use another one.');
   if (result.unreadable.length) console.log('\nNot read: '+result.unreadable.join(', '));
   console.log('\nThis compares versions only. It cannot see if your app uses the library to check logins, or how. Test the app itself: '+program+' check-app --help');

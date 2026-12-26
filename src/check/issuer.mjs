@@ -132,7 +132,7 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
       [quantum,spare] = await Promise.all([makeKey('ML-DSA-44','pq'),makeKey(signer,'spare')]);
       reader = app; published = [usual]; read = false;
     },
-    publishNew({newFirst=false}={}) { published = newFirst ? [quantum,usual,spare] : [usual,quantum,spare]; read = false; },
+    publishNew({newFirst=false}={}) { published = newFirst ? [quantum,usual,spare] : [usual,spare,quantum]; read = false; },
     // For the list as it is now, and for any list this app has fetched since the issuer started.
     wasRead:()=>read,
     wasEverRead:()=>readers.has(reader),

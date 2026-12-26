@@ -91,6 +91,10 @@ function apply(event) {
     case 'keys':
       line(at, 'Keys', 'Published ' + event.list.join(', '), 'keys-line');
       return 150;
+    case 'order':
+      line(at, 'Keys', 'Trying once more with the new key last: ' + event.list.join(', '), 'keys-line');
+      $('#status').textContent = $('#busy-note').textContent = 'Trying the other key order';
+      return 260;
     case 'setup':
       if (event.step === 'found') line(at, 'Sent', 'GET ' + run.path + ', no login', '', String(event.status));
       if (event.step === 'keys') line(at, 'Sent', 'GET ' + run.path + ', ' + run.alg + ', setup login', 'rsa', String(event.status));
