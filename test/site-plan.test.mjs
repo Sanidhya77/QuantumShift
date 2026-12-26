@@ -2,6 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cacheTimes, clock, clockText, duration, loginTimes, markdown, minuteAt, moments, outcome, placeOf, signAt, stateAt, steps } from '../site/plan.mjs';
 
+test('invalid logins accepted by the model fail the wall and the saved plan', ()=>{
+  const row = {id:'plan',refused:0,logins:20,wronglyAccepted:1,verdict:'BREAKS'};
+  const result = {cache:10,life:30,at:'2026-12-26',scenarios:[row]};
+  assert.equal(outcome(row)[0],'no');
+  assert.match(markdown(10,30,result),/1 invalid login accepted/);
+});
+
+test('the saved plan never attaches results from other timings', ()=>{
+  const result = {cache:10,life:30,at:'2026-12-26',scenarios:[]};
+  assert.doesNotMatch(markdown(10,15,result),/Test of this plan/);
+});
+
 const every = cacheTimes.flatMap(cache=>loginTimes.map(life=>[cache,life]));
 
 test('each moment follows from the two times', ()=>{

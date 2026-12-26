@@ -57,7 +57,9 @@ export function steps(cache, life) {
 
 export const count = number => number.toLocaleString('en-US');
 // What one test of the plan showed, as a tone, a title and a line of text.
-export function outcome({ refused, logins, from, to }) {
+const invalid = n => count(n) + ' invalid login' + (n===1 ? '' : 's') + ' accepted';
+export function outcome({ refused, logins, from, to, wronglyAccepted }) {
+  if (wronglyAccepted) return ['no', invalid(wronglyAccepted), count(refused) + ' valid logins refused out of ' + count(logins)];
   if (!refused) return ['ok', 'No login was refused', count(logins) + ' logins tested'];
   const span = clockText(from) === clockText(to) ? 'At ' + clockText(from) : 'From ' + clockText(from) + ' to ' + clockText(to);
   return ['no', count(refused) + ' logins refused', span + ', out of ' + count(logins) + ' tested'];
@@ -69,7 +71,7 @@ function testText({ at, cache, scenarios }) {
 
 Tested on ${at.slice(0, 10)} with twelve model apps, real test keys and a clock that runs fast. It did not test your own apps.
 
-${scenarios.map(({ id, refused, logins }) => '- ' + names[id] + ': ' + (refused ? count(refused) + ' of ' + count(logins) + ' logins were refused' : 'none of ' + count(logins) + ' logins was refused')).join('\n')}
+${scenarios.map(({ id, refused, logins, wronglyAccepted }) => '- ' + names[id] + ': ' + (refused ? count(refused) + ' of ' + count(logins) + ' logins were refused' : 'none of ' + count(logins) + ' logins was refused') + (wronglyAccepted ? ', ' + invalid(wronglyAccepted) : '')).join('\n')}
 `;
 }
 
@@ -98,5 +100,5 @@ Way back: ${back}
 ## After step 3
 
 An app may remember the RSA key for up to ${duration(cache)}. Until ${duration(clean)} after step 1, a fake RSA login could still work if RSA were broken.
-${test ? testText(test) : ''}`;
+${test?.cache===cache && test.life===life ? testText(test) : ''}`;
 }

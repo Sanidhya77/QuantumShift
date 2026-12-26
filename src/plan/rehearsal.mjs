@@ -18,8 +18,9 @@ export function columns(cache, life) {
 
 // When each app read the list for the last time before the new key was added. It reads again every `cache` seconds.
 export function readTimes(cache, remove) {
-  // The last two still hold an old list for as long as possible, at the switch and after the RSA key is gone.
-  const times = new Set([-1, (remove-1)%cache-cache].map(time=>time===-cache ? 0 : time));
+  // Include both the last reader to retain RSA and the first reader to lose it.
+  const phase = at => at - Math.ceil(at/cache)*cache;
+  const times = new Set([-1, phase(remove-1), phase(remove)]);
   for (let part=0; times.size<apps; part++) times.add(-Math.floor(cache*(part%11)/11)-Math.floor(part/11)||0);
   return [...times].sort((a,b)=>a-b);
 }
@@ -52,10 +53,16 @@ function assess(scenario, list, rows) {
 /* Yields "begin", then for each scenario twelve times "row" and one "scenario", then "done". */
 export async function* rehearse({cache, life, signal, list=scenarios(cache,life)}) {
   const grid = columns(cache,life), summaries = [];
+  if (list.filter(item=>item.id==='plan').length!==1) throw Error('Choose exactly one plan to evaluate.');
+  // A custom schedule may extend past the page's usual scale. Include its changes in the last cell.
+  for (const item of list) {
+    const end = Math.max(item.sign+life,item.remove+item.cache);
+    grid.at(-1).to = Math.max(grid.at(-1).to,Math.round(end*60)+1);
+  }
   yield {type:'begin', cache, life, columns:grid.map(({start,end,from})=>({start,end,minute:from/60})), scenarios:list.map(({id})=>id), apps};
   for (const scenario of list) {
-    const reads = readTimes(scenario.cache*60,Math.round(scenario.remove*60)), rows = [];
     const [keep,sign,remove] = [scenario.cache,scenario.sign,scenario.remove].map(minute=>Math.round(minute*60)), last = grid.at(-1).to;
+    const reads = readTimes(keep,remove), rows = [];
     // The first and the last second of every column, the seconds around each change of this scenario,
     // and the last second in which the last RSA login is still valid.
     const times = [...new Set([...grid.flatMap(({from,to})=>[from,to-1]), ...[0,sign,remove,remove+keep].flatMap(at=>[at-1,at]), sign+life*60-2])].filter(at=>at>=grid[0].from && at<last).sort((a,b)=>a-b);
@@ -75,6 +82,6 @@ export async function* rehearse({cache, life, signal, list=scenarios(cache,life)
     summaries.push(assess(scenario,grid,rows));
     yield {type:'scenario', ...summaries.at(-1)};
   }
-  yield {type:'done', result:{version:1, at:new Date().toISOString(), cache, life, apps, verdict:summaries[0].verdict, node:process.version,
+  yield {type:'done', result:{version:1, at:new Date().toISOString(), cache, life, apps, verdict:summaries.find(row=>row.id==='plan').verdict, node:process.version,
     scenarios:summaries.map(({fakes,...rest})=>rest)}};
 }

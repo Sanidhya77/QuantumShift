@@ -3,7 +3,7 @@ import { $, el, icon } from './dom.mjs';
 import { COL, clamp, mix, play, rgb, still } from './motion.mjs';
 import { chance } from './iso.mjs';
 import { eventsOf } from './store.mjs';
-import { clock, clockText, count, duration, moments, outcome } from './plan.mjs';
+import { clock, clockText, duration, moments, outcome } from './plan.mjs';
 
 const button = $('#test-plan'), state = $('#trial-state'), host = $('#walls'), rows = 12, empty = [58, 70, 92];
 const titles = {
@@ -105,7 +105,7 @@ async function start() {
       else if (event.type === 'done') done = event.result;
     }
     if (!done) throw Error('The test stopped early. Try again.');
-    state.textContent = done.verdict === 'HOLDS' ? 'Your plan held. The other two walls show what a wrong number or no waiting would do.' : 'This plan refused ' + count(done.scenarios[0].refused) + ' logins. Do not follow it.';
+    state.textContent = done.verdict === 'HOLDS' ? 'Your plan held. The other two walls show what a wrong number or no waiting would do.' : outcome(done.scenarios.find(row=>row.id==='plan'))[1] + '. Do not follow this plan.';
   } catch (error) {
     if (run !== abort) return;
     state.textContent = abort.signal.aborted ? 'Stopped. Nothing was proven.' : error.message;

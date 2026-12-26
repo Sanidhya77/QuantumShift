@@ -11,6 +11,29 @@ async function run(options) {
 }
 const summary = (list,id) => list.find(event=>event.type==='scenario' && event.id===id);
 
+test('a reader refreshing at retirement can lose the last valid login for one second', async ()=>{
+  const cache = 10, life = 5, remove = 898/60;
+  // Issued at second 599, valid through 898. The key is removed at 898.
+  const events = await run({cache,life,list:[{id:'plan',cache,sign:10,remove}]});
+  assert.equal(summary(events,'plan').verdict,'BREAKS');
+  assert.equal(summary(events,'plan').from,remove);
+  assert.equal(summary(events,'plan').to,remove);
+  assert.equal(events.at(-1).result.verdict,'BREAKS');
+});
+
+test('a delayed switch cannot disappear beyond the chart and pass', async ()=>{
+  const events = await run({cache:1,life:5,list:[{id:'plan',cache:1,sign:10,remove:10}]});
+  assert.equal(events.at(-1).result.verdict,'BREAKS');
+  assert.equal(summary(events,'plan').from,10);
+});
+
+test('a passing comparison cannot stand in for a broken plan', async ()=>{
+  const [plan,,broken] = scenarios(1,5);
+  const events = await run({cache:1,life:5,list:[{...plan,id:'comparison'},{...broken,id:'plan'}]});
+  assert.equal(summary(events,'plan').verdict,'BREAKS');
+  assert.equal(events.at(-1).result.verdict,'BREAKS');
+});
+
 test('the columns meet at every moment of the plan, and leave no gap', ()=>{
   for (const cache of cacheTimes) for (const life of loginTimes) {
     const list = columns(cache,life), {sign,remove,clean} = moments(cache,life), starts = new Set(list.map(({from})=>from));
