@@ -21,4 +21,3 @@ A test app could fetch the new key list and keep using its old keys. QuantumShif
 
 - A version match is a clue. A passing app check covers one page of one test copy. With multiple processes, the check cannot prove that every process answered.
 - The hosted demo runs disposable samples. Use synthetic inputs and the local edition for your own app. The switch planner models the timings you supply.
-- The [pull request example](README.md#run-it-on-every-pull-request) pins a public revision that predates the local npm alias and Go replacement fixes.

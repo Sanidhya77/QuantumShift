@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Sanidhya77/QuantumShift
-          ref: fa2481b166954db816740e11dd7857d3c9cf685f
+          ref: bd05a85e02da4e4e2f40e56f49bf8b281175205a
           path: quantumshift
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
