@@ -53,7 +53,7 @@ export async function command(args) {
   console.log('\nRead '+result.read.length+' package '+(result.read.length===1 ? 'file' : 'files')+' in '+folder+'\n');
   for (const {result:outcome,package:name,version,file,reason,next,tested} of result.found)
     console.log('  '+labels[outcome]+'  '+name+' '+(version ?? '')+'  in '+file+'\n           '+[reason,next,tested===false && outcome!=='UNKNOWN' && 'Not tested itself. This is what the nearest versions we tested did.'].filter(Boolean).join(' '));
-  if (!result.found.length) console.log('  None of the 27 libraries we tested is listed here. Your app may use another one.');
+  if (!result.found.length) console.log('  No matching library in the files read. Exit 0 here says nothing about whether your app will keep accepting logins.');
   if (result.unreadable.length) console.log('\nNot read: '+result.unreadable.join(', '));
   console.log('\nThis compares versions only. It cannot see if your app uses the library to check logins, or how. Test the app itself: '+program+' check-app --help');
 }

@@ -2,8 +2,6 @@
 import { mkdir, writeFile, mkdtemp, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { audit, basePath, inspect, targets } from './engine.mjs';
-import { report } from './report.mjs';
 
 const out = fileURLToPath(new URL('./out/',import.meta.url));
 const help = `QuantumShift. Add quantum-safe login keys without locking people out.
@@ -36,6 +34,9 @@ async function main([command='help',target='ML-DSA-44',flag,id,...rest]) {
     const { command: run } = await import('./src/commands.mjs');
     return run(process.argv.slice(2));
   }
+  // A local scan must work before npm ci, even on a machine without network access.
+  const { audit, basePath, inspect, targets } = await import('./engine.mjs');
+  const { report } = await import('./report.mjs');
   if (!targets.includes(target) || !['inspect','audit','stage'].includes(command) ||
       rest.length || (command==='stage' ? flag!=='--approve'||!id : ![undefined,'--json'].includes(flag)||id)) {
     throw Error('Usage: node cli.mjs inspect|audit TARGET [--json] or node cli.mjs stage TARGET --approve REVIEW_ID');
@@ -72,7 +73,9 @@ async function main([command='help',target='ML-DSA-44',flag,id,...rest]) {
   if(!r.ready) process.exitCode=2;
 }
 main(process.argv.slice(2)).catch(e=>{
-  const error = e.name==='ZodError' ? 'Unsupported contract or plan fields. See examples/.' :
+  const error = e.code==='ERR_MODULE_NOT_FOUND' && e.message.startsWith('Cannot find package ') ?
+    'Missing QuantumShift dependencies. Run npm ci --ignore-scripts in the QuantumShift folder, then retry this command.' :
+    e.name==='ZodError' ? 'Unsupported contract or plan fields. See examples/.' :
     e instanceof SyntaxError ? 'Invalid JSON input.' : e.message;
   console.error(error);
   process.exitCode=1;

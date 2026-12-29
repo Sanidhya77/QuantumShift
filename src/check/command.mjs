@@ -1,6 +1,5 @@
 // node cli.mjs check-app
 import { parseArgs } from 'node:util';
-import { createIssuer } from './issuer.mjs';
 import { carrier, parseTarget } from './target.mjs';
 import { checkApp } from './run.mjs';
 import { explain, setupHelp } from './advice.mjs';
@@ -9,6 +8,10 @@ import { environment, manage } from './start.mjs';
 import { program } from '../program.mjs';
 
 export const usage = `Usage: ${program} check-app --url http://localhost:3000/api/me [options]
+
+${program==='node cli.mjs' ?
+  'From a fresh checkout, run npm ci --ignore-scripts in the QuantumShift folder first.\nTry the bundled app: node cli.mjs check-app --url http://127.0.0.1:3000/api/me --start "node examples/apps/both.mjs"' :
+  'Try a bundled app in the browser: '+program+' open'}
 
 What the app should do
   --accept both|rsa      both: also accept quantum-safe logins (default). rsa: only keep today's logins working.
@@ -23,11 +26,13 @@ How your app checks logins
   --type JWT|at+jwt      The type in the login.
 
 How your app runs
-  --container            The app runs in Docker on this computer.
+  --container            Use host.docker.internal for the keys. Publish the app port on 127.0.0.1.
+                         Pass JWKS_URL, ISSUER and AUDIENCE into the container with docker run -e.
   --processes 4          The app runs this many processes. Each login is sent often enough to reach them all.
   --start COMMAND        Let QuantumShift start your app, and restart it when the new key is added.
   --stop COMMAND         How to stop it, for example "docker compose down". Only needed if it runs in the background.
   --env NAME=VALUE       A setting for your app, with {keys}, {issuer} or {audience} in it. Repeat it for more.
+                         Quote the whole setting in PowerShell, for example --env "OIDC_KEYS={keys}".
 
   --issuer-port 4310     The port that serves the test keys.
   --json                 Print the result as JSON.
@@ -57,6 +62,7 @@ export async function command(args) {
   let claims;
   try { claims = JSON.parse(values.claims); } catch { throw Error('Extra claims must be one JSON object.'); }
   const target = parseTarget(values.url), carry = carrier(values);
+  const { createIssuer } = await import('./issuer.mjs');
   const issuer = await createIssuer({port, audience:values.audience, claims, type:values.type, alg:values.alg, container:values.container, ...(values.subject && {subject:values.subject})});
   const say = values.json ? ()=>{} : line=>console.log(line);
   // With --json, only the result goes to standard output.

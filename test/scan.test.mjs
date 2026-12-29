@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -132,6 +132,39 @@ test('every release test ran, and the page and notes name the right fix', async 
 });
 
 const cli = (...args) => new Promise(resolve=>execFile(process.execPath,['cli.mjs','scan',...args],{cwd:fileURLToPath(new URL('..',import.meta.url))},(error,out,err)=>resolve({code:error?.code ?? 0,out,err})));
+test('fresh checkout scans and shows the next step without installed dependencies', async t=>{
+  const folder = await mkdtemp(join(tmpdir(),'qs fresh '));
+  t.after(()=>rm(folder,{recursive:true,force:true}));
+  for (const path of ['cli.mjs','engine.mjs','report.mjs','example/course-api.mjs','src/program.mjs',
+    'src/check','src/scan','site/packages.mjs','site/library-help.mjs','research/libraries/results.json','research/libraries/releases.json'])
+    await cp(new URL('../'+path,import.meta.url),join(folder,path),{recursive:true});
+  const run = (...args)=>new Promise(resolve=>execFile(process.execPath,['cli.mjs',...args],{cwd:folder},
+    (error,out,err)=>resolve({code:error?.code ?? 0,out,err})));
+  await writeFile(join(folder,'requirements.txt'),'PyJWT==2.4.0');
+  const scan = await run('scan');
+  assert.equal(scan.code,2,scan.err);
+  assert.match(scan.out,/Breaks\s+pyjwt 2\.4\.0/);
+  const help = await run('check-app','--help');
+  assert.equal(help.code,0,help.err);
+  assert.match(help.out,/npm ci --ignore-scripts/);
+  assert.match(help.out,/--env "OIDC_KEYS=\{keys\}"/);
+  const check = await run('check-app','--url','http://127.0.0.1:3000/api/me');
+  assert.equal(check.code,1);
+  assert.match(check.err,/npm ci --ignore-scripts/);
+  assert.doesNotMatch(check.err,/ERR_MODULE_NOT_FOUND|node:internal/);
+});
+
+test('an unlisted package is not a passing app verdict', async t=>{
+  const folder = await mkdtemp(join(tmpdir(),'qs-unlisted-'));
+  t.after(()=>rm(folder,{recursive:true,force:true}));
+  await writeFile(join(folder,'go.mod'),'module example.com/demo\nrequire github.com/golang-jwt/jwt/v5 v5.2.1\n');
+  const result = await cli(folder);
+  assert.equal(result.code,0);
+  assert.match(result.out,/No matching library/);
+  assert.match(result.out,/check-app --help/);
+  assert.doesNotMatch(result.out,/Ready\.|Works\s+/);
+});
+
 test('scan reads a folder, skips installed packages and gives a code for scripts', async t=>{
   const folder = await mkdtemp(join(tmpdir(),'qs-scan-'));
   t.after(()=>rm(folder,{recursive:true,force:true}));
