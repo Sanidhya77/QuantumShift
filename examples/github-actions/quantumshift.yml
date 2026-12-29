@@ -1,0 +1,38 @@
+name: QuantumShift
+on: pull_request
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: QuantumShift library scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Sanidhya77/QuantumShift
+          ref: fa2481b166954db816740e11dd7857d3c9cf685f
+          path: quantumshift
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.13.0'
+          package-manager-cache: false
+      - name: Install only the pinned scanner's dependencies
+        run: npm ci --prefix quantumshift --ignore-scripts --no-audit --no-fund
+      - name: Check login libraries
+        shell: bash
+        run: |
+          # Keep the scanner's exit code and omit project paths and dependency sources from logs.
+          set -o pipefail
+          node quantumshift/cli.mjs scan project --json | node --input-type=module -e '
+            import { json } from "node:stream/consumers";
+            const {read, unreadable, found} = await json(process.stdin);
+            console.log("Files read:", read.length, "Skipped:", unreadable.length, "Matches:", found.length);
+            for (const row of found) console.log(row.result, row.library);
+          '

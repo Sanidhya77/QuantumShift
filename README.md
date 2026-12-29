@@ -33,6 +33,14 @@ Example for a project with `PyJWT==2.4.0` in `requirements.txt`
 
 It knows 27 libraries in JavaScript, Python, Go, Java, Ruby, PHP, C# and Rust, from [tests of 137 releases and 54 library versions](research/libraries/README.md). Exit 2 means a known failure in at least one key order. Exit 1 means the scan could not run or read a package file. Exit 0 means no known failure was found, including when no library matched. Test the app to check actual login behavior. The Home page can read the same files.
 
+## Run it on every pull request
+
+Copy [the GitHub Actions example](examples/github-actions/quantumshift.yml) to `.github/workflows/quantumshift.yml` in your project. It installs the pinned scanner separately and reads the proposed package files without running your app. The job prints library names and results. Run the local scan for file paths and upgrade advice.
+
+The job passes on exit **0** (no known break, including zero matches) and fails on **1** (the scan could not run or read any package files) or **2** (a library breaks in at least one key order).
+
+To block merges, make **QuantumShift library scan** a [required status check](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging). The [published scanner](https://github.com/Sanidhya77/QuantumShift/commit/fa2481b166954db816740e11dd7857d3c9cf685f) pinned here predates local fixes for npm aliases and Go replacements. Update `ref` to a reviewed full commit SHA once those fixes are published.
+
 ## Check your own app
 
 Use Node.js 24.13.0 or newer. Install dependencies once from the QuantumShift folder, then start the local web app. The downloadable ZIP supports the web app. Use a full repository checkout for the terminal commands below.
