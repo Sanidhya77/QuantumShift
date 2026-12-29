@@ -31,7 +31,9 @@ See the [workflow](../examples/github-actions/quantumshift.yml) and [local verif
 
 > Read AGENTS.md and the scan part of README.md. Add a short section "Run it on every pull request" with a GitHub Actions example that runs the scan with a fixed version and stops when a library breaks. Use the exit codes that exist. Explain in one sentence what exit 0, 1 and 2 mean there. Test the same commands locally on one project that breaks and one that works. Commit. Do not push.
 
-## 3. Prepare the release text · low effort
+## 3. Prepare the release text · completed 29 December 2026
+
+See the [0.1.0 draft](../CHANGELOG.md), [walkthrough](../challenge/WALKTHROUGH.md) and [verification notes](../challenge/MILESTONE-23.md). The original task follows.
 
 *Reason: short writing from facts that are already in the folder.*
 

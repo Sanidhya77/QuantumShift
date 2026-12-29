@@ -1,5 +1,7 @@
 # QuantumShift · Evidence pack
 
+[Two-minute walkthrough](WALKTHROUGH.md) · [0.1.0 release draft](../CHANGELOG.md)
+
 **The problem.** Publishing a quantum-safe key can interrupt existing RSA logins before anyone switches signers. In the December 2024 snapshot, [12 of 27 integrations refused a normal login in at least one key order](../research/libraries/README.md). Ten refused both orders and two depended on order. In the December 2026 snapshot four were affected. A [separate Windows implementation](MILESTONE-18.md) repeated six integrations across both snapshots and matched all 12 outcomes.
 
 **[Run the hosted demo](https://quantumshift.netlify.app/#/check).** Run the six checks on **Report service**, open the report, then select **Test the updated sample**. Try **Billing app** to see a failure after restart. [Test a switch plan](https://quantumshift.netlify.app/#/switch) to compare three schedules. The public backend only accepts sample choices and preset times.
@@ -24,6 +26,7 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | Hosted demo, downloadable local edition and live browser checks | Codex · [recorded settings](codex-usage.json) | [Milestone 20](MILESTONE-20.md) · `e385af8` |
 | Fresh-clone walkthrough, offline scan fixes and Windows Docker Desktop check | Codex · [recorded settings](codex-usage.json) | [Milestone 21](MILESTONE-21.md) · `4910e38` |
 | [GitHub Actions example](../examples/github-actions/quantumshift.yml) and six local cases | Codex · [recorded settings](codex-usage.json) | [Milestone 22](MILESTONE-22.md) · `992de12` |
+| Release notes, walkthrough and browser rehearsal | Codex · [recorded settings](codex-usage.json) | [Milestone 23](MILESTONE-23.md) · `fecb329` |
 
 The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 
