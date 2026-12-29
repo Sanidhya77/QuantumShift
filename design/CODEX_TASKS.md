@@ -23,7 +23,9 @@ See [the walkthrough and limitations](../challenge/MILESTONE-21.md). The origina
 
 > Read AGENTS.md. Act as a developer who has never seen this project. Work in a new empty folder outside this one, with a fresh clone of this local folder, because GitHub may not have the newest commits yet. Follow README.md only, word for word. First run the scan on three small projects that you create: npm, Python and Go. Then check an app with `--start`, and one in Docker Desktop with `--container`, `--start` and `--stop`. Write down the time to the first useful result, every place where you had to guess, and every message that did not say what to do next. You are not a real new user, so do not call the time a user study. Fix the README and the messages where you got stuck. Record everything, also what you could not test, in a new milestone and in challenge/EVIDENCE.md. Commit. Do not push.
 
-## 2. Let teams run the scan on every change · low effort
+## 2. Let teams run the scan on every change · completed 29 December 2026
+
+See the [workflow](../examples/github-actions/quantumshift.yml) and [local verification](../challenge/MILESTONE-22.md). The original task follows.
 
 *Reason: a short example from commands that already exist.*
 
