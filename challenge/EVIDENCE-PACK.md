@@ -2,7 +2,9 @@
 
 **The problem.** Publishing a quantum-safe key can interrupt existing RSA logins before anyone switches signers. In the December 2024 snapshot, [12 of 27 integrations refused a normal login in at least one key order](../research/libraries/README.md). Ten refused both orders and two depended on order. In the December 2026 snapshot four were affected. A [separate Windows implementation](MILESTONE-18.md) repeated six integrations across both snapshots and matched all 12 outcomes.
 
-**Try it in two minutes.** With Node.js 24.13.0 or newer:
+**[Run the hosted demo](https://quantumshift.netlify.app/#/check).** Run the six checks on **Report service**, open the report, then select **Test the updated sample**. Try **Billing app** to see a failure after restart. [Test a switch plan](https://quantumshift.netlify.app/#/switch) to compare three schedules. The public backend only accepts sample choices and preset times.
+
+**Run it locally.** Use Node.js 24.13.0 or newer.
 
 ```sh
 npm ci --ignore-scripts
@@ -19,6 +21,7 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | The original app check, site, plan test, library tests and project scan | Claude · Claude Opus 5.6 · effort not shown to the owner | [Milestones 11–16](EVIDENCE.md), through `d592c31` |
 | Independent review, regression fixes and a separate six-reader repeat | Codex · [recorded settings](codex-usage.json) | [Milestone 17](MILESTONE-17.md) and [Milestone 18](MILESTONE-18.md) |
 | A check of that review, and four repairs | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | [Milestone 19](MILESTONE-19.md) |
+| Hosted demo, downloadable local edition and live browser checks | Codex · [recorded settings](codex-usage.json) | [Milestone 20](MILESTONE-20.md) · `e385af8` |
 
 The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 

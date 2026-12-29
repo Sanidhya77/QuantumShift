@@ -1,5 +1,9 @@
 # QuantumShift
 
+[Try the live demo](https://quantumshift.netlify.app/#/check) · [Download the local web edition](https://quantumshift.netlify.app/quantumshift-local.zip)
+
+Run the six checks on **Report service**, open its report, then select **Test the updated sample**. The hosted backend runs disposable sample apps. To check your own app, extract the ZIP and follow `START-HERE.txt`. The full CLI, MCP server and research are in this repository.
+
 [![Tests](https://github.com/Sanidhya77/QuantumShift/actions/workflows/verification.yml/badge.svg)](https://github.com/Sanidhya77/QuantumShift/actions/workflows/verification.yml)
 
 **Add post-quantum login keys to your app without locking people out.** QuantumShift tests a copy of your own app on your computer, says what would break and what to change, and plans the switch of your JWT signing keys (JWKS) from RSA, ES256 or EdDSA to quantum-safe ML-DSA-44.
