@@ -29,6 +29,24 @@ test('an unreadable lock cannot hide a broken manifest from the CLI', async t=>{
   assert.deepEqual(JSON.parse(out).unreadable,['package-lock.json']);
 });
 
+test('a package file that cannot be read fails the scan, and a folder that is too deep does not', async t=>{
+  const folder = await mkdtemp(join(tmpdir(),'qs-partial-'));
+  t.after(()=>rm(folder,{recursive:true,force:true}));
+  await writeFile(join(folder,'requirements.txt'),'pyjwt==2.15.1');
+  const deep = join(folder,...'abcdefghij');
+  await mkdir(deep,{recursive:true});
+  const whole = await cli(folder,'--json');
+  assert.equal(whole.code,0,whole.err);
+  assert.deepEqual(JSON.parse(whole.out).unreadable,['a/b/c/d/e/f/g/h/i']);
+  await writeFile(join(folder,'package-lock.json'),'{');
+  const part = await cli(folder);
+  assert.equal(part.code,1);
+  assert.match(part.out,/Works\s+pyjwt 2\.15\.1/);
+  assert.match(part.out,/Not read: package-lock\.json[^]*not complete/);
+  await writeFile(join(folder,'requirements.txt'),'pyjwt==2.4.0');
+  assert.equal((await cli(folder)).code,2);
+});
+
 test('a dependency source or malformed value is never printed as a version',()=>{
   for (const version of ['git+https://source-canary@example.invalid/repo.git', {source:'source-canary'}, '2.0.0\nsource-canary']) {
     const rows = one('package-lock.json',JSON.stringify({dependencies:{jose:{version}}}));

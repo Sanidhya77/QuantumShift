@@ -109,7 +109,7 @@ input.addEventListener('change', async () => {
           return el('div', 'own-row', mark(outcomes[result], 'state'), el('div', '', el('b', 'mono', library + (version ? ' ' + version : '')), el('p', 'soft', reason + confidence + (next ? ' ' + next : '')), el('span', 'small', name(file))));
         }),
         el('p', 'small', 'This compares versions only. Run the check on your app to be sure.')]);
-    if (unreadable.length) box.prepend(el('p', '', 'Not read — ' + unreadable.map(name).join(', ')));
+    if (unreadable.length) box.prepend(el('p', '', 'Not read — ' + unreadable.map(name).join(', ') + (read.length ? '. The result below is not complete.' : '')));
   } catch { box.replaceChildren(el('p', '', offline)); }
   // Choosing the same file again should read it again.
   input.value = '';
