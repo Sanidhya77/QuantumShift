@@ -1,0 +1,9 @@
+.examples{border:0;margin:0;padding:0;display:grid;gap:10px}
+.examples legend{padding:0 0 10px}
+.examples label{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid var(--line);border-radius:5px;cursor:pointer}
+.examples label:has(:checked){background:#1b223a;border-color:var(--pq)}
+.examples label:has(:focus-visible){outline:2px solid var(--ink)}
+.examples label:hover{border-color:var(--edge)}
+.examples input{accent-color:var(--pq);width:16px;height:16px;margin:4px 0 0;flex-shrink:0}
+.examples span.small{display:block;margin-top:3px;color:var(--soft)}
+.examples:disabled{opacity:.7}

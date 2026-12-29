@@ -1,0 +1,16 @@
+<form class="panel form" id="connect" data-r="2">
+  <input type="hidden" name="mode" value="both"><input type="hidden" name="alg" value="RS256">
+  <div class="form-head"><h2>Choose a sample</h2><p class="soft">Each run creates fresh keys and a test app. The report stays in this tab.</p></div>
+  <fieldset class="examples">
+    <legend class="small">How the app reads its key list</legend>
+    <label><input type="radio" name="sample" value="breaks" checked><span><b>Report service</b><span class="small">Rejects the whole list when it sees a new key type.</span></span></label>
+    <label><input type="radio" name="sample" value="quiet"><span><b>Billing app</b><span class="small">Keeps old keys until a restart. We restart it during the test.</span></span></label>
+    <label><input type="radio" name="sample" value="passes"><span><b>Updated app</b><span class="small">Handles both signing methods. Compare it with the report service.</span></span></label>
+  </fieldset>
+  <div class="field-row"><h3>Check your own app</h3><p class="soft">Download the local edition and extract it. With Node.js 24.13 or later, run these commands in the extracted folder.</p>
+    <pre class="mono">npm ci --ignore-scripts
+npm start</pre>
+    <a class="button" href="/quantumshift-local.zip" download>Download local edition</a>
+    <a class="more" href="#/libraries">Scan a package file in this browser</a>
+  </div>
+</form>

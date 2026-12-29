@@ -1,8 +1,10 @@
 // What the local server knows: the test settings and the last result of each kind.
 export const store = { settings: null, own: null, sample: null };
-export const offline = 'QuantumShift is not answering. Start it again with npm start, then reload this page.';
+export const hosted = globalThis.document?.documentElement.hasAttribute('data-hosted') ?? false;
+export const offline = hosted ? 'The demo is unavailable. Try again in a minute or download the local edition.' : 'QuantumShift is not answering. Start it again with npm start, then reload this page.';
 
 export async function refresh() {
+  if (hosted) { store.settings = {hosted:true}; return store; }
   const response = await fetch('/api/state');
   if (!response.ok) throw Error(offline);
   Object.assign(store, await response.json());
@@ -17,7 +19,10 @@ export async function* eventsOf(path, input, signal) {
   } catch (error) {
     throw signal?.aborted ? error : Error(offline);
   }
-  if (!response.ok) throw Object.assign(Error((await response.json()).error), { form: response.status === 400 });
+  if (!response.ok) {
+    const problem = await response.json().catch(()=>null);
+    throw Object.assign(Error(problem?.error || (response.status===429 ? 'Please wait a minute before running another demo.' : offline)), { form: response.status === 400 });
+  }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = '';
   while (true) {
@@ -29,10 +34,11 @@ export async function* eventsOf(path, input, signal) {
   }
 }
 export async function* checkEvents(input, signal) {
+  if (hosted && !input.sample) throw Error('Use the local edition for your own app.');
   const slot = input.sample ? 'sample' : 'own';
-  for await (const event of eventsOf('/api/check', input, signal)) {
+  for await (const event of eventsOf('/api/check', hosted ? {sample:input.sample} : input, signal)) {
     if (event.type === 'keys') store[slot] = null;
-    if (event.type === 'done') store[slot] = event.text ? { result: event.result, text: event.text } : null;
+    if (event.type === 'done') store[slot] = event.text ? { result: event.result, text: event.text, html:event.html } : null;
     yield event;
   }
 }

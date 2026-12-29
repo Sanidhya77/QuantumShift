@@ -4,7 +4,7 @@ import { expectation, isRsa, loginName } from './decide.mjs';
 import { field, swap } from './motion.mjs';
 import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
-import { checkEvents, sampleInput, store } from './store.mjs';
+import { checkEvents, hosted, sampleInput, store } from './store.mjs';
 import { again, startSample } from './check.mjs';
 
 const view = $('[data-view=fix]'), detail = $('#detail');
@@ -79,19 +79,28 @@ function circuit({ result, text }) {
   choose(first < 0 ? result.verdict === 'READY' ? 1 : result.checks.findIndex(check => check.result !== 'pass') : first);
 }
 
+let downloads = [];
 function render(data, sample) {
   const { result, text } = data, count = kind => result.checks.filter(check => check.result === kind).length;
   const ready = result.verdict === 'READY', file = sample ? '/api/sample' : '/api/own';
   const save = link('Save report', file + '.html', 'button');
   save.download = '';
   $('#save-json').href = file + '.json';
-  const mine = link('Check my app', '#/check', 'button' + (ready ? ' primary' : ''));
+  if (hosted) {
+    downloads.forEach(url=>URL.revokeObjectURL(url));
+    downloads = [URL.createObjectURL(new Blob([data.html],{type:'text/html'})),
+      URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))];
+    [save.href,$('#save-json').href] = downloads;
+    save.download = 'quantumshift-sample.html';
+    $('#save-json').download = 'quantumshift-sample.json';
+  }
+  const mine = hosted ? link(ready ? 'Plan the switch' : 'Choose another sample',ready ? '#/switch' : '#/check','button'+(ready ? ' primary' : '')) : link('Check my app', '#/check', 'button' + (ready ? ' primary' : ''));
   const actions = sample ? ready ? [mine, save] : [button('Test the updated sample', 'button primary', () => go(() => startSample('passes'))), mine, save]
     : ready ? [link('Plan the switch', '#/switch', 'button primary'), button('Run again', 'button', () => go(again)), save]
     : [button('Run again', 'button primary', () => go(again)), save];
   shown = null;
   hero(ready ? 'two' : 'break', pqBlock(pqBytes, 0.6, 1, 0, ready ? undefined : 1));
-  head([result.name, 'Test copy on this computer', 'Checked ' + when.format(new Date(result.at)).replace(' at ', ', ')], verdicts[result.verdict], text.headline, text.summary, actions);
+  head([result.name, hosted ? 'Hosted sample' : 'Test copy on this computer', 'Checked ' + when.format(new Date(result.at)).replace(' at ', ', ')], verdicts[result.verdict], text.headline, text.summary, actions);
   $('#tally').replaceChildren(...[['pass', 'passed'], ['fail', 'failed'], ['unproven', 'not proven']].map(([kind, word]) =>
     el('div', count(kind) ? results[kind][0] : 'quiet', icon(results[kind][0]), el('strong', '', String(count(kind))), el('span', '', word))));
   circuit(data);
@@ -114,19 +123,19 @@ function empty(title, summary, actions) {
   $('#fix-body').hidden = true;
   shown = null;
   hero('two', pqBlock(pqBytes, 0.6, 1, 0));
-  head(['Report', 'Test copy on this computer'], null, title, summary, actions);
+  head(['Report', hosted ? 'Hosted sample' : 'Test copy on this computer'], null, title, summary, actions);
 }
 
 export async function open(route) {
-  const sample = route === 'sample', data = store[sample ? 'sample' : 'own'];
+  const sample = hosted || route === 'sample', data = store[sample ? 'sample' : 'own'];
   if (data) { if (shown !== data.result) render(data, sample); return; }
-  const mine = link('Check my app', '#/check', 'button primary');
+  const mine = link(hosted ? 'Choose a sample' : 'Check my app', '#/check', 'button primary');
   if (!sample) return empty('No report yet', 'Run a check on your app first. The result and what to fix appear here.', [mine, link('See a sample report', '#/sample', 'button')]);
   empty('Making a sample report', 'QuantumShift is testing a made-up app that comes with it.', []);
   let problem = 'The sample stopped early.';
   try { for await (const event of checkEvents(sampleInput('breaks'))) void event; }
   catch (error) { problem = error.message; }
-  if (location.hash !== '#/sample') return;
+  if (location.hash !== '#/' + route) return;
   if (store.sample) render(store.sample, true);
   else empty('The sample could not run', problem, [mine]);
 }

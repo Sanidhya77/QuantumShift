@@ -40,7 +40,7 @@ async function bridge() {
 }
 const prefix = alg => isRsa(alg) ? 'rsa' : alg.toLowerCase();
 
-export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT', alg='RS256', subject='quantumshift-test-user', container=false}={}) {
+export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT', alg='RS256', subject='quantumshift-test-user', container=false, loopbackOnly=false}={}) {
   let extra = checkClaims(claims), typ = type, sub = subject, signer = alg, reader = null;
   const readers = new Set();
   // The key that signs logins today, and a stranger's key of the same kind. Made once for each kind.
@@ -80,7 +80,7 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
   const settings = {issuer:null, jwksUrl:null, audience, port:bound};
   async function serveTo(containers) {
     // Open from the start, so that a container can read the keys before the first run.
-    const address = inside ? null : await bridge();
+    const address = inside || loopbackOnly ? null : await bridge();
     if (address) {
       const second = createServer(answer).listen(bound,address);
       try { await once(second,'listening'); inside = second; }

@@ -1,0 +1,21 @@
+[build]
+  publish = "public"
+  functions = "hosting/functions"
+
+[build.environment]
+  NODE_VERSION = "24.13.0"
+  NPM_FLAGS = "--ignore-scripts --no-audit --no-fund"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["jose"]
+  included_files = ["src/plan/model.mjs"]
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

@@ -51,7 +51,7 @@ function assess(scenario, list, rows) {
 }
 
 /* Yields "begin", then for each scenario twelve times "row" and one "scenario", then "done". */
-export async function* rehearse({cache, life, signal, list=scenarios(cache,life)}) {
+export async function* rehearse({cache, life, signal, list=scenarios(cache,life), model=new URL('model.mjs',import.meta.url)}) {
   const grid = columns(cache,life), summaries = [];
   if (list.filter(item=>item.id==='plan').length!==1) throw Error('Choose exactly one plan to evaluate.');
   // A custom schedule may extend past the page's usual scale. Include its changes in the last cell.
@@ -66,7 +66,7 @@ export async function* rehearse({cache, life, signal, list=scenarios(cache,life)
     // The first and the last second of every column, the seconds around each change of this scenario,
     // and the last second in which the last RSA login is still valid.
     const times = [...new Set([...grid.flatMap(({from,to})=>[from,to-1]), ...[0,sign,remove,remove+keep].flatMap(at=>[at-1,at]), sign+life*60-2])].filter(at=>at>=grid[0].from && at<last).sort((a,b)=>a-b);
-    const worker = new Worker(new URL('model.mjs',import.meta.url),{workerData:{reads, times, life:life*60, cache:keep, sign, remove}});
+    const worker = new Worker(model,{workerData:{reads, times, life:life*60, cache:keep, sign, remove}});
     try {
       // `on` keeps the rows that arrive while the reader is busy.
       for await (const [row] of on(worker,'message',{signal})) {

@@ -5,7 +5,7 @@ import { COL, field, still } from './motion.mjs';
 import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
 import { signature } from './scenes.mjs';
-import { checkEvents, restartSample, sampleInput, store } from './store.mjs';
+import { checkEvents, hosted, restartSample, sampleInput, store } from './store.mjs';
 
 const form = $('#connect'), rows = $('#rows'), log = $('#log'), caret = el('span', 'caret');
 const gates = [...$('#setup').children];
@@ -88,6 +88,12 @@ function apply(event) {
   // Asking again is part of the waiting, so it does not hide the message.
   if (event.type !== 'waiting' && event.type !== 'probe') $('#wait').hidden = true;
   switch (event.type) {
+    case 'restart':
+      line(at, 'App', 'Restarting the sample with the new list');
+      return 300;
+    case 'restarted':
+      line(at, 'App', event.back ? 'Sample restarted' : 'Sample could not restart');
+      return 300;
     case 'keys':
       line(at, 'Keys', 'Published ' + event.list.join(', '), 'keys-line');
       return 150;
@@ -214,6 +220,7 @@ function readForm() {
 // The log always gives the real times, and nothing is shown before it happened.
 export async function start(input) {
   if (run) return;
+  if (hosted) $('fieldset',form).disabled = true;
   clear();
   log.replaceChildren(caret);
   const abort = new AbortController(), queue = [];
@@ -248,6 +255,7 @@ export async function start(input) {
     if (pause && !current.skip) await Promise.race([new Promise(resolve => setTimeout(resolve, pause)), new Promise(resolve => { current.hurry = resolve; })]);
   }
   run = null;
+  if (hosted) $('fieldset',form).disabled = false;
   if (!finished) {
     clear();
     caret.remove();
@@ -269,6 +277,7 @@ function stopOrSkip() {
 export const again = () => lastInput?.sample ? start(lastInput) : submit();
 export function startSample(kind) {
   if (run) return;
+  if (hosted) form.elements.sample.value = kind;
   setName(samples[kind]);
   return start(sampleInput(kind));
 }
@@ -288,12 +297,13 @@ async function restart() {
   } catch { button.disabled = false; button.textContent = 'Restart the sample app'; }
 }
 function submit() {
+  if (hosted) return trySample(form.elements.sample.value);
   const input = readForm();
   if (input && !run) { remember(input); setName(input.name); return start(input); }
 }
 
 function settings() {
-  if (!store.settings) return;
+  if (hosted || !store.settings) return;
   const at = 'http://' + (form.elements.container.value ? store.settings.containerHost : '127.0.0.1') + ':' + store.settings.port;
   $('#settings').textContent = 'JWKS_URL=' + at + '/keys\nISSUER=' + at + '\nAUDIENCE=' + (form.elements.audience.value.trim() || 'my-app');
 }
@@ -334,11 +344,24 @@ function carrierRow() {
   $('#container-help').hidden = !form.elements.container.value;
   $('#carrier-row label').textContent = 'Name of the ' + (place.value || 'cookie');
 }
-form.elements.audience.value = 'my-app';
-recall();
-carrierRow();
+if (!hosted) {
+  form.elements.audience.value = 'my-app';
+  recall();
+  carrierRow();
+}
 form.addEventListener('submit', event => { event.preventDefault(); submit(); });
 form.addEventListener('input', () => {
+  if (hosted) {
+    if (!run) {
+      lastInput = null;
+      clear();
+      show('idle', idleNote);
+      setName(samples[form.elements.sample.value]);
+      $('#status').textContent = 'Ready to run';
+      $('#check-when').textContent = 'Not checked yet';
+    }
+    return;
+  }
   settings();
   carrierRow();
   if (run) return;
@@ -348,16 +371,16 @@ form.addEventListener('input', () => {
   setName(form.elements.name.value.trim());
   wants();
 });
-$('#try-sample').addEventListener('click', () => trySample('breaks'));
+$('#try-sample')?.addEventListener('click', () => trySample('breaks'));
 $('#restart').addEventListener('click', restart);
 $('#stop').addEventListener('click', stopOrSkip);
 $('#again').addEventListener('click', again);
 $('#retry').addEventListener('click', again);
-$('#copy').addEventListener('click', async () => {
+$('#copy')?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('#settings').textContent); $('#copy').textContent = 'Copied'; }
   catch { getSelection().selectAllChildren($('#settings')); $('#copy').textContent = 'Press Ctrl+C'; }
   setTimeout(() => { $('#copy').textContent = 'Copy'; }, 2000);
 });
 clear();
 wants();
-setName(form.elements.name.value.trim());
+setName(hosted ? samples[form.elements.sample.value] : form.elements.name.value.trim());
