@@ -27,10 +27,11 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | Fresh-clone walkthrough, offline scan fixes and Windows Docker Desktop check | Codex · [recorded settings](codex-usage.json) | [Milestone 21](MILESTONE-21.md) · `4910e38` |
 | [GitHub Actions example](../examples/github-actions/quantumshift.yml) and six local cases | Codex · [recorded settings](codex-usage.json) | [Milestone 22](MILESTONE-22.md) · `992de12` |
 | Release notes, walkthrough and browser rehearsal | Codex · [recorded settings](codex-usage.json) | [Milestone 23](MILESTONE-23.md) · `fecb329` |
+| A check of milestones 20 to 23, the exit code for unread package files and the wording of the demo | Claude, not Codex · effort not shown to the owner | [Milestone 24](MILESTONE-24.md) |
 
 The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 
-**What the record also shows.** The first 30 recorded requests used the same model at high effort, including small tasks. The [suggested effort levels](../design/CODEX_TASKS.md) are planning notes. Milestone 18 ran at high effort despite the medium recommendation.
+**What the record also shows.** All 36 recorded requests used the same model at high effort, including small tasks. The [suggested effort levels](../design/CODEX_TASKS.md) are planning notes. Milestone 18 ran at high effort despite the medium recommendation.
 
 ## The eight stages
 
@@ -52,6 +53,7 @@ The first and last names are from the [challenge page](https://www.geeksforgeeks
 - **A simple formula tied our replay** on all 20 frozen plans. We say so and claim no better accuracy. [Milestone 07](MILESTONE-07.md)
 - **A 90 second wait looked safe and was not.** A three second delay broke it, seen on the real clock. [Milestone 05](MILESTONE-05.md)
 - **Our own check said Ready when it was wrong.** Some apps fetch the new list and keep using the old one. Three failing tests came first, then the fix. [Milestone 11](MILESTONE-11.md#the-mistake-this-milestone-made-and-corrected)
+- **A later review found four more wrong Ready results.** One test app only seemed to use the new list, one refused it when the new key came first, and two accepted an expired or a fake login from the new signer. Codex wrote the failing tests, then the fixes. [Milestone 17](MILESTONE-17.md#when-ready-was-wrong)
 
 ## What is not proven
 

@@ -54,6 +54,8 @@ PowerShell `npm test` passed 159 of 159 tests. The [usage export](codex-usage.js
 
 **Release preparation, 29 December 2026, with Codex** · [Milestone 23](MILESTONE-23.md) records the [unreleased changelog](../CHANGELOG.md), [two-minute script](WALKTHROUGH.md), link checks and browser rehearsals.
 
+**Fixes after a check of milestones 20 to 23, 29 December 2026, built with Claude** · [What was wrong, the tests and the limits](MILESTONE-24.md). The Codex usage limit had run out, so the owner asked Claude to do it.
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
@@ -110,6 +112,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 | 29 Dec 2026 · First run | Owner requested the new-user walkthrough, Docker Desktop and a backend status check | Codex · [session record](codex-usage.json) | No separate model rationale supplied | [Walkthrough and corrections](MILESTONE-21.md) | Owner chose milestone 21 and asked to preserve evidence and local history. | `4910e38` · Two failing tests first. Three scans before installation, local app checks and two successful container runs. |
 | 29 Dec 2026 · GitHub Actions | Owner requested milestone 22 under the existing plan | Codex · [session record](codex-usage.json) | No separate model rationale supplied | [Consumer workflow and local checks](MILESTONE-22.md) | Owner chose the planned integration and local history. The plan excludes pushing. | `992de12` · actionlint passed. The pinned commands returned 2 for PyJWT 2.4.0, 0 for 2.5.0 and 1 for no package files. No hosted runner was used. |
 | 29 Dec 2026 · Release preparation | Owner requested milestone 23 with challenge documentation and local Git history | Codex · [session record](codex-usage.json) | No separate model rationale supplied | [Release drafts and rehearsal](MILESTONE-23.md) | Owner selected the planned release text. Publication was excluded. | `fecb329` · 11 links checked. Hosted rehearsal passed. A local worker launch error was reproduced and the rehearsal passed from a script file. |
+| 29 Dec 2026 · Review and debug | Summary: check what Codex changed and what is left, then do the backend and frontend fixes because the Codex limit is over. | Claude, not Codex · effort not shown to the owner | The Codex limit had run out | [Milestone 24](MILESTONE-24.md) | Owner asked Claude to do the fixes. Nothing was pushed or deployed. | `bd05a85` · The new scan test failed first. 172 tests, 11 local browser flows and the hosted browser test passed on Windows, Node 24.13.0. |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 

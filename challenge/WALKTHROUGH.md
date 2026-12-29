@@ -38,6 +38,6 @@ Open [Switch](https://quantumshift.netlify.app/#/switch), leave the preset times
 
 Return to the evidence pack and scroll to **Results that went against us**.
 
-> Codex built the login replay. When our checker gave a false pass, we wrote three failing tests before fixing it. Try QuantumShift locally on a test copy. Will a valid login survive your next key change?
+> Codex built the login replay. Later it reviewed our checker, found four test apps that wrongly got Ready, and wrote failing tests before the fixes. Try QuantumShift locally on a test copy. Will a valid login survive your next key change?
 
 If the connection stalls, pause the recording and retry the step. For an offline presentation, prepare the [local demo](../README.md#check-your-own-app) in advance. Choose **Check my app**, then **Try a sample app** to start the comparison.
