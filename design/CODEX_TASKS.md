@@ -10,12 +10,14 @@ node challenge/codex-usage.mjs > challenge/codex-usage.json
 
 ## Done
 
-- **Run everything on Windows:** all tests passed in PowerShell in [milestone 17](../challenge/MILESTONE-17.md) and [18](../challenge/MILESTONE-18.md). Docker Desktop is still open, see task 1.
+- **Run everything on Windows:** all tests passed in PowerShell in [milestone 17](../challenge/MILESTONE-17.md) and [18](../challenge/MILESTONE-18.md). [Milestone 21](../challenge/MILESTONE-21.md) covers Docker Desktop on Windows.
 - **Review the new code as an attacker:** [milestone 17](../challenge/MILESTONE-17.md).
 - **Repeat the library test:** [milestone 18](../challenge/MILESTONE-18.md).
 - **Repair what the review made harder to use:** done by Claude in [milestone 19](../challenge/MILESTONE-19.md), because the Codex limit had run out.
 
-## 1. Try it as a new user · medium effort
+## 1. Try it as a new user · completed 29 December 2026
+
+See [the walkthrough and limitations](../challenge/MILESTONE-21.md). The original task follows.
 
 *Reason: many steps, but each one either works or does not.*
 

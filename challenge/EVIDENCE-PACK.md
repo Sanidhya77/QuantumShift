@@ -22,6 +22,7 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | Independent review, regression fixes and a separate six-reader repeat | Codex · [recorded settings](codex-usage.json) | [Milestone 17](MILESTONE-17.md) and [Milestone 18](MILESTONE-18.md) |
 | A check of that review, and four repairs | Claude, not Codex · Claude Opus 5.6 · effort not shown to the owner | [Milestone 19](MILESTONE-19.md) |
 | Hosted demo, downloadable local edition and live browser checks | Codex · [recorded settings](codex-usage.json) | [Milestone 20](MILESTONE-20.md) · `e385af8` |
+| Fresh-clone walkthrough, offline scan fixes and Windows Docker Desktop check | Codex · [recorded settings](codex-usage.json) | [Milestone 21](MILESTONE-21.md) · `4910e38` |
 
 The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 
@@ -50,7 +51,7 @@ The first and last names are from the [challenge page](https://www.geeksforgeeks
 
 ## What is not proven
 
-- Docker was tested on Linux only. Docker Desktop on Windows and Mac is not.
+- Docker was tested on Linux and with the bundled sample on Windows Docker Desktop. Mac remains untested.
 - With several processes, a run very likely reaches each one, but it cannot prove it.
 - A pass covers six checks on one page of one test copy. Additional requests exercise controls and key-list adoption. A full security audit is outside the scope.
 

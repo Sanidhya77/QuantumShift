@@ -12,26 +12,30 @@ Run the six checks on **Report service**, open its report, then select **Test th
 
 ## Is your project at risk?
 
-This takes a few seconds and needs no setup. It reads your lock files and names the login libraries that refuse every login when a quantum-safe key joins the key list, with the version that fixes each one. It runs nothing from your project and sends nothing.
+The scan reads package files and reports versions that refused an existing login when a quantum-safe key joined the key list. It runs no project code. With Node.js 24.13.0 or newer and a full checkout of QuantumShift, you can scan offline before installing dependencies. From the QuantumShift folder, replace the quoted path with your project's folder.
 
-With Node.js 24.13.0 or newer, run this in your project folder:
+```sh
+node cli.mjs scan "../my project"
+```
+
+Alternatively, run the following in your project folder. This downloads the GitHub version, which may differ from a local checkout.
 
 ```sh
 npx github:Sanidhya77/QuantumShift scan
 ```
 
-Or, from a copy of this repository, `node cli.mjs scan path/to/your/project`.
+Example for a project with `PyJWT==2.4.0` in `requirements.txt`
 
 ```
   Breaks   pyjwt 2.4.0  in requirements.txt
            Refuses every login when the new key joins the list. Update it to 2.5.0 or newer.
 ```
 
-It knows 27 libraries in JavaScript, Python, Go, Java, Ruby, PHP, C# and Rust, from [tests of 137 releases and 54 library versions](research/libraries/README.md). It exits with 2 if one breaks, so a script can stop there. The Home page can read the same files. A version is only a hint, so test the app itself as well.
+It knows 27 libraries in JavaScript, Python, Go, Java, Ruby, PHP, C# and Rust, from [tests of 137 releases and 54 library versions](research/libraries/README.md). Exit 2 means a known failure in at least one key order. Exit 1 means the scan could not run or read a package file. Exit 0 means no known failure was found, including when no library matched. Test the app to check actual login behavior. The Home page can read the same files.
 
 ## Check your own app
 
-Use Node.js 24.13.0 or newer.
+Use Node.js 24.13.0 or newer. Install dependencies once from the QuantumShift folder, then start the local web app. The downloadable ZIP supports the web app. Use a full repository checkout for the terminal commands below.
 
 ```sh
 npm ci --ignore-scripts
@@ -50,20 +54,24 @@ To check an app of your own:
 
 QuantumShift publishes throwaway public keys on `127.0.0.1:4310`, and on Docker's own network if there is one. Its six checks cover normal logins before and after the change, a quantum-safe login, a large login, expiry and signature verification. When the new signer passes in both mode, the last two checks exercise each signer. JSON includes the individual attempts. If your app still remembers the old key list, the run waits up to 90 seconds. Restart the test copy then, and it continues at once.
 
-The same check runs in a terminal. In one, start a sample app that rejects unknown keys. In the other, check it.
+### Try the terminal check
+
+Stop `npm start` with Ctrl+C first to free port 4310. Run `npm ci --ignore-scripts` if you skipped the web setup. From the checkout root, try the following commands one at a time. Leave port 3000 free. QuantumShift starts the app, restarts it after the key change and stops it at the end.
 
 ```sh
-node examples/apps/strict.mjs
+node cli.mjs check-app --url http://127.0.0.1:3000/api/me --start "node examples/apps/strict.mjs"
 ```
 
+Expect **Not ready** and exit 2. The strict app rejects an existing RSA login after the new key appears. Now compare the updated sample. Expect **Ready** and exit 0.
+
 ```sh
-node cli.mjs check-app --url http://127.0.0.1:3000/api/me
+node cli.mjs check-app --url http://127.0.0.1:3000/api/me --start "node examples/apps/both.mjs"
 ```
 
-Or let QuantumShift start your app. It then restarts the app by itself when the new key joins the list, which is when a hidden fault shows. `--env` gives your app the test settings under the names that it uses.
+For an already running test copy, omit `--start` and apply the settings printed by the command. With `--start`, QuantumShift provides `JWKS_URL`, `JWKS_URI`, `ISSUER` and `AUDIENCE`. If your app expects other names, add `--env` and quote each assignment in PowerShell. This example assumes a sibling folder named `my-app` with its own npm `dev` script. Replace it with your actual startup command.
 
 ```sh
-node cli.mjs check-app --url http://localhost:3000/api/me --start "npm run dev" --env OIDC_KEYS={keys} --env OIDC_ISSUER={issuer}
+node cli.mjs check-app --url http://localhost:3000/api/me --start "npm --prefix ../my-app run dev" --env "OIDC_KEYS={keys}" --env "OIDC_ISSUER={issuer}"
 ```
 
 | If your app | Add |
@@ -78,11 +86,28 @@ node cli.mjs check-app --url http://localhost:3000/api/me --start "npm run dev" 
 
 The site has the same choices under **More settings**, except for starting your app. `node cli.mjs check-app --help` lists everything.
 
-**Docker.** Your container reads the test keys from `http://host.docker.internal:4310/keys`. On Linux, start it with `--add-host host.docker.internal:host-gateway`. Publish its port on this computer, so that the check can reach it.
+### Try Docker Desktop on Windows
+
+Use PowerShell in the full checkout after `npm ci --ignore-scripts`. Start Docker Desktop in Linux container mode. Run `docker version` and check that the Server section appears. If the Linux engine pipe is missing, start Docker Desktop and wait for it to finish starting. Stop the local web app and leave ports 4310 and 33021 free.
+
+Pull the image first so the download does not count against the app startup timeout. Copy the whole block into one PowerShell session.
+
+```powershell
+docker pull node:24.13.0-alpine
+$name = 'qs21-' + [guid]::NewGuid().ToString('N').Substring(0,10)
+$start = "docker run -d --name $name -p 127.0.0.1:33021:3000 -e HOST=0.0.0.0 -e JWKS_URL -e ISSUER -e AUDIENCE -v ./examples/apps:/app/apps:ro -v ./node_modules/jose:/app/node_modules/jose:ro node:24.13.0-alpine node /app/apps/both.mjs"
+node cli.mjs check-app --url http://127.0.0.1:33021/api/me --container --start $start --stop "docker rm -f $name"
+```
+
+Expect six passes, **Ready** and exit 0. The two read-only mounts supply the bundled app and its library. The app listens on all interfaces inside the container. Docker exposes it only on the host's loopback address. The container reads keys from `http://host.docker.internal:4310/keys`. The `-e` options forward the settings supplied by QuantumShift. On native Linux Docker Engine, add `--add-host host.docker.internal:host-gateway` before the image name.
+
+If interrupted, use `docker ps -a --filter "name=^/$name$"` in the same session. Only if that sample remains, remove it with `docker rm -f $name`.
+
+### Reading the result
 
 **Cookies.** Browsers drop a cookie of more than 4,096 bytes. A quantum-safe login takes about 3,400 before you add details, so QuantumShift fails a login that would not fit, even if the app accepts it.
 
-It exits with 0 if the app is ready, 2 if it is not ready or not proven, and 1 if the check could not run. Add `--accept rsa` if the app should not accept quantum-safe logins yet, and `--json` for a result a script can read. Stop `npm start` first, because both use port 4310.
+The app check exits with 0 if the app is ready, 2 if it is not ready or not proven, and 1 if the check could not run. Add `--accept rsa` if the app should not accept quantum-safe logins yet, and `--json` for a result a script can read.
 
 When your app passes, open **Switch** and enter two times: how long your apps remember the key list, and how long a login lasts. You get the three steps with their times. **Test this plan** then runs them with real test keys, twelve model apps and a fast clock. It also shows what happens if one number is wrong, or if you don't wait. It tests the plan, not your own app.
 
@@ -94,7 +119,7 @@ When your app passes, open **Switch** and enter two times: how long your apps re
 - The new key is always ML-DSA-44.
 - With several processes, each login is sent often enough to very likely reach them all: 34 times for four. That is a strong hint and not a proof.
 - 400, 401, 403, 422 and redirects count as refused. Every other status outside 200 to 299 fails the check.
-- Containers were tested with Docker on Linux. Docker Desktop on Windows and Mac is not tested yet.
+- Containers were tested with Docker on Linux and the bundled sample on [Docker Desktop for Windows](challenge/MILESTONE-21.md). Docker Desktop for Mac remains untested.
 - A login split over several cookies is not tested.
 - The likely cause is a guess from the app's answers. Its own log is the proof.
 
