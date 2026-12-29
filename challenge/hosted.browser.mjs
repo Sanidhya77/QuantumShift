@@ -54,6 +54,7 @@ try {
   await $('#fix-body').waitFor();
   const [report] = await Promise.all([page.waitForEvent('download'),page.getByText('Save report',{exact:true}).click()]);
   assert.match(await readFile(await report.path(),'utf8'),/Report service \(sample\)/);
+  assert.match(await $('#log-title + span').textContent(),/^Every request sent to the sample app,/);
   console.log('ok  sample and report download');
   await page.getByText('Test the updated sample',{exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('#over-note').textContent.startsWith('Ready.'));
@@ -65,6 +66,8 @@ try {
   assert.match(await $('#log').textContent(),/Sample restarted/);
   console.log('ok  automatic restart on billing sample');
   await page.goto(origin+'/#/switch');
+  await page.waitForFunction(()=>document.querySelector('#switch-ready span').textContent);
+  assert.equal(await $('#switch-ready span').textContent(),'This demo only tests samples. Check every app that reads your keys with the local edition before step 1.');
   await $('#test-plan').click();
   await page.waitForFunction(()=>document.querySelector('#test-plan').textContent==='Test again');
   assert.match(await $('#trial-state').innerText(),/^Your plan held/);

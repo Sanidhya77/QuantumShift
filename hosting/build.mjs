@@ -61,6 +61,7 @@ insert('Test copy on this computer','Hosted demo');
 insert('Use a test copy that runs on this computer. Never point this at your live app.','See what happens to existing logins when an ML-DSA-44 key joins the list. No account or private app details needed.');
 insert('What it touches, and what it leaves alone','What the local edition touches');
 insert('Six test logins','Six login checks');
+insert('Every request sent to your test copy','Every request sent to the sample app');
 insert('https://github.com/Sanidhya77" target="_blank" rel="noopener" aria-label="Sanidhya77 on GitHub','https://github.com/Sanidhya77/QuantumShift" target="_blank" rel="noopener" aria-label="QuantumShift on GitHub');
 if (html.includes('id="url"') || html.includes('id="claims"')) throw Error('Private inputs in public page');
 staged.set('public/index.html',Buffer.from(html));

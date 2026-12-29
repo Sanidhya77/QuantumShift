@@ -3,7 +3,7 @@ import { $, el, saveFile } from './dom.mjs';
 import { field, still } from './motion.mjs';
 import { blocks, pqBlock, rsaBlock } from './blocks.mjs';
 import { pqBytes, rsaBytes } from './keys.mjs';
-import { store } from './store.mjs';
+import { hosted, store } from './store.mjs';
 import { leave, reset, tested } from './trial.mjs';
 import { cacheTimes, clock, duration, loginTimes, markdown, minuteAt, moments, placeOf, signAt, stateAt, steps } from './plan.mjs';
 
@@ -96,7 +96,8 @@ function moved() {
 // The plan says what the last check of the person's own app means for step 1.
 function advice() {
   const box = $('#switch-ready'), { own } = store;
-  const [tone, text] = !own ? ['plain', 'No app checked yet. Check every app that reads your keys before step 1.']
+  const [tone, text] = hosted ? ['plain', 'This demo only tests samples. Check every app that reads your keys with the local edition before step 1.']
+    : !own ? ['plain', 'No app checked yet. Check every app that reads your keys before step 1.']
     : own.result.verdict !== 'READY' ? ['', own.result.name + ' has not passed the check. Fix it before step 1.']
     : own.result.mode === 'rsa' ? ['ok', own.result.name + ' can handle step 1. Before step 2, check it again with “Yes, accept both”.']
     : ['ok', own.result.name + ' passed the check. Check your other apps before step 1.'];
