@@ -1,0 +1,64 @@
+{
+ "version": 1,
+ "date": "2026-12-31",
+ "startTime": {
+  "jwcrypto now": {
+   "switchedOff": "ACCEPTED",
+   "switchedOn": "REFUSED JWTNotYetValid: Valid from 1798708215, time: 1798704616.1728904(leeway: 60)",
+   "goodLogin": "ACCEPTED",
+   "alreadyStarted": "ACCEPTED"
+  },
+  "jwcrypto 2024": {
+   "switchedOff": "ACCEPTED",
+   "switchedOn": "REFUSED JWTNotYetValid: Valid from 1798708215, time: 1798704616(leeway: 60)",
+   "goodLogin": "ACCEPTED",
+   "alreadyStarted": "ACCEPTED"
+  },
+  "web-token now": {
+   "switchedOff": "ACCEPTED",
+   "switchedOn": "REFUSED Jose\\Component\\Checker\\InvalidClaimException: The JWT can not be used yet.",
+   "goodLogin": "ACCEPTED",
+   "alreadyStarted": "ACCEPTED"
+  },
+  "web-token 2024": {
+   "switchedOff": "ACCEPTED",
+   "switchedOn": "REFUSED Jose\\Component\\Checker\\InvalidClaimException: The JWT can not be used yet.",
+   "goodLogin": "ACCEPTED",
+   "alreadyStarted": "ACCEPTED"
+  },
+  "jsonwebtoken now": {
+   "switchedOff": "ACCEPTED",
+   "switchedOn": "REFUSED ImmatureSignature",
+   "goodLogin": "ACCEPTED",
+   "alreadyStarted": "ACCEPTED"
+  },
+  "jsonwebtoken 2024": {
+   "switchedOff": "ACCEPTED",
+   "switchedOn": "REFUSED ImmatureSignature",
+   "goodLogin": "ACCEPTED",
+   "alreadyStarted": "ACCEPTED"
+  }
+ },
+ "smallKeyInHeader": {
+  "joserfc now": {
+   "named": "REFUSED BadSignatureError: bad_signature:",
+   "bare": "REFUSED BadSignatureError: bad_signature:",
+   "goodLogin": "ACCEPTED"
+  },
+  "joserfc 2024": {
+   "named": "REFUSED BadSignatureError: bad_signature:",
+   "bare": "REFUSED BadSignatureError: bad_signature:",
+   "goodLogin": "ACCEPTED"
+  }
+ },
+ "authlibWithoutKey": {
+  "2024": {
+   "calledWithoutKey": "ACCEPTED",
+   "calledWithKeyList": "REFUSED BadSignatureError: bad_signature:"
+  },
+  "now": {
+   "calledWithoutKey": "REFUSED AttributeError: 'NoneType' object has no attribute 'startswith'",
+   "calledWithKeyList": "REFUSED BadSignatureError: bad_signature:"
+  }
+ }
+}

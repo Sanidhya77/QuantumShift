@@ -14,6 +14,10 @@ func golangJWT(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	_, err = jwt.Parse(token, keys.Keyfunc, jwt.WithValidMethods([]string{"RS256"}), jwt.WithIssuer(issuer), jwt.WithAudience(audience))
+	rules := []jwt.ParserOption{jwt.WithIssuer(issuer), jwt.WithAudience(audience)}
+	if !bare {
+		rules = append(rules, jwt.WithValidMethods([]string{"RS256"}))
+	}
+	_, err = jwt.Parse(token, keys.Keyfunc, rules...)
 	return err
 }

@@ -20,6 +20,8 @@ fn check() -> Result<(), Box<dyn Error>> {
     let mut rules = Validation::new(Algorithm::RS256);
     rules.set_issuer(&[setting("ISSUER")]);
     rules.set_audience(&[setting("AUDIENCE")]);
+    // Off by default. START_TIME is for research/library-attacks.
+    rules.validate_nbf = env::var("START_TIME").is_ok();
     decode::<HashMap<String, serde_json::Value>>(&setting("TOKEN"), &key, &rules)?;
     Ok(())
 }

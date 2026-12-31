@@ -1,0 +1,15 @@
+// The 27 libraries: how to run each one, its name, and the two tested versions.
+// The versions are set in install.sh: the newest on 25 December 2026, and the newest two years earlier.
+export const libraries = [
+  ['node','jose','jose','6.3.1','5.9.6'], ['node','jwks-rsa','jsonwebtoken with jwks-rsa','9.0.3 with 4.1.0','9.0.2 with 3.1.0'], ['node','express-oauth2-jwt-bearer','express-oauth2-jwt-bearer','1.11.0','1.6.0'],
+  ['node','get-jwks','fast-jwt with get-jwks','6.3.8 with 11.0.3','5.0.2 with 11.0.0'], ['node','aws-jwt-verify','aws-jwt-verify','5.2.1','4.0.1'], ['node','node-jose','node-jose','2.2.0','2.2.0'],
+  ['python','pyjwt','PyJWT','2.15.1','2.10.1'], ['python','python-jose','python-jose','3.5.0','3.3.0'], ['python','authlib','Authlib, its authlib.jose module','1.10.0','1.4.0'],
+  ['python','joserfc','joserfc','1.8.0','1.0.1'], ['python','jwcrypto','jwcrypto','1.6.4','1.5.6'],
+  ['go','go-jose','go-jose','4.1.9','4.0.4'], ['go','go-oidc','go-oidc','3.22.0','3.11.0'], ['go','golang-jwt','golang-jwt with keyfunc','5.4.0 with 3.9.2','5.2.1 with 3.3.5'],
+  ['go','jwx','jwx','3.5.2','2.1.3'], ['go','go-jwt-middleware','Auth0 go-jwt-middleware','3.4.1','2.2.2'],
+  ['java','nimbus-jose-jwt','Nimbus JOSE+JWT','10.11.1','9.48'], ['java','spring-security','Spring Security','7.2.1','6.4.2'], ['java','jose4j','jose4j','0.9.7','0.9.6'],
+  ['java','auth0-java','Auth0 java-jwt with jwks-rsa','4.6.2 with 0.24.3','4.4.0 with 0.22.1'], ['java','jjwt','JJWT','0.13.0','0.12.6'],
+  ['ruby','ruby-jwt','ruby-jwt','3.5.0','2.9.3'], ['ruby','json-jwt','json-jwt','1.17.2','1.16.7'],
+  ['php','php-jwt','Firebase PHP-JWT','7.3.1','6.10.2'], ['php','web-token','web-token JWT','4.4.0','4.0.1'],
+  ['dotnet','identitymodel','Microsoft IdentityModel','8.26.0','8.3.0'], ['rust','jsonwebtoken','jsonwebtoken','12.0.0','9.3.0']
+];

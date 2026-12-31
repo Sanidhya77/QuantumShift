@@ -9,6 +9,10 @@ import (
 func init() { libraries["go-oidc"] = goOIDC }
 
 func goOIDC(ctx context.Context) error {
-	_, err := oidc.NewVerifier(issuer, oidc.NewRemoteKeySet(ctx, list), &oidc.Config{ClientID: audience, SupportedSigningAlgs: []string{"RS256"}}).Verify(ctx, token)
+	rules := &oidc.Config{ClientID: audience, SupportedSigningAlgs: []string{"RS256"}}
+	if bare {
+		rules.SupportedSigningAlgs = nil
+	}
+	_, err := oidc.NewVerifier(issuer, oidc.NewRemoteKeySet(ctx, list), rules).Verify(ctx, token)
 	return err
 }

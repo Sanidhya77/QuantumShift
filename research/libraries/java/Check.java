@@ -9,6 +9,8 @@ import java.util.Set;
 
 public class Check {
     static final String LIST = System.getenv("JWKS_URL"), ISSUER = System.getenv("ISSUER"), AUDIENCE = System.getenv("AUDIENCE"), TOKEN = System.getenv("TOKEN");
+    // BARE is for research/library-attacks: no algorithm named where the library allows that, and no claim checks written here.
+    static final boolean BARE = System.getenv("BARE") != null;
 
     static void nimbus() throws Exception {
         var processor = new com.nimbusds.jwt.proc.DefaultJWTProcessor<com.nimbusds.jose.proc.SecurityContext>();
@@ -22,13 +24,14 @@ public class Check {
     static void spring() {
         var decoder = org.springframework.security.oauth2.jwt.NimbusJwtDecoder.withJwkSetUri(LIST).build();
         decoder.setJwtValidator(org.springframework.security.oauth2.jwt.JwtValidators.createDefaultWithIssuer(ISSUER));
-        if (!decoder.decode(TOKEN).getAudience().contains(AUDIENCE)) throw new IllegalStateException("wrong audience");
+        if (!decoder.decode(TOKEN).getAudience().contains(AUDIENCE) && !BARE) throw new IllegalStateException("wrong audience");
     }
 
     static void jose4j() throws Exception {
-        new org.jose4j.jwt.consumer.JwtConsumerBuilder().setRequireExpirationTime().setExpectedIssuer(ISSUER).setExpectedAudience(AUDIENCE)
-            .setVerificationKeyResolver(new org.jose4j.keys.resolvers.HttpsJwksVerificationKeyResolver(new org.jose4j.jwk.HttpsJwks(LIST)))
-            .setJwsAlgorithmConstraints(org.jose4j.jwa.AlgorithmConstraints.ConstraintType.PERMIT, "RS256").build().processToClaims(TOKEN);
+        var rules = new org.jose4j.jwt.consumer.JwtConsumerBuilder().setRequireExpirationTime().setExpectedIssuer(ISSUER).setExpectedAudience(AUDIENCE)
+            .setVerificationKeyResolver(new org.jose4j.keys.resolvers.HttpsJwksVerificationKeyResolver(new org.jose4j.jwk.HttpsJwks(LIST)));
+        if (!BARE) rules.setJwsAlgorithmConstraints(org.jose4j.jwa.AlgorithmConstraints.ConstraintType.PERMIT, "RS256");
+        rules.build().processToClaims(TOKEN);
     }
 
     static void auth0() throws Exception {
