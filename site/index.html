@@ -21,12 +21,13 @@
 <canvas id="wipe" aria-hidden="true"></canvas>
 <noscript><p class="wrap">QuantumShift needs JavaScript. Every script on this page comes from your own computer.</p></noscript>
 
-<header class="bar" data-view="home"><div class="wrap">
+<header class="bar" data-view="home key"><div class="wrap">
 <a class="brand" href="#/home"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</a>
 <nav class="links" aria-label="On this page">
 <a href="#story">The lockout</a>
 <a href="#risk">Why change</a>
 <a href="#how">How it works</a>
+<a href="#/key">Attack a key</a>
 <a href="#need">Do I need this?</a>
 <a href="#touch">Safety</a>
 <a class="github" href="https://github.com/Sanidhya77" target="_blank" rel="noopener" aria-label="Sanidhya77 on GitHub, opens in a new tab"><svg class="brand-icon" aria-hidden="true"><use href="#github"/></svg></a>
@@ -123,6 +124,25 @@
 <div class="own-found" id="own-found" role="status"></div>
 </div>
 <p class="quiet small">Tested on 25 December 2026 with real keys. Each library checked one RSA login in a new process, as after a restart. The code is in <span class="mono">research/libraries</span>.</p>
+</div></section>
+
+<section class="band" id="keycheck"><div class="wrap stack">
+<div class="intro" data-r="0">
+<h2>Is your key itself weak?</h2>
+<p class="soft">The library check is about your code. This is about the key that signs your logins. Paste its public half, and QuantumShift tries to break it. It needs only the public key, and nothing you paste leaves your computer.</p>
+</div>
+<div class="panel attack-card" data-r="1">
+<div>
+<h3>Attack-test your own key</h3>
+<p class="soft">It factors keys made with bad primes, spots the ROCA fingerprint, flags keys that are too short or are well-known examples, and says whether the key is quantum-safe. When a key is breakable, it recovers the private key and forges an admin login to prove it.</p>
+<a class="button primary big" href="#/key">Attack a key</a>
+</div>
+<div class="panel sketch mono" aria-hidden="true">
+<p>RSA 2048, close primes<b class="no">Broken</b></p>
+<p>Forged admin login<b class="no">Verifies</b></p>
+<p>ML-DSA-44<b class="ok">Quantum-safe</b></p>
+</div>
+</div>
 </div></section>
 
 <section class="band" id="risk"><div class="wrap stack">
@@ -353,6 +373,30 @@
 <div class="save"><p class="soft">These times are an estimate from the two numbers you entered. QuantumShift has not tested them on your setup. Add a few minutes if your servers’ clocks differ.</p><button class="button primary" type="button" id="save-plan">Save plan</button></div>
 </div>
 </main>
+
+<main data-view="key" hidden>
+<section class="hero"><canvas class="field" aria-hidden="true"></canvas><div class="wrap"><div>
+<p class="context" data-r="0"><b>Attack a key</b><span>Public key only</span><span>Nothing leaves this computer</span></p>
+<h1 tabindex="-1" data-r="1">Attack-test your own key</h1>
+<p class="lead" data-r="2">Paste the public half of the key that signs your logins. QuantumShift tries to break it, and tells you whether it is quantum-safe. It never needs your private key.</p>
+</div></div></section>
+<div class="wrap page">
+<div class="columns">
+<form class="panel form" id="key-form" data-r="2">
+<div class="form-head"><h2>Paste a public key</h2><p class="small">A PEM public key, a JWK, or a JWKS key list. Not a private key.</p></div>
+<div class="field-row"><label for="key-text">Public key</label><textarea id="key-text" class="mono" rows="10" spellcheck="false" placeholder="-----BEGIN PUBLIC KEY-----&#10;…&#10;-----END PUBLIC KEY-----&#10;&#10;or  {&quot;kty&quot;:&quot;RSA&quot;,&quot;n&quot;:&quot;…&quot;,&quot;e&quot;:&quot;AQAB&quot;}"></textarea></div>
+<div class="key-actions"><button class="button primary" type="submit" id="key-go">Attack this key</button></div>
+<div class="key-samples-row"><span class="small">Or try a sample:</span><span id="key-samples"></span></div>
+<p class="small">QuantumShift reads the key on this computer. It runs nothing from it and sends it nowhere.</p>
+</form>
+<section class="six" data-r="4" aria-labelledby="key-title">
+<div class="six-head"><h2 id="key-title">What the attacks found</h2><span class="small" id="key-status" role="status">Paste a key, or pick a sample.</span></div>
+<div id="key-result" class="key-result"></div>
+</section>
+</div>
+</div>
+</main>
+
 <footer><div class="sign" data-view="home"><canvas id="sign" aria-hidden="true"></canvas></div><div class="wrap foot">
 <span class="brand"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</span>
 <span>Built for the GeeksforGeeks Build with Codex challenge</span>

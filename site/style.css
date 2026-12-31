@@ -602,3 +602,35 @@ main:has(#more[open]) .six{align-self:start}
 #attack-rows li{display:grid;grid-template-columns:minmax(0,1fr) 9rem 8rem;gap:4px 24px;align-items:center;padding:14px var(--inset);border-top:1px solid var(--line)}
 #attack-rows p{margin:4px 0 0;max-width:70ch}
 @media (max-width:700px){#attack-rows li{grid-template-columns:minmax(0,1fr) auto;padding:14px var(--inset)}#attack-rows li>div{grid-column:1/-1}}
+
+/* Attack a key */
+.attack-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 48px;align-items:center;padding:var(--inset)}
+.attack-card>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.attack-card h3{font-size:27px}
+.attack-card p{max-width:34em}
+@media (max-width:760px){.attack-card{grid-template-columns:minmax(0,1fr)}}
+.key-actions{display:flex;flex-wrap:wrap;gap:12px}
+.key-samples-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#key-samples{display:flex;flex-wrap:wrap;gap:8px 20px}
+#key-text{min-height:220px;line-height:1.6}
+.key-result{display:flex;flex-direction:column;gap:20px;padding:var(--inset)}
+.key-result:empty{display:none}
+.key-card{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.key-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding:16px var(--inset);border-bottom:1px solid var(--line)}
+.key-head b{font-size:18px}
+.key-head .small{display:block}
+.key-block{height:200px;background:var(--ground)}
+.key-block canvas{width:100%;height:100%}
+.key-findings{display:flex;flex-direction:column}
+.key-finding{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:4px 20px;align-items:start;padding:16px var(--inset);border-top:1px solid var(--line)}
+.key-finding:first-child{border-top:0}
+.key-finding .result{display:flex;align-items:center;gap:8px;font-weight:600}
+.key-finding.no .result{color:var(--no)}.key-finding.un .result{color:var(--un)}.key-finding.ok .result{color:var(--ok)}
+.key-finding p{margin:4px 0 0;max-width:60ch}
+.key-finding .more{margin-top:6px}
+.forged{padding:18px var(--inset);border-top:1px solid var(--line);background:var(--no-back);display:flex;flex-direction:column;gap:10px}
+.forged p{max-width:60ch}
+.forged pre{padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--ground);overflow-x:auto;word-break:break-all;white-space:pre-wrap;font-size:13px}
+.forged-actions{display:flex;flex-wrap:wrap;gap:8px 20px}
+.key-note{padding-top:4px}
+@media (max-width:620px){.key-finding{grid-template-columns:minmax(0,1fr)}}

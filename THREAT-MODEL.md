@@ -16,6 +16,19 @@ An API that accepts signed logins (JWT) and reads the public keys from a key lis
 
 A mistake in the switch can also lock out real users. The six checks and the switch plan cover that.
 
+## The signing key itself
+
+The app check assumes the signing key is sound. `check-key` tests that assumption from the public key alone.
+
+| Attacker | Can do | Tested by |
+|---|---|---|
+| Anyone with the public key | Factor a key made with close primes or a tiny factor, recover the private key and sign logins as any user | Fermat and trial-division factoring. When it succeeds, a forged admin login is produced and shown to verify |
+| Anyone with the public key | Factor a key made by the flawed Infineon library (CVE-2017-15361) | The ROCA fingerprint is flagged. The full factoring is not run |
+| Anyone | Sign logins with a short key, or with a copied example key whose private key is public | RSA below 2,048 bits is flagged; a key is matched against known example keys |
+| Someone with a future quantum computer | Forge logins signed with any RSA, EC or Ed25519 key | Noted on every classical key, with a recommendation to move to ML-DSA-44 |
+
+A public key only is read. The tool refuses anything that looks like a private key, runs nothing from the key, and makes no outside request. On the local site the pasted key reaches the server on this computer only; the hosted demo does not offer the key attack.
+
 ## QuantumShift itself
 
 | Risk | What limits it |
@@ -25,6 +38,7 @@ A mistake in the switch can also lock out real users. The six checks and the swi
 | Logins or secrets in a report | Reports hold no login and no private key. Address parts that look private are hidden |
 | Another web page uses the local site | Requests must come from the printed address |
 | `--start` runs a command | It runs only what you type, with your own rights |
+| A pasted key sent elsewhere | `check-key` reads a public key in memory on this computer and makes no outside request. A private key is refused |
 
 ## Not covered
 

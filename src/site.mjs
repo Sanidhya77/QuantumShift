@@ -11,6 +11,7 @@ import { signers } from './check/decide.mjs';
 import { checkApp } from './check/run.mjs';
 import { explain, explainAttacks, setupHelp } from './check/advice.mjs';
 import { reportPage } from './check/report.mjs';
+import { examine } from './key/examine.mjs';
 import { rehearse } from './plan/rehearsal.mjs';
 import { cacheTimes, loginTimes } from '../site/plan.mjs';
 import { start as strict } from '../examples/apps/strict.mjs';
@@ -18,7 +19,7 @@ import { start as both } from '../examples/apps/both.mjs';
 import { start as keepsOld } from '../examples/apps/keeps-old.mjs';
 
 const types = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',svg:'image/svg+xml',json:'application/json',woff2:'font/woff2'};
-const files = new Map([['/','index.html'], ...['style.css','app.mjs','dom.mjs','store.mjs','motion.mjs','scenes.mjs','keys.mjs','home.mjs','libraries.mjs','library-help.mjs','story.mjs','iso.mjs','gl.mjs','blocks.mjs','film.mjs','squares.mjs','pictures.mjs','check.mjs','fix.mjs','switch.mjs','plan.mjs','trial.mjs','mark.svg','archivo.woff2','jetbrains-mono.woff2'].map(name=>['/'+name,name]), ['/decide.mjs','../src/check/decide.mjs'], ['/packages.mjs','packages.mjs'], ['/releases.json','../research/libraries/releases.json'], ['/libraries.json','../research/libraries/results.json']]);
+const files = new Map([['/','index.html'], ...['style.css','app.mjs','dom.mjs','store.mjs','motion.mjs','scenes.mjs','keys.mjs','home.mjs','libraries.mjs','library-help.mjs','story.mjs','iso.mjs','gl.mjs','blocks.mjs','film.mjs','squares.mjs','pictures.mjs','check.mjs','fix.mjs','switch.mjs','key.mjs','plan.mjs','trial.mjs','mark.svg','archivo.woff2','jetbrains-mono.woff2'].map(name=>['/'+name,name]), ['/decide.mjs','../src/check/decide.mjs'], ['/packages.mjs','packages.mjs'], ['/releases.json','../research/libraries/releases.json'], ['/libraries.json','../research/libraries/results.json'], ['/samples/weak-rsa.json','../examples/keys/weak-close-primes.jwks.json'], ['/samples/ml-dsa.json','../examples/keys/ml-dsa-44.jwk.json']]);
 const samples = {breaks:{name:'Report service (sample)',start:strict}, passes:{name:'Updated app (sample)',start:both}, quiet:{name:'Billing app (sample)',start:keepsOld}};
 // The attack list travels with the text, so the page needs no copy of the wording.
 const inWords = result => ({...explain(result), ...(result.attacks && {attacks:explainAttacks(result.attacks)})});
@@ -113,12 +114,20 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
         }
         return fail(404,'Unknown address.');
       }
-      if (req.method!=='POST' || !['/api/check','/api/restart-sample','/api/test-plan'].includes(req.url)) return fail(404,'Unknown address.');
+      if (req.method!=='POST' || !['/api/check','/api/restart-sample','/api/test-plan','/api/examine-key'].includes(req.url)) return fail(404,'Unknown address.');
       if (req.headers.origin!=='http://'+host) return fail(403,'Local requests only.');
       if (req.url==='/api/restart-sample') {
         if (!busy || !running.size) return fail(409,'No sample app is being checked.');
         await restartSample();
         return json(200,{ok:true});
+      }
+      if (req.url==='/api/examine-key') {
+        if (req.headers['content-type']?.split(';')[0]!=='application/json') return fail(415,'Expected JSON.');
+        let input;
+        try { input = await readJson(req); } catch (error) { return fail(error instanceof RangeError ? 413 : 400,'Send the key as JSON.'); }
+        // A public key only. examine() never reads a private key, runs nothing and sends nothing.
+        try { return json(200,examine(String(input.text ?? ''))); }
+        catch (error) { return fail(400,error.message); }
       }
       if (req.headers['content-type']?.split(';')[0]!=='application/json') return fail(415,'Expected JSON.');
       if (req.url==='/api/test-plan') {

@@ -155,6 +155,23 @@ When your app passes, open **Switch** and enter two times: how long your apps re
 
 Use synthetic inputs only. QuantumShift keeps signing keys and generated logins out of its reports. Reports name the page you tested, without its query. Parts of the address that look like a login, a key, an email address or a long random value are hidden. The browser does not save the address or the audience. App names and cookie or header names can appear in reports and browser settings. Never put credentials there. Starting a new check replaces the previous report of that kind, even if setup fails. With `--start`, the output of your app stays hidden. Only if the app does not start, you see its last 20 lines, with anything that looks like a login, a key or a password hidden, and with the values you gave in `--env` hidden. This can miss a secret, so read the lines before you share them.
 
+## Attack-test your own key
+
+The scan looks at your libraries and the app check looks at your running app. This looks at the key itself — the public half of the key that signs your logins. It says whether a login signed with that key could be forged today, and whether the key is quantum-safe. It reads a public key only, never a private key, and sends nothing.
+
+Pass a PEM public key, a JWK, or a JWKS key list.
+
+```sh
+node cli.mjs check-key --key examples/keys/weak-close-primes.jwks.json
+node cli.mjs check-key --key examples/keys/ml-dsa-44.jwk.json
+```
+
+The first sample has two primes that sit too close together, so Fermat's method factors it in a fraction of a second. QuantumShift then rebuilds the private key and prints a forged **admin** login that verifies against the public key you gave — paste it into [jwt.io](https://jwt.io) to see it accept. Expect **Broken** and exit 2. The second is an ML-DSA-44 key; expect **Quantum-safe** and exit 0.
+
+It also flags RSA keys below 2,048 bits, keys with the ROCA fingerprint ([CVE-2017-15361](https://en.wikipedia.org/wiki/ROCA_vulnerability)), and well-known example keys whose private key is public, and it notes that RSA, EC and Ed25519 keys are safe today but not quantum-safe. Read a key from standard input with `--key -`, and add `--json` for a result a script can read.
+
+The local site has the same tool under **Attack a key**. The key is read on this computer only; on the hosted demo the screen points you to the local edition instead. What a key check cannot find is in the [threat model](THREAT-MODEL.md).
+
 ## Open the rollback dashboard
 
 This older part of QuantumShift reviews a proposed schedule, shows which verifier missed a key and retests a suggested correction. It uses a synthetic campus service and a fixed Node.js adapter.

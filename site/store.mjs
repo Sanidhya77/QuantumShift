@@ -45,6 +45,19 @@ export async function* checkEvents(input, signal) {
 
 export const sampleInput = kind => ({ name: 'Sample', sample: kind, mode: 'both', audience: 'my-app', claims: {}, type: 'JWT' });
 
+// Attack-test a public key the person pasted. The key is sent to the local server
+// on this computer, never anywhere else. On the hosted demo there is no server to
+// read it, so the page offers the local edition instead.
+export async function examineKey(text) {
+  if (hosted) throw Error('Download the local edition to attack-test your own key. Your key never leaves your computer.');
+  let response;
+  try { response = await fetch('/api/examine-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }); }
+  catch { throw Error(offline); }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw Error(data?.error || offline);
+  return data;
+}
+
 // Stops the sample app that is being checked and starts it again, as an update or a crash would.
 export async function restartSample() {
   const response = await fetch('/api/restart-sample', { method: 'POST' });

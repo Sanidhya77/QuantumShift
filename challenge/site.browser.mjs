@@ -347,8 +347,27 @@ try {
     assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
   });
 
+  await visit('a pasted public key is attacked, broken and shown as forgeable, and a quantum-safe key passes',{reducedMotion:'reduce'},async(page,$)=>{
+    await page.goto(site.origin+'/#/key');
+    await $('#key-title').waitFor();
+    // The weak sample has close primes, so it is factored and a login is forged.
+    await $('#key-samples button').first().click();
+    await $('.key-card .forged').waitFor();
+    assert.equal((await $('.key-card .chip').first().innerText()).trim(),'Broken');
+    assert.match(await $('.forged pre').innerText(),/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/);
+    // A quantum-safe key passes.
+    await $('#key-text').fill('{"kty":"AKP","alg":"ML-DSA-44","pub":"AAABBBCCCDDD"}');
+    await $('#key-go').click();
+    await page.waitForFunction(()=>document.querySelector('#key-result .chip')?.textContent.includes('Quantum-safe'));
+    // A private key is refused, and nothing the person pastes leaves the page.
+    await $('#key-text').fill('-----BEGIN PRIVATE KEY-----\nMIIsecret\n-----END PRIVATE KEY-----');
+    await $('#key-go').click();
+    await page.waitForFunction(()=>document.querySelector('#key-result .callout')?.textContent.match(/private key/));
+    assert.ok(await wide(page));
+  });
+
   await visit('nothing runs off a phone screen',{viewport:{width:390,height:844},reducedMotion:'reduce'},async(page,$)=>{
-    for (const screen of ['home','check','sample','switch']) {
+    for (const screen of ['home','check','sample','switch','key']) {
       await page.goto(site.origin+'/#/'+screen);
       if (screen==='sample') await $('#fix-body').waitFor();
       await page.waitForTimeout(300);
@@ -356,7 +375,7 @@ try {
       if (pictures) await page.screenshot({path:pictures+'/'+screen+'-phone.png',fullPage:true});
     }
     await page.setViewportSize({width:320,height:700});
-    for (const screen of ['home','check','sample','switch']) { await page.goto(site.origin+'/#/'+screen); await page.waitForTimeout(200); assert.ok(await wide(page),screen+' at 320'); }
+    for (const screen of ['home','check','sample','switch','key']) { await page.goto(site.origin+'/#/'+screen); await page.waitForTimeout(200); assert.ok(await wide(page),screen+' at 320'); }
   });
   console.log(done+' browser checks passed');
 } finally {
