@@ -9,6 +9,7 @@ const help = `QuantumShift. Add quantum-safe login keys without locking people o
   open         Open the site on this computer, with every check below that needs an app
   scan         Find login libraries in a project folder that break when the new key is added
   check-app    Test a copy of your own app with real test logins
+  check-key    Attack-test a public key: can a login it signs be forged, and is it quantum-safe?
 
 Add --help to scan or check-app for the options. README.md has the older commands: verify, suggest, demo, retirement, inspect, audit, stage.`;
 
@@ -29,6 +30,10 @@ async function main([command='help',target='ML-DSA-44',flag,id,...rest]) {
   if (command==='check-app') {
     const { command: check } = await import('./src/check/command.mjs');
     return check(process.argv.slice(3));
+  }
+  if (command==='check-key') {
+    const { command: checkKey } = await import('./src/key/command.mjs');
+    return checkKey(process.argv.slice(3));
   }
   if (['demo','verify','suggest'].includes(command)) {
     const { command: run } = await import('./src/commands.mjs');

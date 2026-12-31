@@ -1,0 +1,8 @@
+{
+  "kty": "RSA",
+  "n": "vsD3_kzepu3E4FmbL0_yqiDurL552lSvS4t6MXf19t66ookorQFSVv80fGG9skuLAymTiyTiZ8vsn_zETHBYSbr7D9z9XcQceOIiCrHxglNyIdaZltEZ1SezKdnG9jxmnJ2SkEQhZSaIg7sG2NbZYwBSjtHY2co0G4lpJM0Og5k",
+  "e": "AQAB",
+  "alg": "RS256",
+  "use": "sig",
+  "kid": "short-rsa"
+}

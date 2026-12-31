@@ -1,0 +1,7 @@
+{
+  "crv": "Ed25519",
+  "x": "ZFshYWuJTUv6hMXX8krRi75kInC1R_3GT4EDmC7u5yQ",
+  "kty": "OKP",
+  "use": "sig",
+  "kid": "ed25519-key"
+}

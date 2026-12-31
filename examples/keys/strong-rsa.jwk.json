@@ -1,0 +1,8 @@
+{
+  "kty": "RSA",
+  "n": "t_tdG7FZkMMoJiUjFeHOA78_PLVh3hA_cXR8x7ImJ_emg_UFdsYvvsgB8XTZPusv1ZbVcSFUN84Vw2JvxdbBGima0qOLrz8dxNJIkBqFGJqVbA9Ht5eVOfQNZoFl21OA7feokNNOtwBmtNWjflwzDrgXEI-oc6zHQh2PGXLvIeK9Bc7hbS_SgJBprEcIIPh4QFidIuB0MJ9bl6yrFYwn9Dn_m21y5k0-wQoefqPcw_BCe24BFSvMjTIOSHQ3HFg2_DtgViI6NlD7QUB-Fme95-pFdyX_fxsPYp4SkYku7j8msIz7P-efD-A6xGLRyREL5QyzvExqUBk59U8J7vL_jf2A8qggzc083jpEajbTUqOW5BwbuJfPxmJuxoa3dsXc0WNf7tbbKMCepNTquR_-0zWR0iLtelhEX4P-UNnEVk6YtdsfSVts5Qo_3mcX2RAWwH-Fsezsh1WsQ3dsLJKX2pI0b4fzvvYDE_RGTikbJ0ZK2mOvzIcDY-60N68-sfnf",
+  "e": "AQAB",
+  "alg": "RS256",
+  "use": "sig",
+  "kid": "strong-rsa"
+}
