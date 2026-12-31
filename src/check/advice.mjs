@@ -1,4 +1,5 @@
 // Plain words for a result. The page, the command line and the saved report all use this text.
+import { attacks } from './attacks.mjs';
 import { cookieLimit, inWords, isRsa, signers } from './decide.mjs';
 
 const number = value => value.toLocaleString('en');
@@ -68,6 +69,20 @@ const fixes = {
     steps:[['Decide what you want','If this is fine, choose “Yes, accept both” and run again.'],['Or list the allowed algorithms','Allow only RS256 until you are ready to switch.'],['Run the same six checks','The quantum-safe login should match your choice.']]}
 };
 
+const problems = {ACCEPTED:'It let this login in.', FETCHED:'It did not let the login in, but it opened the address that the login named.',
+  UNCLEAR:'It did not let the login in, but it answered with an error or not at all.', NO_GOOD_LOGIN:'The app stopped accepting good logins too, so this proves nothing.'};
+// The forged logins in plain words, for the command line and the report.
+export const explainAttacks = ({checks}) => checks.map(({id,result,reason,attempts})=>{
+  const {name,rule,link,harm,fix} = attacks.find(attack=>attack.id===id), through = attempts.filter(({accepted})=>accepted).map(({how})=>how);
+  return {id, name, rule, link, result, text:result==='pass' ? 'Refused.' : problems[reason]+(result==='fail' ? ' '+harm : ''), through, fix:result==='fail' ? fix : null};
+});
+function attackText({attacks:forged}) {
+  const list = explainAttacks(forged), bad = list.filter(({result})=>result==='fail');
+  return {headline:'This app falls for '+bad.length+' of '+attacks.length+' login attacks', summary:'The six switch checks found no failure, but a forged login got further than it should. This matters today, not only for the switch.',
+    warning:'Fix this before you plan any switch. It is a problem today.', cause:'the app leaves out a check that its login library needs you to turn on.',
+    steps:[...bad.map(({name,fix})=>[name,fix]),['Run the same checks again','Every forged login should be refused.']]};
+}
+
 const goodText = {
   before:['The test setup works','With one key in the list, the app reads it and lets the login in. This is how things are today.'],
   after:['The new key does not disturb RSA logins','The app uses the new key list and still accepts the RSA login.'],
@@ -113,6 +128,7 @@ function explainRsa(result) {
   const {checks,mode,verdict} = result;
   const failed = id => checks.find(check=>check.id===id && check.result==='fail');
   const details = checks.map(check=>{ const [title,text,next] = one(check,result); return {id:check.id,title,text,next}; });
+  if (verdict==='NOT_READY' && !checks.some(({result})=>result==='fail')) return {focus:null, ...attackText(result), checks:details};
   if (verdict==='NOT_READY') {
     // The quantum-safe login can fail only because of its size, so size comes first.
     // An error on a bad login is no proof that the app lets it in.
@@ -134,5 +150,7 @@ function explainRsa(result) {
   if (checks.some(check=>check.reason==='SOME_OLD')) return plain('Some copies of the app still use the old key list','The app runs several processes and each remembers its own list. Run again, and restart every process when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
   if (checks.some(check=>check.reason==='NOT_USED')) return plain('The app fetched the new key list but does not use it',
     'It may have failed to read the list and kept the old one. If so, nobody can log in after the next restart. Run again, and restart your test copy when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
+  if (result.attacks && checks.every(({result})=>result==='pass')) return plain('The login attacks gave no clear answer',
+    result.attacks.reason ? 'The app stopped accepting good logins during the attacks, so its refusals prove nothing. It may limit wrong logins. Turn that off in the test copy and run again.' : 'No forged login got in, but the app answered at least one with an error and not with a refusal. Look at its own log.','Do not read this as a pass. The six switch checks did pass.');
   return plain('The app has not read the new key list','RSA logins may seem to work only because the app still remembers the old list. Restart your test copy when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
 }

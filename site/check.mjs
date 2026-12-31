@@ -25,6 +25,7 @@ const emptyScan = { size: 0, pad: 0, key: 'rsa', on: false, at: 0 };
 const samples = { breaks: 'Report service (sample)', passes: 'Updated app (sample)', quiet: 'Billing app (sample)' };
 let scan = emptyScan, scanner = null, block = null, run = null, lastInput = null;
 
+const attackNames = { unsigned: 'No signature', changed: 'Changed after signing', 'public-secret': 'Public key used as a password', 'own-key': 'Brings its own key', 'own-list': 'Points to another key list', 'other-app': 'Made for another app', 'other-issuer': 'From another issuer', 'too-early': 'Not valid yet' };
 const wanted = (id, mode) => id === 'larger' ? 'Should not be too large' : expectation(id, mode) === 'accepted' ? 'Should be accepted' : 'Should be refused';
 const mode = () => form.elements.mode.value;
 const rowOf = Object.fromEntries(logins.map(({ id, name }) => {
@@ -149,6 +150,12 @@ function apply(event) {
       else line(at, 'Got', outcome(check), '', el('span', tone, word));
       return 170;
     }
+    case 'attack': {
+      const { attack } = event, [tone, word] = results[attack.result];
+      $('#status').textContent = $('#busy-note').textContent = 'Trying forged logins';
+      line(at, 'Forged', attackNames[attack.id], '', el('span', tone, word));
+      return 170;
+    }
     case 'done': return finish(event);
     case 'stopped': return stopped();
   }
@@ -203,7 +210,7 @@ function invalid(input, message) {
   return null;
 }
 function readForm() {
-  const { name, url, audience, claims, type, alg, place, carrier, container, processes, subject } = form.elements, count = Number(processes.value);
+  const { name, url, audience, claims, type, alg, place, carrier, container, attack, processes, subject } = form.elements, count = Number(processes.value);
   for (const input of [name, url, audience, claims, carrier, processes]) input.removeAttribute('aria-invalid');
   if (!name.value.trim()) return invalid(name, 'Give your app a name. It appears on the report.');
   if (!url.value.trim()) return invalid(url, 'Enter the address of a page in your test copy that only works after sign-in.');
@@ -213,7 +220,7 @@ function readForm() {
   if (place.value && !carrier.value.trim()) return invalid(carrier, 'Enter the name of the ' + place.value + ' that holds the login.');
   if (!Number.isInteger(count) || count < 1 || count > 32) return invalid(processes, 'Enter a number of processes from 1 to 32.');
   return { name: name.value.trim(), url: url.value.trim(), mode: mode(), audience: audience.value.trim(), claims: extra, type: type.value,
-    alg: alg.value, subject: subject.value.trim(), container: Boolean(container.value), processes: count, ...(place.value && { [place.value]: carrier.value.trim() }) };
+    alg: alg.value, subject: subject.value.trim(), container: Boolean(container.value), attack: Boolean(attack.value), processes: count, ...(place.value && { [place.value]: carrier.value.trim() }) };
 }
 
 // The app often answers in a few milliseconds. The page then shows each event for a moment, so people can follow it.

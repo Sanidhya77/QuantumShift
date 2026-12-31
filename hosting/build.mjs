@@ -13,7 +13,7 @@ const modules = 'app dom store motion scenes keys home libraries library-help st
 const site = ['index.html','style.css','mark.svg','archivo.woff2','jetbrains-mono.woff2','Archivo-LICENSE.txt',
   'JetBrains-Mono-LICENSE.txt','octicons-license.txt',...modules];
 const shared = ['package.json','package-lock.json','LICENSE','NOTICE',
-  ...['decide','advice','issuer','report','run','target'].map(name=>'src/check/'+name+'.mjs'),
+  ...['decide','attacks','advice','issuer','report','run','target'].map(name=>'src/check/'+name+'.mjs'),
   ...['both','keeps-old','serve','strict'].map(name=>'examples/apps/'+name+'.mjs'),
   'src/plan/rehearsal.mjs','src/plan/model.mjs','site/plan.mjs'];
 for (const path of shared) {

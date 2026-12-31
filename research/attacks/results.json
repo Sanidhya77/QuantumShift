@@ -1,0 +1,162 @@
+{
+ "version": 1,
+ "library": "jsonwebtoken",
+ "date": "2026-12-31",
+ "node": "v24.13.0",
+ "results": [
+  {
+   "version": "4.1.0",
+   "keyForm": "spki",
+   "sixChecks": [
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "attacks": "LETS_IN",
+   "letIn": [
+    {
+     "id": "public-secret",
+     "with": [
+      "HS256 with the RS256 key as PEM",
+      "HS256 with the RS256 key as PEM"
+     ]
+    },
+    {
+     "id": "too-early",
+     "with": [
+      "RS256"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "4.1.0",
+   "keyForm": "pkcs1",
+   "sixChecks": [
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "attacks": "LETS_IN",
+   "letIn": [
+    {
+     "id": "public-secret",
+     "with": [
+      "HS256 with the RS256 key as older RSA PEM",
+      "HS256 with the RS256 key as older RSA PEM"
+     ]
+    },
+    {
+     "id": "too-early",
+     "with": [
+      "RS256"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "4.2.1",
+   "keyForm": "spki",
+   "sixChecks": [
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "attacks": "LETS_IN",
+   "letIn": [
+    {
+     "id": "too-early",
+     "with": [
+      "RS256"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "4.2.1",
+   "keyForm": "pkcs1",
+   "sixChecks": null,
+   "attacks": "NOT_TESTABLE",
+   "letIn": []
+  },
+  {
+   "version": "4.2.2",
+   "keyForm": "spki",
+   "sixChecks": [
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "attacks": "LETS_IN",
+   "letIn": [
+    {
+     "id": "too-early",
+     "with": [
+      "RS256"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "4.2.2",
+   "keyForm": "pkcs1",
+   "sixChecks": [
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "attacks": "LETS_IN",
+   "letIn": [
+    {
+     "id": "too-early",
+     "with": [
+      "RS256"
+     ]
+    }
+   ]
+  },
+  {
+   "version": "9.0.3",
+   "keyForm": "spki",
+   "sixChecks": [
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "attacks": "HELD",
+   "letIn": []
+  },
+  {
+   "version": "9.0.3",
+   "keyForm": "pkcs1",
+   "sixChecks": [
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "attacks": "HELD",
+   "letIn": []
+  }
+ ]
+}

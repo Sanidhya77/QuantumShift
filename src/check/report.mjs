@@ -1,5 +1,5 @@
 // One saved page with no scripts and no outside files. It never holds a login or a private key.
-import { explain } from './advice.mjs';
+import { explain, explainAttacks } from './advice.mjs';
 import { inWords, loginName } from './decide.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g,char=>'&#'+char.charCodeAt(0)+';');
@@ -7,6 +7,18 @@ const verdicts = {READY:'Ready',NOT_READY:'Not ready',NOT_PROVEN:'Not proven'};
 const results = {pass:'Passed',fail:'Failed',unproven:'Not proven'};
 const expected = {accepted:'Accepted',refused:'Refused',same:'Same answer as the second login'};
 
+function attackTable(forged) {
+  const rows = explainAttacks(forged).map(({name,rule,link,result,text,through,fix})=>`<tr><th scope="row">${escape(name)}</th><td><a href="${escape(link)}">${escape(rule)}</a></td><td class="${result}">${results[result]}</td></tr>
+<tr class="why"><td colspan="3">${escape(text)}${through.length ? ' Worked with: '+escape(through.join('; '))+'.' : ''}${fix ? ' <b>Fix:</b> '+escape(fix) : ''}</td></tr>`).join('\n');
+  return `<h2>Forged logins</h2>
+<p>A safe app refuses every one of these.</p>
+${rows ? `<div class="table"><table>
+<thead><tr><th>Attack</th><th>Rule</th><th>Result</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>` : '<p>They were not sent, because the app did not accept a good login first.</p>'}
+`;
+}
 export function reportPage(result) {
   const text = explain(result);
   const rows = result.checks.map((check,i)=>`<tr><th scope="row">${escape(loginName(check.id,result.alg))}</th><td>${escape(check.alg ?? 'Not sent')}</td><td>${check.keys?.length ?? ''}</td><td>${expected[check.expected]}</td><td>${check.mixed ? 'Mixed' : check.status ?? (check.reason ? 'Not sent' : 'No answer')}</td><td class="${check.result}">${results[check.result]}</td></tr>
@@ -42,7 +54,7 @@ ${text.cause ? `<h2>Fix this first</h2>
 <tbody>
 ${rows}
 </tbody></table></div>
-<h2>What this covers</h2>
+${result.attacks ? attackTable(result.attacks) : ''}<h2>What this covers</h2>
 <p>QuantumShift sent these test logins to one test copy on one computer${result.carry?.cookie ? ', in a cookie' : ''}.${result.processes>1 ? ` It sent each one several times to reach the ${Number(result.processes)} processes, but it cannot prove that it reached every one.` : ''}${text.cause ? ' The cause is a likely one, because the app’s answers cannot show what happened inside it.' : ''} This report does not cover other apps, other copies or your live system.</p>
 </body>
 </html>

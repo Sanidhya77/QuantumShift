@@ -73,8 +73,9 @@ export function together(answers) {
   return {...answers.find(answer=>meaning(answer)!=='accepted'), mixed:Object.fromEntries(kinds)};
 }
 
-export function verdict(checks) {
+// forged is the result of the attacks, if they ran. An app that lets in a forged login is never ready.
+export function verdict(checks, forged=null) {
+  if (checks.some(check=>check.result==='fail') && checks.length===logins.length || forged?.verdict==='LETS_IN') return 'NOT_READY';
   if (checks.length!==logins.length) return 'NOT_PROVEN';
-  if (checks.some(check=>check.result==='fail')) return 'NOT_READY';
-  return checks.every(check=>check.result==='pass') ? 'READY' : 'NOT_PROVEN';
+  return checks.every(check=>check.result==='pass') && (!forged || forged.verdict==='HELD') ? 'READY' : 'NOT_PROVEN';
 }

@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 import { isRsa, signers } from './decide.mjs';
+import { forge, strangerList } from './attacks.mjs';
 
 const standard = ['iss','aud','sub','iat','exp','nbf'];
 const lifetime = 600;
@@ -92,10 +93,10 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
   try { await serveTo(container); }
   catch (error) { server.close(); throw error; }
 
-  async function sign(key, {kid=key.kid, issued=now(), claims:more={}}={}) {
-    const token = await new SignJWT({...extra, ...more}).setProtectedHeader({alg:key.alg, kid, typ})
-      .setIssuer(settings.issuer).setAudience(settings.audience).setSubject(sub)
-      .setIssuedAt(issued).setExpirationTime(issued+lifetime).sign(key.privateKey);
+  // kid null leaves the key name out.
+  async function sign(key, {kid=key.kid, issued=now(), claims:more={}, header={}}={}) {
+    const token = await new SignJWT({...extra, iss:settings.issuer, aud:settings.audience, sub, iat:issued, exp:issued+lifetime, ...more})
+      .setProtectedHeader({alg:key.alg, ...(kid!==null && {kid}), typ, ...header}).sign(key.privateKey);
     return {token, alg:key.alg, kid, signature:Buffer.from(token.split('.')[2],'base64url').length};
   }
   async function login(kind) {
@@ -121,6 +122,9 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
   }
   return {
     settings, login,
+    // Forged logins of one kind, see attacks.mjs. quantumToo says that the app accepts the new key as well.
+    forged:(id,{quantumToo=false,listAddress}={})=>forge(id,{good:sign, keys:quantumToo ? [usual,quantum] : [usual], published:published.filter(key=>key!==spare), stranger, listAddress}),
+    strangerList:()=>strangerList(stranger.jwk,{host:new URL(settings.issuer).hostname, inside:inside?.address().address}),
     get alg() { return signer; },
     async configure(next) {
       const claims = checkClaims(next.claims), pair = await pairFor(next.alg ?? 'RS256');

@@ -1,6 +1,7 @@
 // Runs the setup steps and the six checks, and reports each event as it happens.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { send } from './target.mjs';
+import { attacks, attackVerdict, judgeAttack } from './attacks.mjs';
 import { cookieLimit, expectation, judge, logins, meaning, reportPath, together, verdict } from './decide.mjs';
 
 const round = started => Math.round(performance.now()-started);
@@ -14,7 +15,8 @@ const confirmations = 8, atOnce = 8;
 
 // carry says where the login goes, see target.mjs. restart is given when QuantumShift started the app itself.
 // It restarts the app and returns false if the app did not come back.
-export async function* checkApp({target, issuer, mode='both', carry={}, processes=1, restart, wait={every:5000,limit:90000}, signal}) {
+// attack adds the forged logins of attacks.mjs after the six checks.
+export async function* checkApp({target, issuer, mode='both', carry={}, processes=1, restart, attack=false, wait={every:5000,limit:90000}, signal}) {
   const started = performance.now();
   const at = new Date().toISOString();
   const path = reportPath(target);
@@ -23,6 +25,8 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
   let usedAfter = null, restarted = false;
   // 'works' or 'fails' if a normal login was refused and the other key order was tried too.
   let newKeyLast = null;
+  // Stays null unless attack is set.
+  let forged = null;
   const rounds = roundsFor(processes), alg = issuer.alg;
   const event = (type,data) => ({type, at:round(started), ...data});
   const active = () => { if (signal?.aborted) throw new Stopped(); };
@@ -34,7 +38,7 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
     return answers;
   };
   const pause = async () => { try { await sleep(wait.every, undefined, {signal}); } catch { throw new Stopped(); } };
-  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, carry, processes, verdict:outcome, setup, checks, newKeyLast, usedAfter, restarted, ms:round(started), node:process.version}});
+  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, carry, processes, verdict:outcome, setup, checks, ...(attack && {attacks:forged}), newKeyLast, usedAfter, restarted, ms:round(started), node:process.version}});
   const failed = (code,status) => done('SETUP',{code, status:status ?? null});
 
   try {
@@ -139,6 +143,30 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       return meaning(together(await askTimes((await issuer.login('rsa')).token,Math.max(confirmations,rounds))))==='accepted' ? 'works' : 'fails';
     }
 
+    // A refusal only counts while the app still accepts a good login, so one is sent before and after the forged ones.
+    async function* attackAll(quantumToo) {
+      const works = async () => meaning(together(await askTimes((await issuer.login('rsa')).token,rounds)))==='accepted';
+      const found = [];
+      forged = {verdict:'NOT_PROVEN', reason:null, checks:found};
+      if (checks.find(({id})=>id==='after')?.result!=='pass' || !await works()) { forged.reason = 'NO_GOOD_LOGIN'; return; }
+      const list = await issuer.strangerList();
+      try {
+        for (const {id} of attacks) {
+          const tries = await issuer.forged(id,{quantumToo,listAddress:list.address}), answers = [];
+          for (const {token} of tries) answers.push(await askTimes(token,rounds));
+          const got = tries.map(({how},i)=>({how, status:(answers[i].find(answer=>meaning(answer)==='accepted') ?? answers[i].find(answer=>meaning(answer)!=='refused') ?? answers[i][0]).status, accepted:answers[i].some(answer=>meaning(answer)==='accepted')}));
+          const one = {id, ...judgeAttack(answers,{fetched:id==='own-list' && list.wasRead()}), attempts:got};
+          found.push(one); yield event('attack',{attack:one});
+        }
+      } finally { list.close(); }
+      // An app that starts to refuse everything, for example after too many wrong logins, has proved nothing.
+      if (!await works()) {
+        forged.reason = 'STOPPED_ANSWERING';
+        for (const one of found) if (one.result==='pass') { one.result = 'unproven'; one.reason = 'NO_GOOD_LOGIN'; }
+      }
+      forged.verdict = attackVerdict(found);
+    }
+
     let after, usesNewList = false, acceptsQuantum = false;
     for (const {id,kind} of logins) {
       if (id==='after') {
@@ -177,9 +205,10 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       }
       checks.push(check); yield event('check',{check});
     }
+    if (attack) yield* attackAll(acceptsQuantum);
     const second = checks.find(({id})=>id==='after');
     if (second.result==='fail' && !second.mixed) newKeyLast = yield* tryLast();
-    yield done(verdict(checks),null);
+    yield done(verdict(checks,forged),null);
   } catch (error) {
     if (!(error instanceof Stopped) && !signal?.aborted) throw error;
     yield event('stopped',{});

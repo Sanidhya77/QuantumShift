@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { listen } from '../src/site.mjs';
 import * as cached from '../examples/apps/cached.mjs';
+import * as fooled from '../examples/apps/easy-to-fool.mjs';
 import * as both from '../examples/apps/both.mjs';
 
 const { chromium } = (await import(pathToFileURL(process.env.QS_PLAYWRIGHT ?? 'tmp/dashboard-browser/node_modules/playwright-core/index.mjs').href)).default;
@@ -32,6 +33,24 @@ const wide = page => page.evaluate(()=>document.documentElement.scrollWidth<=inn
 const finish = $ => $('#over').waitFor();
 
 try {
+  await visit('forged logins are chosen, sent and explained',{reducedMotion:'reduce'},async(page,$)=>{
+    const app = await fooled.start({port:0,jwksUrl,issuer,audience:'my-app'});
+    try {
+      await page.goto(site.origin+'/#/check');
+      await $('#name').fill('Old login service');
+      await $('#url').fill(app.url);
+      await $('#more summary').click();
+      await $('#attack').selectOption('yes');
+      await $('#idle button').click();
+      await finish($);
+      await $('#open-report').click();
+      await $('#attacks').waitFor();
+      assert.match(await $('#fix-title').innerText(),/falls for 7 of 8/);
+      assert.equal(await $('#attack-rows li').count(),8);
+      assert.equal(await $('#attack-rows .no').count(),7);
+      assert.ok(await wide(page));
+    } finally { await app.close(); }
+  });
   await visit('request locations stay out of browser storage and the activity log',{reducedMotion:'reduce'},async(page,$)=>{
     const app = await both.start({port:0,jwksUrl,issuer,audience:'my-app'});
     try {

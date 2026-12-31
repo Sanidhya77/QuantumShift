@@ -2,7 +2,8 @@
 import { parseArgs } from 'node:util';
 import { carrier, parseTarget } from './target.mjs';
 import { checkApp } from './run.mjs';
-import { explain, setupHelp } from './advice.mjs';
+import { attacks } from './attacks.mjs';
+import { explain, explainAttacks, setupHelp } from './advice.mjs';
 import { loginName, reportPath, signers } from './decide.mjs';
 import { environment, manage } from './start.mjs';
 import { program } from '../program.mjs';
@@ -15,6 +16,10 @@ ${program==='node cli.mjs' ?
 
 What the app should do
   --accept both|rsa      both: also accept quantum-safe logins (default). rsa: only keep today's logins working.
+
+Security
+  --attacks              Also send forged logins that a safe app must refuse, such as one with no signature.
+                         Only your own test copy on this computer can be tested.
 
 How your app checks logins
   --alg ES256            How logins are signed today: ${Object.keys(signers).join(', ')}. Default RS256.
@@ -47,7 +52,7 @@ export async function command(args) {
   let values;
   try {
     ({values} = parseArgs({args, options:{url:text,accept:{...text,default:'both'},audience:{...text,default:'my-app'},claims:{...text,default:'{}'},
-      alg:{...text,default:'RS256'},cookie:text,header:text,subject:text,type:{...text,default:'JWT'},container:flag,processes:{...text,default:'1'},
+      alg:{...text,default:'RS256'},cookie:text,header:text,subject:text,type:{...text,default:'JWT'},container:flag,attacks:flag,processes:{...text,default:'1'},
       start:text,stop:text,env:{...text,multiple:true,default:[]},'issuer-port':{...text,default:'4310'},json:flag,help:flag}}));
   } catch (error) { throw Error(error.message+'\n'+wrong); }
   if (values.help) return console.log(usage);
@@ -83,7 +88,7 @@ export async function command(args) {
     if (values.container && process.platform==='linux') say('\nOn Linux, start the container with --add-host host.docker.internal:host-gateway');
     say('\nTesting '+target.origin+reportPath(target)+'\n');
     let result, waiting = '';
-    for await (const event of checkApp({target, issuer, mode:values.accept, carry, processes, restart:app && app.restart})) {
+    for await (const event of checkApp({target, issuer, mode:values.accept, carry, processes, restart:app && app.restart, attack:values.attacks})) {
       if (event.type==='waiting' && waiting!==event.for+event.fetched) {
         waiting = event.for+event.fetched;
         say('  Waiting for your app to '+(event.for==='first-list' ? 'read the test keys' : event.fetched ? 'use the new key list it fetched' : 'read the new key list')+', up to '+event.limit/1000+' s.'+(app ? '' : ' Restart your test copy to continue at once.'));
@@ -94,6 +99,11 @@ export async function command(args) {
       if (event.type==='check') {
         const {id,result:outcome,status,reason,mixed} = event.check;
         say('  '+words[outcome]+'  '+loginName(id,values.alg).padEnd(34)+(reason==='RECOVERED' ? 'change unconfirmed' : reason ? 'not sent' : mixed ? 'mixed answers' : status ?? 'no answer'));
+      }
+      if (event.type==='attack') {
+        const {id,result:outcome,reason,attempts} = event.attack;
+        if (id===attacks[0].id) say('\n  Forged logins, which the app should refuse');
+        say('  '+words[outcome]+'  '+attacks.find(attack=>attack.id===id).name.padEnd(38)+(reason==='FETCHED' ? 'opened the address' : [...new Set(attempts.map(({status})=>status ?? 'no answer'))].join(', ')));
       }
       if (event.type==='done') result = event.result;
     }
@@ -107,6 +117,10 @@ export async function command(args) {
     const {headline,summary,cause,steps} = explain(result);
     say('\n'+titles[result.verdict]+'. '+headline+'\n'+summary+(cause ? '\nLikely cause: '+cause : ''));
     steps.forEach(([title,text],i)=>say('  '+(i+1)+'. '+title+'. '+text));
+    if (result.attacks?.verdict==='LETS_IN') {
+      say('\nForged logins that got through');
+      for (const {name,rule,text,through} of explainAttacks(result.attacks).filter(({result})=>result==='fail')) say('  '+name+' ('+rule+'). '+text+(through.length ? '\n    Worked with: '+through.join('; ') : ''));
+    }
     if (processes>1) say('Each login was sent several times to reach your '+processes+' processes. That is a strong hint, not proof that every one was reached.');
     if (result.verdict!=='READY') process.exitCode = 2;
   } finally {

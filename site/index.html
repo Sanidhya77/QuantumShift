@@ -255,6 +255,7 @@
 <div class="field-row"><label for="place">Where does your app look for the login?</label><select id="place" name="place"><option value="">Authorization header, with Bearer</option><option value="cookie">A cookie</option><option value="header">Another header</option></select></div>
 <div class="field-row" id="carrier-row" hidden><label for="carrier">Name of the cookie</label><input id="carrier" name="carrier" class="mono" maxlength="100" autocomplete="off" spellcheck="false" placeholder="session"></div>
 <div class="field-row"><label for="container">Where does your app run?</label><select id="container" name="container" aria-describedby="container-help"><option value="">On this computer</option><option value="yes">In a Docker container on this computer</option></select><p class="small" id="container-help" hidden>On Linux, start the container with <span class="mono">--add-host host.docker.internal:host-gateway</span></p></div>
+<div class="field-row"><label for="attack">Also try forged logins?</label><select id="attack" name="attack" aria-describedby="attack-help"><option value="">No, only the six checks</option><option value="yes">Yes, try eight attacks too</option></select><p class="small" id="attack-help">Eight attacks that a safe app refuses, such as a login with no signature. They go to your test copy only.</p></div>
 <div class="field-row"><label for="processes">How many processes does it run?</label><input id="processes" name="processes" type="number" inputmode="numeric" min="1" max="32" value="1" aria-describedby="processes-help"><p class="small" id="processes-help">Each one remembers its own key list. With more than one, every login is sent several times to reach them all.</p></div>
 <div class="field-row"><label for="subject">User in the login</label><input id="subject" name="subject" class="mono" maxlength="200" autocomplete="off" spellcheck="false" placeholder="quantumshift-test-user" aria-describedby="subject-help"><p class="small" id="subject-help">Only if your app looks the user up. Use a made-up test user.</p></div>
 <div class="field-row"><label for="audience">Audience in the login</label><input id="audience" name="audience" class="mono" maxlength="200" autocomplete="off" spellcheck="false"></div>
@@ -300,6 +301,10 @@
 <div><h3></h3><p class="soft"></p><p><b class="pq">Next:</b> <span></span></p></div>
 <dl class="mono"></dl>
 </div></div>
+</section>
+<section class="panel clip" id="attacks" data-r="1" aria-labelledby="attacks-title" hidden>
+<div class="six-head"><h2 id="attacks-title">Forged logins</h2><span class="small">A safe app refuses every one of these.</span></div>
+<ul id="attack-rows"></ul>
 </section>
 <section class="first" id="first">
 <div class="intro" data-r="0"><h2>Fix this first</h2><p class="soft"><b>Likely cause:</b> <span id="cause"></span></p></div>

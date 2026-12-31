@@ -76,7 +76,9 @@ function circuit({ result, text }) {
   }
   $('#circuit').replaceChildren(rows[0], join, ...rows.slice(1));
   const first = result.checks.findIndex(({ id }) => id === text.focus);
-  choose(first < 0 ? result.verdict === 'READY' ? 1 : result.checks.findIndex(check => check.result !== 'pass') : first);
+  // A forged login can fail the app while all six checks pass.
+  const open = result.checks.findIndex(check => check.result !== 'pass');
+  choose(first >= 0 ? first : open < 0 ? 1 : open);
 }
 
 let downloads = [];
@@ -104,6 +106,13 @@ function render(data, sample) {
   $('#tally').replaceChildren(...[['pass', 'passed'], ['fail', 'failed'], ['unproven', 'not proven']].map(([kind, word]) =>
     el('div', count(kind) ? results[kind][0] : 'quiet', icon(results[kind][0]), el('strong', '', String(count(kind))), el('span', '', word))));
   circuit(data);
+  $('#attacks').hidden = !text.attacks?.length;
+  $('#attack-rows').replaceChildren(...(text.attacks ?? []).map(attack => {
+    const rule = link(attack.rule, attack.link);
+    rule.target = '_blank';
+    rule.rel = 'noreferrer';
+    return el('li', '', el('div', '', el('b', '', attack.name), el('p', 'small', attack.text + (attack.fix ? ' ' + attack.fix : ''))), rule, mark(results[attack.result], 'result'));
+  }));
   $('#first').hidden = !text.cause;
   $('#cause').textContent = text.cause ?? '';
   $('#fix-steps').replaceChildren(...text.steps.map(([title, more], i) => {

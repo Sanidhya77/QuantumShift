@@ -94,6 +94,28 @@ node cli.mjs check-app --url http://localhost:3000/api/me --start "npm --prefix 
 
 The site has the same choices under **More settings**, except for starting your app. `node cli.mjs check-app --help` lists everything.
 
+### Try to fool your app
+
+An app can be ready for the new key and still let an attacker in. Add `--attacks` to send eight kinds of forged login after the six checks. A safe app refuses every one. The web app has the same choice under **More settings**.
+
+```sh
+node cli.mjs check-app --attacks --url http://127.0.0.1:3000/api/me --start "node examples/apps/easy-to-fool.mjs"
+```
+
+Expect **Not ready** and exit 2. This sample passes all six checks and falls for seven of the eight attacks.
+
+| Forged login | Rule it breaks |
+|---|---|
+| No signature | [RFC 8725, 3.2](https://www.rfc-editor.org/rfc/rfc8725#section-3.2) |
+| Changed after signing | [RFC 8725, 3.3](https://www.rfc-editor.org/rfc/rfc8725#section-3.3) |
+| The public RSA or ML-DSA key used as an HS256 password | [RFC 8725, 3.1](https://www.rfc-editor.org/rfc/rfc8725#section-3.1) |
+| Brings its own key, or points to another key list | [RFC 8725, 3.10](https://www.rfc-editor.org/rfc/rfc8725#section-3.10) |
+| Made for another app | [RFC 8725, 3.9](https://www.rfc-editor.org/rfc/rfc8725#section-3.9) |
+| From another issuer | [RFC 8725, 3.8](https://www.rfc-editor.org/rfc/rfc8725#section-3.8) |
+| Not valid yet | [RFC 7519, 4.1.5](https://www.rfc-editor.org/rfc/rfc7519#section-4.1.5) |
+
+A good login is sent before and after the attacks. If the app stops accepting it, the refusals count as not proven. The attacks go only to an address on your own computer, with throwaway keys. They found a [known fault in an old release of a real library](research/attacks/README.md). The [threat model](THREAT-MODEL.md) says what they cannot find.
+
 ### Try Docker Desktop on Windows
 
 Use PowerShell in the full checkout after `npm ci --ignore-scripts`. Start Docker Desktop in Linux container mode. Run `docker version` and check that the Server section appears. If the Linux engine pipe is missing, start Docker Desktop and wait for it to finish starting. Stop the local web app and leave ports 4310 and 33021 free.
