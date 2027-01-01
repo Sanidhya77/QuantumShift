@@ -21,6 +21,8 @@ for (const path of shared) {
   archive.set(path,staged.get(path));
 }
 for (const path of ['src/site.mjs','src/local-http.mjs','research/libraries/results.json','research/libraries/releases.json',
+  ...['examine','factor','known'].map(name=>'src/key/'+name+'.mjs'),
+  'examples/keys/weak-close-primes.jwks.json','examples/keys/ml-dsa-44.jwk.json',
   ...site.map(file=>'site/'+file)]) archive.set(path,await read(path));
 
 archive.set('START-HERE.txt',Buffer.from(

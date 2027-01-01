@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, posix } from 'node:path';
+
+const root = fileURLToPath(new URL('../',import.meta.url));
+// The ZIP stores its files without compression or with deflate, so names are read from its central directory.
+function names(zip) {
+  const end = zip.lastIndexOf(Buffer.from([0x50,0x4b,5,6])), found = [];
+  for (let at = zip.readUInt32LE(end+16); zip.readUInt32LE(at)===0x02014b50;) {
+    const name = zip.readUInt16LE(at+28), rest = zip.readUInt16LE(at+30)+zip.readUInt16LE(at+32);
+    found.push(zip.toString('utf8',at+46,at+46+name));
+    at += 46+name+rest;
+  }
+  return new Set(found);
+}
+
+test('the local edition ZIP holds every file that its server and pages need',async ()=>{
+  execFileSync(process.execPath,['hosting/build.mjs'],{cwd:root});
+  const inside = names(await readFile(root+'tmp/qs-netlify/public/quantumshift-local.zip'));
+  const queue = ['src/site.mjs'], seen = new Set();
+  const server = await readFile(root+'src/site.mjs','utf8');
+  for (const [,path] of server.matchAll(/,'\.\.\/([^']+\.(?:json|mjs))'\]/g)) queue.push(path);
+  for (const path of inside) if (path.startsWith('site/') && path.endsWith('.mjs')) queue.push(path);
+  while (queue.length) {
+    const path = queue.pop();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    assert.ok(inside.has(path),path+' is missing from the ZIP');
+    if (!path.endsWith('.mjs')) continue;
+    for (const [,to] of (await readFile(root+path,'utf8')).matchAll(/(?:from|import)\s*\(?'(\.[^']+)'/g)) {
+      const next = posix.join(dirname(path),to);
+      // The server gives decide.mjs to the pages from another folder.
+      queue.push(next==='site/decide.mjs' ? 'src/check/decide.mjs' : next);
+    }
+  }
+  assert.ok(seen.size>30);
+});
