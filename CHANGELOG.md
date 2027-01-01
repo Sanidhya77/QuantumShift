@@ -7,6 +7,7 @@
 - **Docs page.** The cryptography QuantumShift uses, drawn to scale, who it helps, what others are building, the future plan and the papers behind it.
 - **New NIST dates.** NIST moved its dates on 30 December 2026. Home and the key check now say RSA is deprecated after 2028 and not allowed for signing after 2032, and P-256 and Ed25519 stop after 2027.
 - **Attack-test a key.** `check-key` and an **Attack a key** screen take a public key — PEM, JWK or JWKS — and say whether a login it signs could be forged, and whether it is quantum-safe. They factor close-prime and tiny-factor RSA keys, flag the ROCA fingerprint, short keys and well-known example keys, and when a key is broken they recover the private key and forge an admin login that verifies against the public key. A public key only is read; nothing is sent.
+- **Attacks in the live demo.** The hosted demo breaks a weak sample key and forges an admin login with it. Its new sample, Old login service, falls for seven of the eight forged logins.
 - **Forged logins.** `check-app --attacks` sends eight kinds of forged login to the app under test, and says which ones it let in. We also ran them against [all 27 libraries](research/library-attacks/README.md).
 
 ## 0.1.0 · 29 December 2026

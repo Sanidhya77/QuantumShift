@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, posix } from 'node:path';
 
@@ -37,4 +37,17 @@ test('the local edition ZIP holds every file that its server and pages need',asy
     }
   }
   assert.ok(seen.size>30);
+});
+
+test('the files sent to the host hold every file that the public function needs',async ()=>{
+  execFileSync(process.execPath,['hosting/build.mjs'],{cwd:root});
+  const staged = root+'tmp/qs-netlify/', queue = ['hosting/functions/demo.mjs'], seen = new Set();
+  while (queue.length) {
+    const path = queue.pop();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    await access(staged+path);
+    if (path.endsWith('.mjs')) for (const [,to] of (await readFile(staged+path,'utf8')).matchAll(/(?:from|import)\s*\(?'(\.[^']+)'/g)) queue.push(posix.join(dirname(path),to));
+  }
+  assert.ok(seen.has('src/key/examine.mjs') && seen.has('examples/keys/ml-dsa-44.jwk.json'));
 });

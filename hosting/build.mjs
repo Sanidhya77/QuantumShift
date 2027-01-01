@@ -14,15 +14,15 @@ const site = ['index.html','style.css','mark.svg','archivo.woff2','jetbrains-mon
   'JetBrains-Mono-LICENSE.txt','octicons-license.txt',...modules];
 const shared = ['package.json','package-lock.json','LICENSE','NOTICE',
   ...['decide','attacks','advice','issuer','report','run','target'].map(name=>'src/check/'+name+'.mjs'),
-  ...['both','keeps-old','serve','strict'].map(name=>'examples/apps/'+name+'.mjs'),
+  ...['both','keeps-old','serve','strict','easy-to-fool'].map(name=>'examples/apps/'+name+'.mjs'),
+  ...['examine','factor','known'].map(name=>'src/key/'+name+'.mjs'),
+  'examples/keys/weak-close-primes.jwks.json','examples/keys/ml-dsa-44.jwk.json',
   'src/plan/rehearsal.mjs','src/plan/model.mjs','site/plan.mjs'];
 for (const path of shared) {
   staged.set(path,await read(path));
   archive.set(path,staged.get(path));
 }
 for (const path of ['src/site.mjs','src/local-http.mjs','research/libraries/results.json','research/libraries/releases.json',
-  ...['examine','factor','known'].map(name=>'src/key/'+name+'.mjs'),
-  'examples/keys/weak-close-primes.jwks.json','examples/keys/ml-dsa-44.jwk.json',
   ...site.map(file=>'site/'+file)]) archive.set(path,await read(path));
 
 archive.set('START-HERE.txt',Buffer.from(

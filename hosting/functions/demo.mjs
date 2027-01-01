@@ -1,8 +1,6 @@
 // Public API. Each request owns its listeners, signer, verifier and report.
 // Never route public requests to the local server or accept an app address.
 import { resolve } from 'node:path';
-import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import { createIssuer } from '../../src/check/issuer.mjs';
 import { checkApp } from '../../src/check/run.mjs';
 import { parseTarget } from '../../src/check/target.mjs';
@@ -15,6 +13,9 @@ import { start as strict } from '../../examples/apps/strict.mjs';
 import { start as both } from '../../examples/apps/both.mjs';
 import { start as cached } from '../../examples/apps/keeps-old.mjs';
 import { start as fooled } from '../../examples/apps/easy-to-fool.mjs';
+// Imported, not read from disk, so that the host's bundler packs them.
+import weakKey from '../../examples/keys/weak-close-primes.jwks.json' with { type: 'json' };
+import safeKey from '../../examples/keys/ml-dsa-44.jwk.json' with { type: 'json' };
 
 export const config = {
   path: '/api/*',
@@ -30,10 +31,9 @@ const samples = new Map([
 const withAttacks = new Set(['fooled']);
 // Public sample keys, examined on the server because the bytes travel with the site.
 // A visitor's own key is never sent here: the page offers the local edition for that.
-const keyFile = name => fileURLToPath(new URL('../../examples/keys/'+name,import.meta.url));
 const sampleKeys = new Map([
-  ['weak',keyFile('weak-close-primes.jwks.json')],
-  ['pq',keyFile('ml-dsa-44.jwk.json')]
+  ['weak',JSON.stringify(weakKey)],
+  ['pq',JSON.stringify(safeKey)]
 ]);
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const error = (status,message)=>Response.json({error:message},{status,headers});
@@ -107,7 +107,7 @@ export default async function handler(request) {
   if (examineReq) {
     if (!body || Array.isArray(body) || typeof body!=='object' || Object.keys(body).length!==1 || !sampleKeys.has(body.sample))
       return error(400,'Choose a sample key.');
-    try { return Response.json(examine(await readFile(sampleKeys.get(body.sample),'utf8')),{headers}); }
+    try { return Response.json(examine(sampleKeys.get(body.sample)),{headers}); }
     catch { return error(503,'The sample key could not be read.'); }
   }
   if (!body || Array.isArray(body) || typeof body!=='object' || (check

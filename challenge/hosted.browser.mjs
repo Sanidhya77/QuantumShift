@@ -65,6 +65,23 @@ try {
   assert.match(await $('#over-note').innerText(),/^Not ready\./);
   assert.match(await $('#log').textContent(),/Sample restarted/);
   console.log('ok  automatic restart on billing sample');
+  await page.goto(origin+'/#/check');
+  await $('input[value="fooled"]').check();
+  await $('#idle button').click();
+  await $('#over').waitFor();
+  await $('#open-report').click();
+  await $('#attacks').waitFor();
+  assert.equal(await $('#attack-rows li').count(),8);
+  assert.equal(await $('#attack-rows .no').count(),7);
+  console.log('ok  forged logins on the old login service');
+  await page.goto(origin+'/#/key');
+  await $('#key-samples button').first().click();
+  await $('.key-card .forged').waitFor();
+  assert.equal((await $('.key-card .chip').first().innerText()).trim(),'Broken');
+  assert.ok(await $('#key-text').isDisabled());
+  await $('#key-samples button').nth(1).click();
+  await page.waitForFunction(()=>document.querySelector('#key-result .chip')?.textContent.includes('Quantum-safe'));
+  console.log('ok  sample keys are attacked, and the box for an own key stays closed');
   await page.goto(origin+'/#/switch');
   await page.waitForFunction(()=>document.querySelector('#switch-ready span').textContent);
   assert.equal(await $('#switch-ready span').textContent(),'This demo only tests samples. Check every app that reads your keys with the local edition before step 1.');
@@ -79,9 +96,9 @@ try {
   await page.goto(origin+'/#/check');
   await $('#connect').waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  assert.deepEqual(posts.slice(0,3),[{sample:'breaks'},{sample:'passes'},{sample:'quiet'}]);
-  assert.equal(posts.length,4);
-  assert.deepEqual(Object.keys(posts[3]).sort(),['cache','life']);
+  assert.deepEqual(posts.slice(0,6),['breaks','passes','quiet','fooled','weak','pq'].map(sample=>({sample})));
+  assert.equal(posts.length,7);
+  assert.deepEqual(Object.keys(posts[6]).sort(),['cache','life']);
   if (frameWarnings.length) {
     assert.equal(origin,'https://quantumshift.netlify.app');
     assert.equal(await $('script[src^="/.netlify/scripts/hud"]').count(),1);
