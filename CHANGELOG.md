@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 · 1 January 2027
+
+QuantumShift can now attack what it checks. It tries to break your public key and sends forged logins to a test copy of your app.
 
 ### Added
 
@@ -9,6 +11,11 @@
 - **Attack-test a key.** `check-key` and an **Attack a key** screen take a public key — PEM, JWK or JWKS — and say whether a login it signs could be forged, and whether it is quantum-safe. They factor close-prime and tiny-factor RSA keys, flag the ROCA fingerprint, short keys and well-known example keys, and when a key is broken they recover the private key and forge an admin login that verifies against the public key. A public key only is read; nothing is sent.
 - **Attacks in the live demo.** The hosted demo breaks a weak sample key and forges an admin login with it. Its new sample, Old login service, falls for seven of the eight forged logins.
 - **Forged logins.** `check-app --attacks` sends eight kinds of forged login to the app under test, and says which ones it let in. We also ran them against [all 27 libraries](research/library-attacks/README.md).
+
+### Limits
+
+- A key that is not broken by these attacks is not proven safe. They cover known weak keys only.
+- The hosted demo attacks two built-in sample keys. To check your own key, use the local edition or the command line.
 
 ## 0.1.0 · 29 December 2026
 

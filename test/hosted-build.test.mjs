@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { access, readFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, posix } from 'node:path';
 
@@ -50,4 +50,16 @@ test('the files sent to the host hold every file that the public function needs'
     if (path.endsWith('.mjs')) for (const [,to] of (await readFile(staged+path,'utf8')).matchAll(/(?:from|import)\s*\(?'(\.[^']+)'/g)) queue.push(posix.join(dirname(path),to));
   }
   assert.ok(seen.has('src/key/examine.mjs') && seen.has('examples/keys/ml-dsa-44.jwk.json'));
+});
+
+test('the build accepts what an earlier upload left behind, and nothing else',async t=>{
+  const build = ()=>execFileSync(process.execPath,['hosting/build.mjs'],{cwd:root,stdio:'pipe'});
+  const folder = root+'tmp/qs-netlify/.netlify/', stray = folder+'stray.txt';
+  await mkdir(folder+'functions',{recursive:true});
+  // Real leftovers stay as they are.
+  for (const name of ['netlify.toml','functions/demo.zip','functions/manifest.json']) await writeFile(folder+name,'left',{flag:'wx'}).catch(error=>{ if (error.code!=='EEXIST') throw error; });
+  build();
+  t.after(()=>rm(stray,{force:true}));
+  await writeFile(stray,'x');
+  assert.throws(build,/Unexpected staging entry/);
 });

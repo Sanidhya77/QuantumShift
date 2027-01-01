@@ -1,6 +1,6 @@
 # QuantumShift · Evidence pack
 
-[Two-minute walkthrough](WALKTHROUGH.md) · [0.1.0 release notes](../CHANGELOG.md)
+[Two-minute walkthrough](WALKTHROUGH.md) · [Release notes for 0.2.0 and 0.1.0](../CHANGELOG.md)
 
 **The problem.** Publishing a quantum-safe key can interrupt existing RSA logins before anyone switches signers. In the December 2024 snapshot, [12 of 27 integrations refused a normal login in at least one key order](../research/libraries/README.md). Ten refused both orders and two depended on order. In the December 2026 snapshot four were affected. A [separate Windows implementation](MILESTONE-18.md) repeated six integrations across both snapshots and matched all 12 outcomes.
 
@@ -28,6 +28,8 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | [GitHub Actions example](../examples/github-actions/quantumshift.yml) and six local cases | Codex · [recorded settings](codex-usage.json) | [Milestone 22](MILESTONE-22.md) · `992de12` |
 | Release notes, walkthrough and browser rehearsal | Codex · [recorded settings](codex-usage.json) | [Milestone 23](MILESTONE-23.md) · `fecb329` |
 | A check of milestones 20 to 23, the exit code for unread package files and the wording of the demo | Claude, not Codex · effort not shown to the owner | [Milestone 24](MILESTONE-24.md) |
+| Forged logins, the key attack and the 27-library attack test | Claude, not Codex · effort not shown to the owner | [Milestone 25](MILESTONE-25.md), [26](MILESTONE-26.md) and [27](MILESTONE-27.md) |
+| Docs page, new NIST dates, attacks in the live demo and the 0.2.0 release | Claude, not Codex · effort not shown to the owner | [Milestone 28](MILESTONE-28.md), [29](MILESTONE-29.md) and [30](MILESTONE-30.md) |
 
 The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 

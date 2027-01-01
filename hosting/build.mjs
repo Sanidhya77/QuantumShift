@@ -72,9 +72,12 @@ staged.set('public/index.html',Buffer.from(html));
 
 await mkdir(output,{recursive:true});
 if (!(await lstat(output)).isDirectory()) throw Error('Expected a staging directory');
+const leftovers = new Set(['.netlify/netlify.toml','.netlify/functions/demo.zip','.netlify/functions/manifest.json']);
 for (const file of await readdir(output,{recursive:true,withFileTypes:true})) {
   const key = relative(output,join(file.parentPath,file.name)).split(sep).join('/');
-  // The Netlify uploader leaves only this project reference after a deployment.
+  // The Netlify uploader leaves its own copy of the settings and the packed function, and writes them again each time.
+  if (file.isFile() && leftovers.has(key)) continue;
+  // It also keeps this project reference.
   if (file.isFile() && key==='.netlify/state.json') {
     const state = JSON.parse(await readFile(join(output,key),'utf8'));
     if (Object.keys(state).length===1 && /^[a-f0-9-]{36}$/.test(state.siteId)) continue;

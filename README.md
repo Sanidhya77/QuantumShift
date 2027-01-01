@@ -172,7 +172,7 @@ The first sample has two primes that sit too close together, so Fermat's method 
 
 It also flags RSA keys below 2,048 bits, keys with the ROCA fingerprint ([CVE-2017-15361](https://en.wikipedia.org/wiki/ROCA_vulnerability)), and well-known example keys whose private key is public, and it notes that RSA, EC and Ed25519 keys are safe today but not quantum-safe. Read a key from standard input with `--key -`, and add `--json` for a result a script can read.
 
-The local site has the same tool under **Attack a key**. The key is read on this computer only; on the hosted demo the screen points you to the local edition instead. What a key check cannot find is in the [threat model](THREAT-MODEL.md).
+The local site has the same tool under **Attack a key**. The key is read on this computer only; the hosted demo attacks two built-in sample keys and never takes yours. What a key check cannot find is in the [threat model](THREAT-MODEL.md).
 
 ## Open the rollback dashboard
 
