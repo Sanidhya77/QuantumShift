@@ -67,6 +67,19 @@ addEventListener('click', event => {
 history.scrollRestoration = 'manual';
 buttons(document);
 
+// A strip that scrolls sideways fades at whichever edge has more to see, so it reads as swipeable.
+function sideScroll(node) {
+  const update = () => {
+    const room = node.scrollWidth - node.clientWidth;
+    node.style.setProperty('--fade-l', node.scrollLeft > 4 ? '28px' : '0px');
+    node.style.setProperty('--fade-r', node.scrollLeft < room - 4 ? '28px' : '0px');
+  };
+  node.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(node);
+  update();
+}
+document.querySelectorAll('.side-scroll').forEach(sideScroll);
+
 try { await refresh(); }
 catch { /* The Check screen says what to do when a check cannot start. */ }
 if (!store.settings) $('#status').textContent = 'QuantumShift is not answering';

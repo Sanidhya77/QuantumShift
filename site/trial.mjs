@@ -115,4 +115,15 @@ async function start() {
   label(done ? 'Test again' : 'Test this plan');
 }
 button.addEventListener('click', () => run ? run.abort() : start());
+
+// The test plays by itself the first time the walls come into view, so the page never shows three empty boxes.
+let autoStarted = false;
+new IntersectionObserver((entries, observer) => {
+  if (entries.some(entry => entry.isIntersecting) && !autoStarted && !run && !done && times) {
+    autoStarted = true;
+    observer.disconnect();
+    start();
+  }
+}, { threshold: 0.3 }).observe(host);
+
 export const leave = () => run?.abort();

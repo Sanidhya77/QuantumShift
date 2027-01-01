@@ -8,6 +8,11 @@
 - **Stronger quantum-safe keys.** `--new-alg ML-DSA-65` or `ML-DSA-87` runs the checks with a larger key. The report says that a login signed with either never fits in one cookie.
 - Both are also under **More settings** on the Check screen.
 
+### Changed
+
+- **The Switch page plays its own test.** "Will it hold?" now runs the plan test by itself when it scrolls into view, instead of showing three empty boxes until you press the button.
+- **Tidier on a phone.** The page menu is one row you can swipe, instead of wrapping onto two lines, and both the menu and the Switch timeline fade at the edge so you can see there is more to swipe to.
+
 ## 0.2.0 · 1 January 2027
 
 QuantumShift can now attack what it checks. It tries to break your public key and sends forged logins to a test copy of your app.

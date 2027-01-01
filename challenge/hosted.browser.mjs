@@ -85,7 +85,8 @@ try {
   await page.goto(origin+'/#/switch');
   await page.waitForFunction(()=>document.querySelector('#switch-ready span').textContent);
   assert.equal(await $('#switch-ready span').textContent(),'This demo only tests samples. Check every app that reads your keys with the local edition before step 1.');
-  await $('#test-plan').click();
+  // The plan test plays by itself when the walls come into view.
+  await $('#walls').scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector('#test-plan').textContent==='Test again');
   assert.match(await $('#trial-state').innerText(),/^Your plan held/);
   console.log('ok  switch test');

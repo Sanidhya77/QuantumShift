@@ -244,7 +244,8 @@ try {
   await visit('a plan is tested, and an old result never stays beside new times',{},async(page,$)=>{
     await page.goto(site.origin+'/#/switch');
     const button = $('#test-plan'), title = name => $('.wall-'+name+' .wall-result b').innerText(), ready = () => page.waitForFunction(()=>document.querySelector('#test-plan').textContent==='Test again');
-    await button.click();
+    // The test starts by itself once the walls come into view.
+    await $('#walls').scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector('#test-plan').textContent==='Stop');
     await button.click();
     await page.waitForFunction(()=>/Nothing was proven/.test(document.querySelector('#trial-state').textContent));
