@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Made-up keys.** `check-app --unknown-keys` adds a key type, an algorithm and an elliptic curve that do not exist, and says if normal logins stop. It finds a [fault in joserfc 1.8.0](research/unknown-keys/README.md), a library that passes the six switch checks.
+- **Stronger quantum-safe keys.** `--new-alg ML-DSA-65` or `ML-DSA-87` runs the checks with a larger key. The report says that a login signed with either never fits in one cookie.
+- Both are also under **More settings** on the Check screen.
+
 ## 0.2.0 · 1 January 2027
 
 QuantumShift can now attack what it checks. It tries to break your public key and sends forged logins to a test copy of your app.

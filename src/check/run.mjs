@@ -2,6 +2,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { send } from './target.mjs';
 import { attacks, attackVerdict, judgeAttack } from './attacks.mjs';
+import { tryUnknown } from './unknown.mjs';
 import { cookieLimit, expectation, judge, logins, meaning, reportPath, together, verdict } from './decide.mjs';
 
 const round = started => Math.round(performance.now()-started);
@@ -15,8 +16,8 @@ const confirmations = 8, atOnce = 8;
 
 // carry says where the login goes, see target.mjs. restart is given when QuantumShift started the app itself.
 // It restarts the app and returns false if the app did not come back.
-// attack adds the forged logins of attacks.mjs after the six checks.
-export async function* checkApp({target, issuer, mode='both', carry={}, processes=1, restart, attack=false, wait={every:5000,limit:90000}, signal}) {
+// attack adds the forged logins of attacks.mjs after the six checks. unknownKeys adds the made-up keys of unknown.mjs after those.
+export async function* checkApp({target, issuer, mode='both', carry={}, processes=1, restart, attack=false, unknownKeys=false, wait={every:5000,limit:90000}, signal}) {
   const started = performance.now();
   const at = new Date().toISOString();
   const path = reportPath(target);
@@ -27,7 +28,9 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
   let newKeyLast = null;
   // Stays null unless attack is set.
   let forged = null;
-  const rounds = roundsFor(processes), alg = issuer.alg;
+  // The same for unknownKeys.
+  let unknown = null;
+  const rounds = roundsFor(processes), {alg, newAlg} = issuer;
   const event = (type,data) => ({type, at:round(started), ...data});
   const active = () => { if (signal?.aborted) throw new Stopped(); };
   const ask = async token => { active(); const answer = await send(target, token, {signal, carry}); active(); return answer; };
@@ -38,7 +41,7 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
     return answers;
   };
   const pause = async () => { try { await sleep(wait.every, undefined, {signal}); } catch { throw new Stopped(); } };
-  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, carry, processes, verdict:outcome, setup, checks, ...(attack && {attacks:forged}), newKeyLast, usedAfter, restarted, ms:round(started), node:process.version}});
+  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, newAlg, carry, processes, verdict:outcome, setup, checks, ...(attack && {attacks:forged}), ...(unknownKeys && {unknown}), newKeyLast, usedAfter, restarted, ms:round(started), node:process.version}});
   const failed = (code,status) => done('SETUP',{code, status:status ?? null});
 
   try {
@@ -113,8 +116,8 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       someOld = all.some(answer=>meaning(answer)==='accepted');
       return all.every(refuses);
     };
-    async function* movedOn() {
-      if (!restart) return yield* until('new-list',step);
+    async function* movedOn(limit=wait.limit) {
+      if (!restart) return yield* until('new-list',step,limit);
       // A restart is the harder test: the app forgets the old list, as it will after an update or a crash.
       restarted = true;
       yield event('restart',{});
@@ -124,7 +127,7 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
       // An app that read the new list and then stopped has failed, and there is nobody to wait for.
       if (!back && issuer.wasRead()) return true;
       if (!back) throw Error('Your app did not start again after QuantumShift stopped it.');
-      return yield* until('new-list',step);
+      return yield* until('new-list',step,limit);
     }
     // Some libraries stop at the first key they do not know. They work if the new key is last, which is a quick fix.
     async function* tryLast() {
@@ -165,6 +168,26 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
         for (const one of found) if (one.result==='pass') { one.result = 'unproven'; one.reason = 'NO_GOOD_LOGIN'; }
       }
       forged.verdict = attackVerdict(found);
+    }
+
+    // One key list with these made-up keys in front of the known ones, or none of them as a control.
+    async function* withUnknown(ids, limit) {
+      confirmed = someOld = false;
+      await issuer.publishUnknown(ids);
+      yield event('keys',{list:issuer.names()});
+      if (!(yield* movedOn(limit))) return {result:'unproven', reason:someOld ? 'SOME_OLD' : issuer.wasRead() ? 'NOT_USED' : 'OLD_LIST', status:null};
+      const answer = together(await askTimes((await issuer.login('rsa')).token,rounds));
+      if (answer.mixed || meaning(answer)!=='accepted') return {result:'fail', reason:answer.mixed ? 'MIXED' : 'REFUSED', status:answer.status};
+      // The app refused logins for a moment and then recovered, without ever using the new list.
+      return confirmed ? {result:'pass', reason:null, status:answer.status} : {result:'unproven', reason:'RECOVERED', status:answer.status};
+    }
+    async function* unknownAll() {
+      const good = checks.find(({id})=>id==='after')?.result==='pass' && meaning(together(await askTimes((await issuer.login('rsa')).token,rounds)))==='accepted';
+      if (!good) { unknown = {verdict:'NOT_PROVEN', reason:'NO_GOOD_LOGIN', together:null, checks:[]}; return; }
+      let tries = 0;
+      // The first list gets the full time. An app that is slower than this on the next ones is not worth several more long waits.
+      unknown = yield* tryUnknown(ids=>withUnknown(ids,tries++ ? Math.min(wait.limit,45000) : wait.limit));
+      for (const one of unknown.checks) yield event('unknown',{unknown:one});
     }
 
     let after, usesNewList = false, acceptsQuantum = false;
@@ -208,7 +231,8 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
     if (attack) yield* attackAll(acceptsQuantum);
     const second = checks.find(({id})=>id==='after');
     if (second.result==='fail' && !second.mixed) newKeyLast = yield* tryLast();
-    yield done(verdict(checks,forged),null);
+    if (unknownKeys) yield* unknownAll();
+    yield done(verdict(checks,forged,unknown),null);
   } catch (error) {
     if (!(error instanceof Stopped) && !signal?.aborted) throw error;
     yield event('stopped',{});

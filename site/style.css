@@ -599,11 +599,12 @@ main:has(#more[open]) .six{align-self:start}
   .pulse,.burst{display:none}
 }
 @media (max-width:700px){.own-list,.own-row{grid-template-columns:minmax(0,1fr)}}
-#attacks{margin-top:24px}#attacks .six-head{padding-bottom:16px}
-#attack-rows .result{display:flex;align-items:center;gap:8px;font-weight:600}
-#attack-rows{list-style:none;margin:0;padding:0}
-#attack-rows li{display:grid;grid-template-columns:minmax(0,1fr) 9rem 8rem;gap:4px 24px;align-items:center;padding:14px var(--inset);border-top:1px solid var(--line)}
-#attack-rows p{margin:4px 0 0;max-width:70ch}
+#attacks,#unknown{margin-top:24px}#attacks .six-head,#unknown .six-head{padding-bottom:16px}
+#attack-rows .result,#unknown-rows .result{display:flex;align-items:center;gap:8px;font-weight:600}
+#attack-rows,#unknown-rows{list-style:none;margin:0;padding:0}
+#attack-rows li,#unknown-rows li{display:grid;grid-template-columns:minmax(0,1fr) 9rem 8rem;gap:4px 24px;align-items:center;padding:14px var(--inset);border-top:1px solid var(--line)}
+#attack-rows p,#unknown-rows p{margin:4px 0 0;max-width:70ch}
+#unknown-rows li{grid-template-columns:minmax(0,1fr) 8rem}
 @media (max-width:700px){#attack-rows li{grid-template-columns:minmax(0,1fr) auto;padding:14px var(--inset)}#attack-rows li>div{grid-column:1/-1}}
 
 /* Attack a key */

@@ -118,6 +118,32 @@ Expect **Not ready** and exit 2. This sample passes all six checks and falls for
 
 A good login is sent before and after the attacks. If the app stops accepting it, the refusals count as not proven. The attacks go only to an address on your own computer, with throwaway keys. They found a [known fault in an old release of a real library](research/attacks/README.md). The [threat model](THREAT-MODEL.md) says what they cannot find.
 
+### Add keys that nobody knows
+
+An app can be ready for ML-DSA and still lock everyone out when the next new kind of key arrives. Add `--unknown-keys` to put three made-up keys in the list: a key type, a quantum-safe algorithm and an elliptic curve that do not exist. [RFC 7517, section 5](https://www.rfc-editor.org/rfc/rfc7517#section-5) says an app should skip them. The web app has the same choice under **More settings**.
+
+```sh
+node cli.mjs check-app --unknown-keys --url http://127.0.0.1:3000/api/me --start "node examples/apps/only-known.mjs"
+```
+
+Expect **Not ready** and exit 2. This sample passes all six checks and then refuses a normal login for each made-up key. The same check finds a [fault in a current Python library](research/unknown-keys/README.md).
+
+All three go in together first. Only if that fails does QuantumShift try each one alone, after confirming that logins work again with a normal list.
+
+### Use a stronger quantum-safe key
+
+The new key is ML-DSA-44 unless you choose another with `--new-alg`. Your app must allow the same name.
+
+```sh
+node cli.mjs check-app --new-alg ML-DSA-65 --env "ALGORITHMS=RS256,ML-DSA-65" --url http://127.0.0.1:3000/api/me --start "node examples/apps/both.mjs"
+```
+
+| Key | Signature | In a login | Fits in one cookie (4,096 bytes) |
+|---|---:|---:|---|
+| ML-DSA-44 | 2,420 bytes | 3,227 characters | Yes, if the login stays small |
+| ML-DSA-65 | 3,309 bytes | 4,412 characters | Never |
+| ML-DSA-87 | 4,627 bytes | 6,170 characters | Never |
+
 ### Try Docker Desktop on Windows
 
 Use PowerShell in the full checkout after `npm ci --ignore-scripts`. Start Docker Desktop in Linux container mode. Run `docker version` and check that the Server section appears. If the Linux engine pipe is missing, start Docker Desktop and wait for it to finish starting. Stop the local web app and leave ports 4310 and 33021 free.
@@ -148,7 +174,8 @@ When your app passes, open **Switch** and enter two times: how long your apps re
 **What a result covers.** Six checks against one page of one test copy. The new key comes first in the list, which is the harder order: none of the library versions we tested failed only with the new key last. If a normal login fails, the check tries the new key last too, and says if that is a quick fix. If the original login recovers without consistent success on the spare key, the change remains unproven.
 
 - The app must read its keys from an address. Apps with the key typed into their settings can't be checked.
-- The new key is always ML-DSA-44.
+- The new key is ML-DSA-44 unless you choose ML-DSA-65 or ML-DSA-87. The library tests, the scan and the switch plan cover ML-DSA-44 only.
+- The made-up keys cover an unknown type, algorithm and curve. Other odd entries, such as an unknown `use`, are not tried.
 - With several processes, each login is sent often enough to very likely reach them all: 34 times for four. That is a strong hint and not a proof.
 - 400, 401, 403, 422 and redirects count as refused. Every other status outside 200 to 299 fails the check.
 - Containers were tested with Docker on Linux and the bundled sample on [Docker Desktop for Windows](challenge/MILESTONE-21.md). Docker Desktop for Mac remains untested.

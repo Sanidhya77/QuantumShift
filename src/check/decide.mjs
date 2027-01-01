@@ -10,6 +10,11 @@ export const logins = Object.freeze([
 
 // How apps sign logins today, with the size of one signature in bytes.
 export const signers = Object.freeze({RS256:256, RS384:256, RS512:256, PS256:256, ES256:64, ES384:96, EdDSA:64});
+// The quantum-safe keys that can join the list, with the size of one signature in bytes (FIPS 204).
+export const newSigners = Object.freeze({'ML-DSA-44':2420, 'ML-DSA-65':3309, 'ML-DSA-87':4627});
+export const usualNew = 'ML-DSA-44';
+// The characters that a signature takes in a login. Base64 turns three bytes into four characters.
+export const inLogin = bytes => Math.ceil(bytes*4/3);
 export const isRsa = alg => /^[RP]S/.test(alg);
 // The texts say RSA. An app that signs in another way sees the name of its own kind instead.
 export const inWords = (text, alg='RS256') => isRsa(alg) ? text : text.replace(/\bRSA\b/g,alg);
@@ -74,8 +79,9 @@ export function together(answers) {
 }
 
 // forged is the result of the attacks, if they ran. An app that lets in a forged login is never ready.
-export function verdict(checks, forged=null) {
-  if (checks.some(check=>check.result==='fail') && checks.length===logins.length || forged?.verdict==='LETS_IN') return 'NOT_READY';
+// unknown is the result of the made-up keys, if they ran. An app that they lock out is not ready for the next new key.
+export function verdict(checks, forged=null, unknown=null) {
+  if (checks.some(check=>check.result==='fail') && checks.length===logins.length || forged?.verdict==='LETS_IN' || unknown?.verdict==='BREAKS') return 'NOT_READY';
   if (checks.length!==logins.length) return 'NOT_PROVEN';
-  return checks.every(check=>check.result==='pass') && (!forged || forged.verdict==='HELD') ? 'READY' : 'NOT_PROVEN';
+  return checks.every(check=>check.result==='pass') && (!forged || forged.verdict==='HELD') && (!unknown || unknown.verdict==='SKIPS') ? 'READY' : 'NOT_PROVEN';
 }

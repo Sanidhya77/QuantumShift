@@ -6,8 +6,9 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
-import { isRsa, signers } from './decide.mjs';
+import { isRsa, newSigners, signers, usualNew } from './decide.mjs';
 import { forge, strangerList } from './attacks.mjs';
+import { makeUnknown } from './unknown.mjs';
 
 const standard = ['iss','aud','sub','iat','exp','nbf'];
 const lifetime = 600;
@@ -39,10 +40,14 @@ async function bridge() {
     return /^\d+(\.\d+){3}$/.test(stdout.trim()) ? stdout.trim() : null;
   } catch { return null; }
 }
+function checkNew(alg) {
+  if (!Object.hasOwn(newSigners,alg)) throw Error('A new key of the kind '+alg+' is not supported. Choose one of '+Object.keys(newSigners).join(', ')+'.');
+  return alg;
+}
 const prefix = alg => isRsa(alg) ? 'rsa' : alg.toLowerCase();
 
-export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT', alg='RS256', subject='quantumshift-test-user', container=false, loopbackOnly=false}={}) {
-  let extra = checkClaims(claims), typ = type, sub = subject, signer = alg, reader = null;
+export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT', alg='RS256', newAlg=usualNew, subject='quantumshift-test-user', container=false, loopbackOnly=false}={}) {
+  let extra = checkClaims(claims), typ = type, sub = subject, signer = alg, newSigner = checkNew(newAlg), reader = null;
   const readers = new Set();
   // The key that signs logins today, and a stranger's key of the same kind. Made once for each kind.
   const pairs = new Map();
@@ -66,7 +71,7 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
       issuer:settings.issuer, jwks_uri:settings.jwksUrl,
       authorization_endpoint:settings.issuer+'/authorize', token_endpoint:settings.issuer+'/token',
       response_types_supported:['code'], subject_types_supported:['public'],
-      id_token_signing_alg_values_supported:published.map(key=>key.alg)
+      id_token_signing_alg_values_supported:published.filter(key=>key.alg).map(key=>key.alg)
     });
     res.writeHead(404).end();
   };
@@ -109,7 +114,7 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
       case 'fake': return sign(stranger,{kid:usual.kid});
       case 'expired-quantum': return sign(quantum,{issued:now()-lifetime-600});
       case 'fake-quantum':
-        otherQuantum ??= await makeKey('ML-DSA-44','stranger');
+        otherQuantum ??= await makeKey(newSigner,'stranger');
         return sign(otherQuantum,{kid:quantum.kid});
       case 'unlisted': return sign(usual,{kid:prefix(signer)+'-'+randomBytes(3).toString('hex')});
       case 'padded': {
@@ -126,17 +131,25 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
     forged:(id,{quantumToo=false,listAddress}={})=>forge(id,{good:sign, keys:quantumToo ? [usual,quantum] : [usual], published:published.filter(key=>key!==spare), stranger, listAddress}),
     strangerList:()=>strangerList(stranger.jwk,{host:new URL(settings.issuer).hostname, inside:inside?.address().address}),
     get alg() { return signer; },
+    get newAlg() { return newSigner; },
     async configure(next) {
-      const claims = checkClaims(next.claims), pair = await pairFor(next.alg ?? 'RS256');
+      const claims = checkClaims(next.claims), fresh = checkNew(next.newAlg ?? usualNew), pair = await pairFor(next.alg ?? 'RS256');
       await serveTo(Boolean(next.container));
       extra = claims; settings.audience = next.audience; typ = next.type; sub = next.subject || subject;
       signer = next.alg ?? 'RS256'; [usual,stranger] = pair;
+      newSigner = fresh; otherQuantum = null;
     },
     async begin(app) {
-      [quantum,spare] = await Promise.all([makeKey('ML-DSA-44','pq'),makeKey(signer,'spare')]);
+      [quantum,spare] = await Promise.all([makeKey(newSigner,'pq'),makeKey(signer,'spare')]);
       reader = app; published = [usual]; read = false;
     },
     publishNew({newFirst=false}={}) { published = newFirst ? [quantum,usual,spare] : [usual,spare,quantum]; read = false; },
+    // Made-up keys first, see unknown.mjs. The quantum-safe key is left out, so that only they can be the cause of a failure.
+    // The spare key is new each time. Accepting it shows that the app uses this list and not the one before.
+    async publishUnknown(ids) {
+      spare = await makeKey(signer,'spare');
+      published = [...ids.map(makeUnknown),usual,spare]; read = false;
+    },
     // For the list as it is now, and for any list this app has fetched since the issuer started.
     wasRead:()=>read,
     wasEverRead:()=>readers.has(reader),

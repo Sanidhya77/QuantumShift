@@ -274,10 +274,12 @@
 <details id="more">
 <summary>More settings</summary>
 <div class="field-row"><label for="alg">How are logins signed today?</label><select id="alg" name="alg"><option value="RS256">RS256, the usual choice</option><option>RS384</option><option>RS512</option><option>PS256</option><option>ES256</option><option>ES384</option><option>EdDSA</option></select></div>
+<div class="field-row"><label for="new-alg">Which quantum-safe key will join the list?</label><select id="new-alg" name="newAlg" aria-describedby="new-alg-help"><option value="ML-DSA-44">ML-DSA-44, the smallest</option><option value="ML-DSA-65">ML-DSA-65, stronger</option><option value="ML-DSA-87">ML-DSA-87, the strongest</option></select><p class="small" id="new-alg-help">A login signed with ML-DSA-65 or 87 is too big for one cookie.</p></div>
 <div class="field-row"><label for="place">Where does your app look for the login?</label><select id="place" name="place"><option value="">Authorization header, with Bearer</option><option value="cookie">A cookie</option><option value="header">Another header</option></select></div>
 <div class="field-row" id="carrier-row" hidden><label for="carrier">Name of the cookie</label><input id="carrier" name="carrier" class="mono" maxlength="100" autocomplete="off" spellcheck="false" placeholder="session"></div>
 <div class="field-row"><label for="container">Where does your app run?</label><select id="container" name="container" aria-describedby="container-help"><option value="">On this computer</option><option value="yes">In a Docker container on this computer</option></select><p class="small" id="container-help" hidden>On Linux, start the container with <span class="mono">--add-host host.docker.internal:host-gateway</span></p></div>
 <div class="field-row"><label for="attack">Also try forged logins?</label><select id="attack" name="attack" aria-describedby="attack-help"><option value="">No, only the six checks</option><option value="yes">Yes, try eight attacks too</option></select><p class="small" id="attack-help">Eight attacks that a safe app refuses, such as a login with no signature. They go to your test copy only.</p></div>
+<div class="field-row"><label for="unknown-keys">Also add keys that nobody knows?</label><select id="unknown-keys" name="unknownKeys" aria-describedby="unknown-help"><option value="">No, only the quantum-safe key</option><option value="yes">Yes, try three made-up keys too</option></select><p class="small" id="unknown-help">A good app skips a key that it does not know. If yours stops instead, the next new kind of key would lock everyone out again.</p></div>
 <div class="field-row"><label for="processes">How many processes does it run?</label><input id="processes" name="processes" type="number" inputmode="numeric" min="1" max="32" value="1" aria-describedby="processes-help"><p class="small" id="processes-help">Each one remembers its own key list. With more than one, every login is sent several times to reach them all.</p></div>
 <div class="field-row"><label for="subject">User in the login</label><input id="subject" name="subject" class="mono" maxlength="200" autocomplete="off" spellcheck="false" placeholder="quantumshift-test-user" aria-describedby="subject-help"><p class="small" id="subject-help">Only if your app looks the user up. Use a made-up test user.</p></div>
 <div class="field-row"><label for="audience">Audience in the login</label><input id="audience" name="audience" class="mono" maxlength="200" autocomplete="off" spellcheck="false"></div>
@@ -327,6 +329,10 @@
 <section class="panel clip" id="attacks" data-r="1" aria-labelledby="attacks-title" hidden>
 <div class="six-head"><h2 id="attacks-title">Forged logins</h2><span class="small">A safe app refuses every one of these.</span></div>
 <ul id="attack-rows"></ul>
+</section>
+<section class="panel clip" id="unknown" data-r="1" aria-labelledby="unknown-title" hidden>
+<div class="six-head"><h2 id="unknown-title">Made-up keys</h2><span class="small">An app should skip a key that it does not know.</span></div>
+<ul id="unknown-rows"></ul>
 </section>
 <section class="first" id="first">
 <div class="intro" data-r="0"><h2>Fix this first</h2><p class="soft"><b>Likely cause:</b> <span id="cause"></span></p></div>
@@ -423,7 +429,7 @@
 <dl class="facts" data-r="0">
 <div><dt>Today’s logins</dt><dd><b>RS256.</b> An RSA signature over a SHA‑256 hash, with a 2,048‑bit key. The check can also start from RS384, RS512, PS256, ES256, ES384 or EdDSA.</dd></div>
 <div><dt>Quantum‑safe logins</dt><dd><b>ML‑DSA‑44.</b> A public standard from NIST, <a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">FIPS 204</a>. <a href="https://www.rfc-editor.org/rfc/rfc9964.html" target="_blank" rel="noopener">RFC 9964</a> says how to use it in a login token.</dd></div>
-<div><dt>Why the smallest size</dt><dd>NIST recommends the stronger ML‑DSA‑65 by default. The same sample login takes 4,644 characters with it, too many for one cookie. With ML‑DSA‑44 it takes 3,459 and fits.</dd></div>
+<div><dt>Why the smallest size</dt><dd>NIST recommends the stronger ML‑DSA‑65 by default. The same sample login takes 4,644 characters with it, too many for one cookie. With ML‑DSA‑44 it takes 3,459 and fits. The local edition can check your app with ML‑DSA‑65 and 87 too.</dd></div>
 <div><dt>Login format</dt><dd>A signed token, called a JWT. Apps check it against a public list of keys, called a JWKS. That list is where the lockout starts.</dd></div>
 <div><dt>Who does the maths</dt><dd>Node.js signs and verifies, through the <a href="https://github.com/panva/jose" target="_blank" rel="noopener">jose</a> library. We did not invent any signature method. Node.js still calls its ML‑DSA support experimental, so QuantumShift uses it for test keys only.</dd></div>
 <div><dt>What it leaves out</dt><dd>HTTPS encrypts the connection to your app, and its quantum‑safe part is a different standard, ML‑KEM. QuantumShift does not test that.</dd></div>
@@ -446,7 +452,7 @@
 </div>
 <dl class="facts" data-r="0">
 <div><dt>Closer deadlines</dt><dd>On 30 December NIST <a href="https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition" target="_blank" rel="noopener">moved its dates forward</a>. RSA is deprecated after 2028 and no longer allowed for signing after 2032. P‑256 and Ed25519 keys stop sooner, after 2027.</dd></div>
-<div><dt>Key lists that don’t break</dt><dd>The OpenID Foundation now <a href="https://openid.net/post-quantum-openid-connect/" target="_blank" rel="noopener">tests if clients skip unknown keys</a>, and a <a href="https://datatracker.ietf.org/doc/draft-laxsharma-jose-jwk-set-processing/" target="_blank" rel="noopener">December proposal</a> would make skipping them a firm rule. The <a href="https://github.com/dickhardt/oskan" target="_blank" rel="noopener">OSKAN project</a> tested 28 libraries and found the same kind of failure we did.</dd></div>
+<div><dt>Key lists that don’t break</dt><dd>The OpenID Foundation now <a href="https://openid.net/post-quantum-openid-connect/" target="_blank" rel="noopener">tests if clients skip unknown keys</a>, and a <a href="https://datatracker.ietf.org/doc/draft-laxsharma-jose-jwk-set-processing/" target="_blank" rel="noopener">December proposal</a> would make skipping them a firm rule. The <a href="https://github.com/dickhardt/oskan" target="_blank" rel="noopener">OSKAN project</a> tested 28 libraries and found the same kind of failure we did. The local edition can add three made‑up keys to the list and see if your app skips them.</dd></div>
 <div><dt>Login servers</dt><dd><a href="https://goauthentik.io/blog/2026-12-04-authentik-version-2026-11/" target="_blank" rel="noopener">authentik 2026.11</a> can sign logins with ML‑DSA. Keycloak has an <a href="https://github.com/keycloak/keycloak/pull/50358" target="_blank" rel="noopener">open proposal</a> to add it.</dd></div>
 <div><dt>Two signatures in one</dt><dd>An <a href="https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/" target="_blank" rel="noopener">IETF draft</a> joins ML‑DSA with an older signature, so a login stays safe if either one holds. It is not final.</dd></div>
 <div><dt>Websites</dt><dd>Cloudflare wants to be <a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener">fully post‑quantum in 2027</a>, with quantum‑safe login tokens on its own interfaces by the middle of the year.</dd></div>
@@ -458,8 +464,6 @@
 <div class="intro" data-r="0"><h2 tabindex="-1">The future plan</h2><p>None of this is built yet. The order follows what would help the most people soonest.</p></div>
 <div class="roadmap">
 <div data-r="1"><h3>Next</h3><ol>
-<li><b>Try harder key lists</b><p>Add made‑up key types as well as ML‑DSA. OSKAN saw 6 of 28 libraries fail on its full list of test keys, though none failed on ML‑DSA alone.</p></li>
-<li><b>Test the larger key sizes</b><p>Add ML‑DSA‑65 and ML‑DSA‑87, and show when a login no longer fits in a cookie.</p></li>
 <li><b>Test with a real login server</b><p>Run the check against authentik’s own quantum‑safe logins, not only ours.</p></li>
 </ol></div>
 <div data-r="4"><h3>Then</h3><ol>

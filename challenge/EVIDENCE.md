@@ -66,6 +66,8 @@ PowerShell `npm test` passed 159 of 159 tests. The [usage export](codex-usage.js
 
 **Attacks in the live demo and version 0.2.0, 1 January 2027, built with Claude** · [a sample key broken online and a sample app that lets forged logins in](MILESTONE-29.md), then [the release](MILESTONE-30.md).
 
+**Made-up keys and stronger ML-DSA keys, 1 January 2027, built with Claude** · [an app can pass the switch and still break on the next new key](MILESTONE-31.md).
+
 ## Stage map
 
 The [public challenge brief](https://www.geeksforgeeks.org/build-with-codex-access-code) identifies eight stages from Understand to Automate. The six middle labels below are working categories. Reconcile these labels with the workshop handout and authenticated form before submission. Retain primary artifacts when changing labels.
@@ -129,6 +131,7 @@ Use one row per meaningful decision. Keep links relative until publication, then
 | 1 Jan 2027 · Docs page and NIST dates | Summary: find what others are building in post-quantum work, suggest features, and add a page with the papers, the cryptography and the future plan. | Claude, not Codex · effort not shown to the owner | Owner asked Claude directly | [Milestone 28](MILESTONE-28.md) | Claude corrected the old NIST dates on Home and in the key check. Nothing was pushed or deployed. The planned features are not built. | 201 unit tests and 14 browser checks pass on Linux. |
 | 1 Jan 2027 · Attacks in the live demo | Summary: review the site for improvements, then put the two hosted-demo features on `main` and online. | Claude, not Codex · effort not shown to the owner | Owner asked Claude directly | [Milestone 29](MILESTONE-29.md) | Owner approved the push and the deployment. Claude found before the push that the first version would have stopped the live demo. | `26d75a9` · 205 unit tests and the hosted browser check pass. |
 | 1 Jan 2027 · Release 0.2.0 | Summary: yes to publishing version 0.2.0. | Claude, not Codex · effort not shown to the owner | Owner asked Claude directly | [Milestone 30](MILESTONE-30.md) | Owner approved the release. Claude moved the changelog date and this record into the release itself, because 0.1.0 went out without them. | See the milestone. |
+| 1 Jan 2027 · Made-up keys and stronger ML-DSA keys | Summary: build the next items on the plan, here a test with keys that no library knows, then ML-DSA-65 and 87. | Claude, not Codex · effort not shown to the owner | Owner asked Claude directly | [Milestone 31](MILESTONE-31.md) | Nothing was pushed or deployed. The owner sees the result first. | 217 unit tests, 15 browser checks and the hosted browser check pass on Linux. |
 
 **Selection discipline.** For a bounded formatting or documentation task, start with a lighter setting if available. For multi-file implementation and tests, choose a setting proportionate to the work. Reserve deeper analysis for conflicting evidence, timing assumptions and independent review. Record the observed setting exactly, including Auto or unknown. Capture a concrete escalation reason if work changes. Do not switch models merely to populate the table.
 

@@ -14,7 +14,7 @@ An API that accepts signed logins (JWT) and reads the public keys from a key lis
 | Another login service | Sign logins with its own name | From another issuer. This test signs with the trusted key, so it covers only the name check |
 | Someone with a future quantum computer | Work out an RSA private key from the public one | No attack test. While the app accepts RSA logins, a quantum-safe key beside it does not stop this attacker. Finish the switch and remove RSA |
 
-A mistake in the switch can also lock out real users. The six checks and the switch plan cover that.
+A mistake in the switch can also lock out real users. The six checks and the switch plan cover that. `--unknown-keys` covers the same lockout for a later kind of key that does not exist yet.
 
 ## The signing key itself
 

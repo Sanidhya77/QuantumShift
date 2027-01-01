@@ -7,9 +7,9 @@ import { z } from 'zod';
 import { protect, readJson, sameOrigin } from './local-http.mjs';
 import { containerHost, createIssuer } from './check/issuer.mjs';
 import { carrier, parseTarget } from './check/target.mjs';
-import { signers } from './check/decide.mjs';
+import { newSigners, signers, usualNew } from './check/decide.mjs';
 import { checkApp } from './check/run.mjs';
-import { explain, explainAttacks, setupHelp } from './check/advice.mjs';
+import { explain, explainAttacks, explainUnknown, setupHelp } from './check/advice.mjs';
 import { reportPage } from './check/report.mjs';
 import { examine } from './key/examine.mjs';
 import { rehearse } from './plan/rehearsal.mjs';
@@ -22,12 +22,12 @@ const types = {html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',mjs
 const files = new Map([['/','index.html'], ...['style.css','app.mjs','dom.mjs','store.mjs','motion.mjs','scenes.mjs','keys.mjs','home.mjs','libraries.mjs','library-help.mjs','story.mjs','iso.mjs','gl.mjs','blocks.mjs','film.mjs','squares.mjs','pictures.mjs','check.mjs','fix.mjs','switch.mjs','key.mjs','docs.mjs','plan.mjs','trial.mjs','mark.svg','archivo.woff2','jetbrains-mono.woff2'].map(name=>['/'+name,name]), ['/decide.mjs','../src/check/decide.mjs'], ['/packages.mjs','packages.mjs'], ['/releases.json','../research/libraries/releases.json'], ['/libraries.json','../research/libraries/results.json'], ['/samples/weak-rsa.json','../examples/keys/weak-close-primes.jwks.json'], ['/samples/ml-dsa.json','../examples/keys/ml-dsa-44.jwk.json']]);
 const samples = {breaks:{name:'Report service (sample)',start:strict}, passes:{name:'Updated app (sample)',start:both}, quiet:{name:'Billing app (sample)',start:keepsOld}};
 // The attack list travels with the text, so the page needs no copy of the wording.
-const inWords = result => ({...explain(result), ...(result.attacks && {attacks:explainAttacks(result.attacks)})});
+const inWords = result => ({...explain(result), ...(result.attacks && {attacks:explainAttacks(result.attacks)}), ...(result.unknown && {unknown:explainUnknown(result)})});
 const line = z.string().trim().min(1).max(60).regex(/^[^\p{Cc}]*$/u);
 const request = z.strictObject({
   name:line, mode:z.enum(['both','rsa']), audience:z.string().trim().min(1).max(200).regex(/^[^\p{Cc}]*$/u),
   claims:z.record(z.string(),z.unknown()), type:z.enum(['JWT','at+jwt']), url:z.string().max(2048).optional(), sample:z.enum(['breaks','passes','quiet']).optional(),
-  alg:z.enum(Object.keys(signers)).default('RS256'), subject:z.string().trim().max(200).regex(/^[^\p{Cc}]*$/u).default(''), container:z.boolean().default(false), attack:z.boolean().default(false),
+  alg:z.enum(Object.keys(signers)).default('RS256'), newAlg:z.enum(Object.keys(newSigners)).default(usualNew), subject:z.string().trim().max(200).regex(/^[^\p{Cc}]*$/u).default(''), container:z.boolean().default(false), attack:z.boolean().default(false), unknownKeys:z.boolean().default(false),
   processes:z.number().int().min(1).max(32).default(1), cookie:z.string().max(100).default(''), header:z.string().max(100).default('')
 }).refine(value=>Boolean(value.url)!==Boolean(value.sample));
 
@@ -71,7 +71,7 @@ export async function listen({port=0, issuerPort=4310, wait}={}) {
       const target = parseTarget(input.sample ? await sampleAddress(input.sample,input.audience) : input.url);
       latest[input.sample ? 'sample' : 'own'] = null;
       res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8'});
-      for await (const event of checkApp({target, issuer, mode:input.mode, carry:carrier(input), processes:input.processes, attack:input.attack, signal:stop.signal, wait:wait ?? (input.sample ? {every:1000,limit:90000} : undefined)})) {
+      for await (const event of checkApp({target, issuer, mode:input.mode, carry:carrier(input), processes:input.processes, attack:input.attack, unknownKeys:input.unknownKeys, signal:stop.signal, wait:wait ?? (input.sample ? {every:1000,limit:90000} : undefined)})) {
         if (event.type==='done') {
           event.result.name = input.sample ? samples[input.sample].name : input.name;
           if (event.result.verdict==='SETUP') event.help = setupHelp(event.result.setup);

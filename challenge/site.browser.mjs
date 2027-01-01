@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { listen } from '../src/site.mjs';
 import * as cached from '../examples/apps/cached.mjs';
 import * as fooled from '../examples/apps/easy-to-fool.mjs';
+import * as onlyKnown from '../examples/apps/only-known.mjs';
 import * as both from '../examples/apps/both.mjs';
 
 const { chromium } = (await import(pathToFileURL(process.env.QS_PLAYWRIGHT ?? 'tmp/dashboard-browser/node_modules/playwright-core/index.mjs').href)).default;
@@ -50,6 +51,48 @@ try {
       assert.equal(await $('#attack-rows .no').count(),7);
       assert.ok(await wide(page));
     } finally { await app.close(); }
+  });
+  await visit('made-up keys and a larger quantum-safe key are chosen, sent and explained',{},async(page,$)=>{
+    const app = await onlyKnown.start({port:0,jwksUrl,issuer,audience:'my-app',faults:['algorithm','curve']});
+    const large = await both.start({port:0,jwksUrl,issuer,audience:'my-app',cookie:'sid',algorithms:['RS256','ML-DSA-65']});
+    try {
+      await page.goto(site.origin+'/#/check');
+      await $('#name').fill('Course service');
+      await $('#url').fill(app.url);
+      await $('#more summary').click();
+      await $('#unknown-keys').selectOption('yes');
+      if (pictures) await page.screenshot({path:pictures+'/unknown-form.png',fullPage:true});
+      await $('#idle button').click();
+      await finish($);
+      assert.match(await $('#log').innerText(),/Made up[^]*New elliptic curve/);
+      await $('#open-report').click();
+      await $('#unknown').waitFor();
+      assert.match(await $('#fix-title').innerText(),/meets a key it does not know/);
+      assert.equal(await $('#unknown-rows li').count(),3);
+      assert.equal(await $('#unknown-rows .no').count(),2);
+      assert.ok(!await $('#attacks').isVisible());
+      if (pictures) { await page.waitForTimeout(1500); await page.screenshot({path:pictures+'/unknown.png',fullPage:true}); }
+      await page.setViewportSize({width:390,height:844});
+      assert.ok(await wide(page));
+      if (pictures) { await $('#unknown').scrollIntoViewIfNeeded(); await page.waitForTimeout(800); await $('#unknown').screenshot({path:pictures+'/unknown-phone.png'}); }
+      await page.setViewportSize({width:1280,height:900});
+      await page.goto(site.origin+'/#/check');
+      await $('#url').fill(large.url);
+      await $('#unknown-keys').selectOption('');
+      await $('#new-alg').selectOption('ML-DSA-65');
+      assert.match(await $('#signature-text').innerText(),/3,309 squares/);
+      await $('#place').selectOption('cookie');
+      await $('#carrier').fill('sid');
+      await $('#idle button').click();
+      await finish($);
+      if (pictures) await page.screenshot({path:pictures+'/larger.png',fullPage:true});
+      await $('#open-report').click();
+      await $('#first').waitFor();
+      assert.match(await $('#cause').innerText(),/ML-DSA-65 signature alone takes 4,412/);
+      assert.match(await $('#circuit').innerText(),/ML-DSA-65/);
+      assert.ok(!await $('#unknown').isVisible());
+      if (pictures) { await page.waitForTimeout(1000); await page.screenshot({path:pictures+'/larger-fix.png',fullPage:true}); }
+    } finally { await app.close(); await large.close(); }
   });
   await visit('request locations stay out of browser storage and the activity log',{reducedMotion:'reduce'},async(page,$)=>{
     const app = await both.start({port:0,jwksUrl,issuer,audience:'my-app'});

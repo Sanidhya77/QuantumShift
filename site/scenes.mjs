@@ -248,14 +248,15 @@ export function signature(cv, get) {
     cv,
     (x, w, h, t) => {
       const g = get(),
-        c = Math.max(3, Math.sqrt((w * h) / 2560)),
+        room = g.room || 2420,
+        c = Math.max(2, Math.sqrt((w * h) / (room * 1.058))),
         rows = Math.floor(h / c),
         z = c * 0.74,
-        cols = Math.ceil(2420 / rows),
+        cols = Math.ceil(room / rows),
         cx = (w - z) / (cols - 1),
-        end = Math.ceil((g.pad || g.size || 2420) / rows);
+        end = Math.ceil((g.pad || g.size || room) / rows);
       const head = g.on ? clamp((performance.now() - g.at) / 740) * (end + 3) : -9;
-      for (let i = 0; i < 2420; i++) {
+      for (let i = 0; i < room; i++) {
         const q = (i / rows) | 0,
           r = i % rows,
           near = Math.exp(-Math.pow((q - head) / 1.6, 2)),

@@ -3,8 +3,9 @@ import { parseArgs } from 'node:util';
 import { carrier, parseTarget } from './target.mjs';
 import { checkApp } from './run.mjs';
 import { attacks } from './attacks.mjs';
-import { explain, explainAttacks, setupHelp } from './advice.mjs';
-import { loginName, reportPath, signers } from './decide.mjs';
+import { unknownKinds } from './unknown.mjs';
+import { explain, explainAttacks, explainUnknown, setupHelp } from './advice.mjs';
+import { loginName, newSigners, reportPath, signers, usualNew } from './decide.mjs';
 import { environment, manage } from './start.mjs';
 import { program } from '../program.mjs';
 
@@ -16,6 +17,8 @@ ${program==='node cli.mjs' ?
 
 What the app should do
   --accept both|rsa      both: also accept quantum-safe logins (default). rsa: only keep today's logins working.
+  --new-alg ML-DSA-65    The quantum-safe key that joins the list: ${Object.keys(newSigners).join(', ')}. Default ${usualNew}.
+  --unknown-keys         Also add made-up keys that no library knows. A good app skips them and keeps working.
 
 Security
   --attacks              Also send forged logins that a safe app must refuse, such as one with no signature.
@@ -52,7 +55,7 @@ export async function command(args) {
   let values;
   try {
     ({values} = parseArgs({args, options:{url:text,accept:{...text,default:'both'},audience:{...text,default:'my-app'},claims:{...text,default:'{}'},
-      alg:{...text,default:'RS256'},cookie:text,header:text,subject:text,type:{...text,default:'JWT'},container:flag,attacks:flag,processes:{...text,default:'1'},
+      alg:{...text,default:'RS256'},cookie:text,header:text,subject:text,type:{...text,default:'JWT'},container:flag,attacks:flag,'new-alg':{...text,default:usualNew},'unknown-keys':flag,processes:{...text,default:'1'},
       start:text,stop:text,env:{...text,multiple:true,default:[]},'issuer-port':{...text,default:'4310'},json:flag,help:flag}}));
   } catch (error) { throw Error(error.message+'\n'+wrong); }
   if (values.help) return console.log(usage);
@@ -68,7 +71,7 @@ export async function command(args) {
   try { claims = JSON.parse(values.claims); } catch { throw Error('Extra claims must be one JSON object.'); }
   const target = parseTarget(values.url), carry = carrier(values);
   const { createIssuer } = await import('./issuer.mjs');
-  const issuer = await createIssuer({port, audience:values.audience, claims, type:values.type, alg:values.alg, container:values.container, ...(values.subject && {subject:values.subject})});
+  const issuer = await createIssuer({port, audience:values.audience, claims, type:values.type, alg:values.alg, newAlg:values['new-alg'], container:values.container, ...(values.subject && {subject:values.subject})});
   const say = values.json ? ()=>{} : line=>console.log(line);
   // With --json, only the result goes to standard output.
   const tell = values.json ? line=>console.error(line) : say;
@@ -88,12 +91,12 @@ export async function command(args) {
     if (values.container && process.platform==='linux') say('\nOn Linux, start the container with --add-host host.docker.internal:host-gateway');
     say('\nTesting '+target.origin+reportPath(target)+'\n');
     let result, waiting = '';
-    for await (const event of checkApp({target, issuer, mode:values.accept, carry, processes, restart:app && app.restart, attack:values.attacks})) {
+    for await (const event of checkApp({target, issuer, mode:values.accept, carry, processes, restart:app && app.restart, attack:values.attacks, unknownKeys:values['unknown-keys']})) {
       if (event.type==='waiting' && waiting!==event.for+event.fetched) {
         waiting = event.for+event.fetched;
         say('  Waiting for your app to '+(event.for==='first-list' ? 'read the test keys' : event.fetched ? 'use the new key list it fetched' : 'read the new key list')+', up to '+event.limit/1000+' s.'+(app ? '' : ' Restart your test copy to continue at once.'));
       }
-      if (event.type==='restart') say('  The new key is in the list. Restarting your app');
+      if (event.type==='restart') say('  The key list has changed. Restarting your app');
       if (event.type==='restarted' && !event.back) tell('  Your app did not start again. '+app.why());
       if (event.type==='order') { waiting = ''; say('  Trying once more, with the new key last in the list'); }
       if (event.type==='check') {
@@ -104,6 +107,11 @@ export async function command(args) {
         const {id,result:outcome,reason,attempts} = event.attack;
         if (id===attacks[0].id) say('\n  Forged logins, which the app should refuse');
         say('  '+words[outcome]+'  '+attacks.find(attack=>attack.id===id).name.padEnd(38)+(reason==='FETCHED' ? 'opened the address' : [...new Set(attempts.map(({status})=>status ?? 'no answer'))].join(', ')));
+      }
+      if (event.type==='unknown') {
+        const {id,result:outcome,reason,status} = event.unknown;
+        if (id===unknownKinds[0].id) say('\n  Made-up keys in the list, which the app should skip');
+        say('  '+words[outcome]+'  '+unknownKinds.find(kind=>kind.id===id).name.padEnd(38)+(reason==='MIXED' ? 'mixed answers' : status ?? (outcome==='fail' ? 'no answer' : 'not tested')));
       }
       if (event.type==='done') result = event.result;
     }
@@ -120,6 +128,10 @@ export async function command(args) {
     if (result.attacks?.verdict==='LETS_IN') {
       say('\nForged logins that got through');
       for (const {name,rule,text,through} of explainAttacks(result.attacks).filter(({result})=>result==='fail')) say('  '+name+' ('+rule+'). '+text+(through.length ? '\n    Worked with: '+through.join('; ') : ''));
+    }
+    if (result.unknown?.verdict==='BREAKS') {
+      say('\nMade-up keys that stopped normal logins');
+      for (const {name,text} of explainUnknown(result).filter(({result})=>result==='fail')) say('  '+name+'. '+text);
     }
     if (processes>1) say('Each login was sent several times to reach your '+processes+' processes. That is a strong hint, not proof that every one was reached.');
     if (result.verdict!=='READY') process.exitCode = 2;

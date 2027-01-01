@@ -1,6 +1,6 @@
 // The Fix screen. It shows the last result of the person's own app, or of the sample app.
 import { $, el, icon, mark, results, verdicts } from './dom.mjs';
-import { expectation, isRsa, loginName } from './decide.mjs';
+import { expectation, isRsa, loginName, newSigners, usualNew } from './decide.mjs';
 import { field, swap } from './motion.mjs';
 import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
@@ -44,14 +44,15 @@ function stop(check, result) {
   return check.id !== 'before' && check.meaning === 'refused' && after.meaning === 'refused' ? 'at-list' : '';
 }
 function circuit({ result, text }) {
+  const { newAlg = usualNew } = result, isNew = alg => Object.hasOwn(newSigners, alg);
   const rows = result.checks.map((check, i) => {
-    const place = stop(check, result), [tone, word] = results[check.result], pq = check.id === 'quantum' || check.alg === 'ML-DSA-44', failed = check.result === 'fail';
+    const place = stop(check, result), [tone, word] = results[check.result], pq = check.id === 'quantum' || isNew(check.alg), failed = check.result === 'fail';
     const quiet = check.result === 'pass' && check.expected === 'same' && check.meaning === 'refused';
     const hit = at => failed && place === at ? ' hit' : '';
     const wire = el('span', 'wire ' + place + (pq ? ' pq' : ''),
       i ? el('i', 'drop') : null,
       el('i', 'pulse'), failed && place !== 'through' ? el('i', 'burst') : null,
-      el('span', 'gate g1 ' + (place === 'at-size' ? 'no' : pq ? 'pq' : 'rsa') + hit('at-size'), pq ? 'ML-DSA-44' : result.alg),
+      el('span', 'gate g1 ' + (place === 'at-size' ? 'no' : pq ? 'pq' : 'rsa') + hit('at-size'), pq ? newAlg : result.alg),
       el('span', 'gate g2 ' + (place === 'at-list' ? tones[check.result === 'pass' ? 'unproven' : check.result] : place === 'through' ? 'ok' : 'mut') + hit('at-list'), check.id === 'before' ? '1 key' : '3 keys'),
       el('span', 'gate g3 ' + (quiet ? 'mut' : tones[check.result]) + (place === '' || place === 'through' ? hit(place) : ''), answerOf(check)));
     wire.style.setProperty('--wait', i * -0.37 + 's');
@@ -59,7 +60,7 @@ function circuit({ result, text }) {
     row.append(el('span', 'name', el('b', '', loginName(check.id, result.alg)), el('span', 'small', wanted(check.id, result.mode))), wire, mark([tone, word], 'result'));
     return row;
   });
-  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', 'ML-DSA-44')), el('span', 'small', { RECOVERED: 'Use unconfirmed', OLD_LIST: 'Never read', NOT_USED: 'Read, not used', SOME_OLD: 'Used by some copies' }[result.checks[1].reason] ?? (result.checks[1].meaning === 'accepted' ? 'Used by the app' : 'Read by the app')));
+  const join = el('div', 'row join', el('span', 'name', el('b', 'pq', 'New key added to the list')), el('span', 'wire pq', el('i', 'drop'), el('i', 'pulse'), el('i', 'joint'), el('span', 'gate g1 pq', newAlg)), el('span', 'small', { RECOVERED: 'Use unconfirmed', OLD_LIST: 'Never read', NOT_USED: 'Read, not used', SOME_OLD: 'Used by some copies' }[result.checks[1].reason] ?? (result.checks[1].meaning === 'accepted' ? 'Used by the app' : 'Read by the app')));
   function choose(i) {
     rows.forEach((row, k) => row.setAttribute('aria-pressed', String(k === i)));
     const check = result.checks[i], words = text.checks[i];
@@ -68,7 +69,7 @@ function circuit({ result, text }) {
     $('p:last-child span', detail).textContent = words.next;
     const facts = [['Request', 'GET ' + result.path], ['Expected', check.expected === 'same' ? 'same as the login before the padding' : check.expected]];
     if (check.alg) facts.push(
-      ['Signed with', check.alg + (check.id === 'fake' ? ', by a stranger as ' : ', key ') + check.kid, check.alg === 'ML-DSA-44' ? 'pq' : 'rsa'],
+      ['Signed with', check.alg + (check.id === 'fake' ? ', by a stranger as ' : ', key ') + check.kid, isNew(check.alg) ? 'pq' : 'rsa'],
       ['Key list', check.keys.join(', ')], ['Login size', check.size.toLocaleString('en') + ' characters'],
       ['Answer', answerOf(check) + (check.status === null || check.mixed ? '' : ' ' + answers[check.meaning]), { pass: 'ok', fail: 'no', unproven: 'un' }[check.result]]);
     $('dl', detail).replaceChildren(...facts.map(([name, value, tone]) => el('div', '', el('dt', '', name), el('dd', tone, value))));
@@ -113,6 +114,8 @@ function render(data, sample) {
     rule.rel = 'noreferrer';
     return el('li', '', el('div', '', el('b', '', attack.name), el('p', 'small', attack.text + (attack.fix ? ' ' + attack.fix : ''))), rule, mark(results[attack.result], 'result'));
   }));
+  $('#unknown').hidden = !text.unknown?.length;
+  $('#unknown-rows').replaceChildren(...(text.unknown ?? []).map(key => el('li', '', el('div', '', el('b', '', key.name), el('p', 'small', key.text)), mark(results[key.result], 'result'))));
   $('#first').hidden = !text.cause;
   $('#cause').textContent = text.cause ?? '';
   $('#fix-steps').replaceChildren(...text.steps.map(([title, more], i) => {

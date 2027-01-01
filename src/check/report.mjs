@@ -1,5 +1,6 @@
 // One saved page with no scripts and no outside files. It never holds a login or a private key.
-import { explain, explainAttacks } from './advice.mjs';
+import { ruleLink, ruleName } from './unknown.mjs';
+import { explain, explainAttacks, explainUnknown } from './advice.mjs';
 import { inWords, loginName } from './decide.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g,char=>'&#'+char.charCodeAt(0)+';');
@@ -17,6 +18,18 @@ ${rows ? `<div class="table"><table>
 <tbody>
 ${rows}
 </tbody></table></div>` : '<p>They were not sent, because the app did not accept a good login first.</p>'}
+`;
+}
+function unknownTable(result) {
+  const rows = explainUnknown(result).map(({name,result,text})=>`<tr><th scope="row">${escape(name)}</th><td class="${result}">${results[result]}</td></tr>
+<tr class="why"><td colspan="2">${escape(text)}</td></tr>`).join('\n');
+  return `<h2>Made-up keys</h2>
+<p>An app should skip a key that it does not know and keep working (<a href="${ruleLink}">${ruleName}</a>).</p>
+${rows ? `<div class="table"><table>
+<thead><tr><th>Key added to the list</th><th>Result</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>` : '<p>They were not added, because the app did not accept a good login first.</p>'}
 `;
 }
 export function reportPage(result) {
@@ -54,7 +67,7 @@ ${text.cause ? `<h2>Fix this first</h2>
 <tbody>
 ${rows}
 </tbody></table></div>
-${result.attacks ? attackTable(result.attacks) : ''}<h2>What this covers</h2>
+${result.attacks ? attackTable(result.attacks) : ''}${result.unknown ? unknownTable(result) : ''}<h2>What this covers</h2>
 <p>QuantumShift sent these test logins to one test copy on one computer${result.carry?.cookie ? ', in a cookie' : ''}.${result.processes>1 ? ` It sent each one several times to reach the ${Number(result.processes)} processes, but it cannot prove that it reached every one.` : ''}${text.cause ? ' The cause is a likely one, because the app’s answers cannot show what happened inside it.' : ''} This report does not cover other apps, other copies or your live system.</p>
 </body>
 </html>

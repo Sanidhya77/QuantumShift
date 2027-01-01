@@ -1,7 +1,10 @@
 // Plain words for a result. The page, the command line and the saved report all use this text.
 import { attacks } from './attacks.mjs';
-import { cookieLimit, inWords, isRsa, signers } from './decide.mjs';
+import { unknownKinds } from './unknown.mjs';
+import { cookieLimit, inLogin, inWords, isRsa, newSigners, signers, usualNew } from './decide.mjs';
 
+// Stands for ML-DSA-44 where the text means that one and not the new key of this run.
+const smaller = '{smaller}';
 const number = value => value.toLocaleString('en');
 const said = check => check.mixed ? 'different each time' : check.problem==='timeout' ? 'no answer in time' : check.problem==='offline' ? 'no app at the address' : check.problem || check.status===null ? 'a dropped connection' : 'HTTP '+check.status;
 
@@ -27,10 +30,6 @@ const fixes = {
     warning:'Do not add a quantum-safe key to your live key list until every process gives the same answer.',
     cause:'the app’s processes hold different key lists, or they do not all run the same version.',
     steps:[['Restart the whole test copy','Every process must run the same code and read the list again.'],['Read the log of each process','Look for one that could not read the key list.'],['Run the same six checks','Each login should get one answer.']]},
-  cookie:{headline:'Quantum-safe logins are too big for a cookie', summary:'Browsers drop a cookie of more than 4,096 bytes. People would sign in and still be signed out.',
-    warning:'The new key in the list may be fine, but do not sign logins with it until they fit.',
-    cause:'a quantum-safe signature adds about 2,900 characters, and the details in the login take the rest of the space.',
-    steps:[['Make the login smaller','Move roles and profile details out of it.'],['Or keep the login on the server','Put a short session ID in the cookie.'],['Run the same six checks','The larger login should then fit.']]},
   fake:{headline:'This app accepts fake logins', summary:'It let in a login signed by a stranger. This matters today, not only for the switch.',
     warning:'Fix this before you plan any switch. It is a problem today.',
     cause:'the app reads the login but does not check its signature.',
@@ -69,6 +68,18 @@ const fixes = {
     steps:[['Decide what you want','If this is fine, choose “Yes, accept both” and run again.'],['Or list the allowed algorithms','Allow only RS256 until you are ready to switch.'],['Run the same six checks','The quantum-safe login should match your choice.']]}
 };
 
+function cookieText({alg='RS256',newAlg=usualNew}) {
+  const size = inLogin(newSigners[newAlg]), never = size>cookieLimit;
+  return {headline:'Quantum-safe logins are too big for a cookie', summary:'Browsers drop a cookie of more than 4,096 bytes. People would sign in and still be signed out.',
+    warning:'The new key in the list may be fine, but do not sign logins with it until they fit.',
+    cause:never ? 'an ML-DSA-44 signature alone takes '+number(size)+' characters, so no login signed with it fits in one cookie.'
+      : 'a quantum-safe signature adds about '+number(Math.round((size-inLogin(signers[alg]))/100)*100)+' characters, and the details in the login take the rest of the space.',
+    steps:[never ? ['Keep the login on the server','Put a short session ID in the cookie.'] : ['Make the login smaller','Move roles and profile details out of it.'],
+      never ? ['Or use '+smaller,'Its signature takes '+number(inLogin(newSigners[usualNew]))+' characters, so a small login fits.'] : ['Or keep the login on the server','Put a short session ID in the cookie.'],
+      ['Run the same six checks','The larger login should then fit.']]};
+}
+const unknownReason = reason => reason==='NO_GOOD_LOGIN' ? 'The app stopped accepting good logins before the made-up keys were added.' : untested[reason];
+
 const problems = {ACCEPTED:'It let this login in.', FETCHED:'It did not let the login in, but it opened the address that the login named.',
   UNCLEAR:'It did not let the login in, but it answered with an error or not at all.', NO_GOOD_LOGIN:'The app stopped accepting good logins too, so this proves nothing.'};
 // The forged logins in plain words, for the command line and the report.
@@ -83,6 +94,21 @@ function attackText({attacks:forged}) {
     steps:[...bad.map(({name,fix})=>[name,fix]),['Run the same checks again','Every forged login should be refused.']]};
 }
 
+// The made-up keys in plain words.
+const untested = {NO_RECOVERY:'The app did not accept good logins again with a normal list, so this proves nothing.', RECOVERED:'The app refused logins for a moment and then recovered, without using the new list for certain.',
+  SOME_OLD:'Some copies of the app still used the old list.', NOT_USED:'The app fetched this list but still used the old one. Restart your test copy when the run asks for it.', OLD_LIST:'The app never fetched this list. Restart your test copy when the run asks for it.'};
+export const explainUnknown = result => JSON.parse(inWords(JSON.stringify((result.unknown?.checks ?? []).map(({id,result:outcome,reason,status})=>{
+  const {name,detail} = unknownKinds.find(kind=>kind.id===id), what = 'We added '+detail+'. ';
+  return {id, name, result:outcome, text:what+(outcome==='pass' ? 'The app skipped it and normal logins still work.' : outcome==='fail' ? (reason==='MIXED' ? 'Some copies of the app then refused a normal RSA login.' : 'The app then refused a normal RSA login, with '+(status===null ? 'no answer' : 'HTTP '+status)+'.') : untested[reason])};
+})),result.alg));
+function unknownText({unknown}) {
+  const bad = unknown.checks.filter(({result})=>result==='fail').map(({id})=>unknownKinds.find(kind=>kind.id===id).name.toLowerCase());
+  return {headline:'This app breaks when it meets a key it does not know', summary:'It passed the six switch checks. But '+(bad.length ? bad.join(' and ').replace(/ and (?=.* and )/g,', ') : 'several made-up keys together')+' in the key list stopped normal logins. Everyone would be locked out again when the next new kind of key arrives.',
+    warning:'Today’s switch can work. Fix this before anyone adds another kind of key to the list.',
+    cause:'the app’s login library knows today’s keys but rejects the whole list when it finds one that it does not know. The key list standard says it should skip such keys.',
+    steps:[['Update the login library','Or use one that skips keys it does not know.'],['Or fix your own reader','If your code reads the list, skip a key with an unknown type, algorithm or curve, and carry on with the rest.'],['Run the same checks again','The made-up keys should no longer change anything.']]};
+}
+
 const goodText = {
   before:['The test setup works','With one key in the list, the app reads it and lets the login in. This is how things are today.'],
   after:['The new key does not disturb RSA logins','The app uses the new key list and still accepts the RSA login.'],
@@ -90,7 +116,7 @@ const goodText = {
   fake:['Fake logins are refused','The app refused a login signed by a stranger, while a good login still worked.']
 };
 
-function one(check, {mode, alg='RS256', carry={}}) {
+function one(check, {mode, alg='RS256', newAlg=usualNew, carry={}}) {
   if (check.reason==='RECOVERED') return ['Key change unconfirmed','The original login recovered, but the spare key never worked consistently.','restart the app and check again.'];
   const {id,result} = check, answer = said(check);
   if (check.reason==='NOT_USED') return ['Not tested','The app fetched the new list but still used the old one, so an answer here could be misleading.','restart your test copy when the run asks for it, then run again.'];
@@ -99,7 +125,7 @@ function one(check, {mode, alg='RS256', carry={}}) {
   if (result==='pass') {
     if (id==='quantum') return mode==='both' ? ['It reads the new kind of login','The app accepted a login signed with the quantum-safe key.','nothing to do here.'] : ['It refuses the new kind of login, as you asked','RSA logins still work, so this refusal comes from the app’s own rules.','nothing to do here until you are ready to switch.'];
     if (id==='larger' && check.meaning==='refused') return ['The bigger request gets through','This login was padded to the size of a quantum-safe one. The server did not call it too large.','nothing to do here. The refusal comes from the key list, not the size.'];
-    if (id==='larger') return ['The bigger request gets through','A quantum-safe signature is 2,420 bytes, against '+signers[alg]+' for RSA. This login was padded to that size and got the same answer as a normal one.'+
+    if (id==='larger') return ['The bigger request gets through','A quantum-safe signature is '+number(newSigners[newAlg])+' bytes, against '+signers[alg]+' for RSA. This login was padded to that size and got the same answer as a normal one.'+
       (carry.cookie ? ' With its name, the cookie takes '+number(carry.cookie.length+check.size)+' of the '+number(cookieLimit)+' bytes that browsers keep. Your real logins may hold more details than this one.' : ''),'nothing to do here.'];
     return [...goodText[id], id==='before' ? 'compare it with the next login, which is the same kind.' : 'nothing to do here.'];
   }
@@ -107,7 +133,7 @@ function one(check, {mode, alg='RS256', carry={}}) {
     : ['Refused, but this proves nothing yet', (id==='expired' ? 'An expired login' : 'A login signed by a stranger')+' should be refused. The app now refuses good logins too, so this result does not show that it checks the '+(id==='expired' ? 'time.' : 'signature.'),'fix the second login, then run this one again.'];
   // Failures from here on.
   if (check.mixed) return ['The answers were not the same each time','The same login was accepted by some copies of the app and not by others.','restart every process of your test copy, then run again.'];
-  if (check.dropped) return ['Too big for a cookie','With its name, this cookie takes '+number(carry.cookie.length+check.size)+' bytes. Browsers drop it above '+number(cookieLimit)+', whatever the app answers.','make the login smaller, or keep it on the server.'];
+  if (check.dropped) return ['Too big for a cookie','With its name, this cookie takes '+number(carry.cookie.length+check.size)+' bytes. Browsers drop it above '+number(cookieLimit)+', whatever the app answers.',inLogin(newSigners[newAlg])>cookieLimit ? 'keep the login on the server, or use '+smaller+'.' : 'make the login smaller, or keep it on the server.'];
   if (check.meaning==='unexpected') return ['The app did not give a clear answer','The answer was '+answer+'. That is neither accepted nor refused, so it cannot pass.','look at the app’s own log for the time of this request.'];
   if (id==='before') return ['A normal login was refused','The answer was '+answer+'.','fix this one first. The other results depend on it.'];
   if (id==='after') return ['The same kind of login is now refused','The only difference is the new key list. The answer was '+answer+'.','fix this one first. It would lock out people who are already signed in.'];
@@ -121,14 +147,16 @@ function one(check, {mode, alg='RS256', carry={}}) {
 
 // "RSA" in these texts means the kind of login the app uses today.
 export function explain(result) {
-  const text = explainRsa(result), {alg} = result;
-  return isRsa(alg ?? 'RS256') ? text : JSON.parse(inWords(JSON.stringify(text),alg));
+  const {alg='RS256',newAlg=usualNew} = result;
+  // The texts name ML-DSA-44. “smaller” marks the places where it is meant as the smaller choice.
+  const text = JSON.stringify(explainRsa(result)).replaceAll('ML-DSA-44',newAlg).replaceAll(smaller,'ML-DSA-44');
+  return JSON.parse(isRsa(alg) ? text : inWords(text,alg));
 }
 function explainRsa(result) {
   const {checks,mode,verdict} = result;
   const failed = id => checks.find(check=>check.id===id && check.result==='fail');
   const details = checks.map(check=>{ const [title,text,next] = one(check,result); return {id:check.id,title,text,next}; });
-  if (verdict==='NOT_READY' && !checks.some(({result})=>result==='fail')) return {focus:null, ...attackText(result), checks:details};
+  if (verdict==='NOT_READY' && !checks.some(({result})=>result==='fail')) return {focus:null, ...(result.attacks?.verdict==='LETS_IN' ? attackText : unknownText)(result), checks:details};
   if (verdict==='NOT_READY') {
     // The quantum-safe login can fail only because of its size, so size comes first.
     // An error on a bad login is no proof that the app lets it in.
@@ -136,6 +164,7 @@ function explainRsa(result) {
     const focus = letIn('fake') ? 'fake' : ['before','after'].find(failed) ?? (letIn('expired') ? 'expired' : ['larger','quantum','expired','fake'].find(failed));
     const check = failed(focus), bad = focus==='fake' || focus==='expired';
     const key = bad ? (letIn(focus) ? focus : 'unclear') : check.mixed?.accepted ? 'mixed' : focus==='larger' && check.dropped ? 'cookie' : focus==='after' && check.meaning!=='refused' ? 'afterError' : focus==='quantum' && mode==='rsa' && check.meaning==='accepted' ? 'tooEarly' : focus;
+    if (key==='cookie') return {focus, ...cookieText(result), checks:details};
     if (!['after','afterError'].includes(key)) return {focus, ...fixes[key], checks:details};
     if (result.newKeyLast==='works') return {focus, ...fixes.afterOrder, checks:details};
     const order = result.newKeyLast==='fails' ? ' It made no difference if the new key was first or last in the list.'
@@ -144,13 +173,16 @@ function explainRsa(result) {
   }
   const plain = (headline,summary,warning) => ({focus:null, headline, summary, warning, cause:null, steps:[], checks:details});
   const others = 'This covers one page of one test copy with the new key first. Check every app that reads your keys before you ';
-  if (verdict==='READY') return mode==='both' ? plain('This app is ready for the new key','It accepted RSA and quantum-safe logins, and refused the expired and fake ones.',others+'switch.')
-    : plain('Adding the new key does not break this app','RSA logins still work with both keys in the list. The app refuses quantum-safe logins, as you asked.',others+'add the new key.');
+  const skipped = result.unknown ? ' It also skipped three made-up kinds of key.' : '';
+  if (verdict==='READY') return mode==='both' ? plain('This app is ready for the new key','It accepted RSA and quantum-safe logins, and refused the expired and fake ones.'+skipped,others+'switch.')
+    : plain('Adding the new key does not break this app','RSA logins still work with both keys in the list. The app refuses quantum-safe logins, as you asked.'+skipped,others+'add the new key.');
   if (checks.some(check=>check.reason==='RECOVERED')) return plain('The key change is unconfirmed','The original login recovered after a failure. Restart the test copy and check again.','The app may still be using its old list.');
   if (checks.some(check=>check.reason==='SOME_OLD')) return plain('Some copies of the app still use the old key list','The app runs several processes and each remembers its own list. Run again, and restart every process when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
   if (checks.some(check=>check.reason==='NOT_USED')) return plain('The app fetched the new key list but does not use it',
     'It may have failed to read the list and kept the old one. If so, nobody can log in after the next restart. Run again, and restart your test copy when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
-  if (result.attacks && checks.every(({result})=>result==='pass')) return plain('The login attacks gave no clear answer',
+  if (result.attacks && result.attacks.verdict!=='HELD' && checks.every(({result})=>result==='pass')) return plain('The login attacks gave no clear answer',
     result.attacks.reason ? 'The app stopped accepting good logins during the attacks, so its refusals prove nothing. It may limit wrong logins. Turn that off in the test copy and run again.' : 'No forged login got in, but the app answered at least one with an error and not with a refusal. Look at its own log.','Do not read this as a pass. The six switch checks did pass.');
+  if (result.unknown && checks.every(({result})=>result==='pass')) return plain('The made-up keys gave no clear answer',
+    unknownReason(result.unknown.reason),'Do not read this as a pass. The six switch checks did pass.');
   return plain('The app has not read the new key list','RSA logins may seem to work only because the app still remembers the old list. Restart your test copy when the run asks for it.','Do not read this as a pass. Five of the six logins were not tested.');
 }
