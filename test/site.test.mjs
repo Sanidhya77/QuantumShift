@@ -41,6 +41,23 @@ test('login material in the request URL stays out of events, state and reports',
   assert.ok(outputs.every(text=>text.includes('/api/me/orders/[hidden]/[hidden]')));
 });
 
+test('the page advertises a large link preview and serves its PNG locally', async t=>{
+  const {origin} = await open(t);
+  const head = (await (await fetch(origin)).text()).split('</head>')[0];
+  const meta = new Map([...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)].map(([,key,value])=>[key,value]));
+  assert.equal(meta.get('og:title'),'QuantumShift: add quantum-safe keys without breaking your logins');
+  assert.equal(meta.get('og:description'),'Add quantum-safe login keys to your app without locking people out. QuantumShift tests a copy of your own app, says what would break, and plans the switch from RSA to ML-DSA-44.');
+  assert.equal(meta.get('twitter:card'),'summary_large_image');
+  assert.equal(meta.get('og:image'),'https://quantumshift.netlify.app/og-image.png');
+  for (const field of ['title','description','image']) assert.equal(meta.get('twitter:'+field),meta.get('og:'+field));
+  const response = await fetch(origin+'/og-image.png');
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('content-type'),'image/png');
+  const png = Buffer.from(await response.arrayBuffer());
+  assert.ok(png.length<400000);
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630]);
+});
+
 test('the page and everything it loads come from this computer', async t=>{
   const {origin} = await open(t);
   const page = await fetch(origin);

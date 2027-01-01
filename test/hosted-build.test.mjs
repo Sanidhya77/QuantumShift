@@ -20,6 +20,8 @@ function names(zip) {
 test('the local edition ZIP holds every file that its server and pages need',async ()=>{
   execFileSync(process.execPath,['hosting/build.mjs'],{cwd:root});
   const inside = names(await readFile(root+'tmp/qs-netlify/public/quantumshift-local.zip'));
+  assert.ok(inside.has('site/og-image.png'));
+  assert.deepEqual(await readFile(root+'tmp/qs-netlify/public/og-image.png'),await readFile(root+'site/og-image.png'));
   const queue = ['src/site.mjs'], seen = new Set();
   const server = await readFile(root+'src/site.mjs','utf8');
   for (const [,path] of server.matchAll(/,'\.\.\/([^']+\.(?:json|mjs))'\]/g)) queue.push(path);
