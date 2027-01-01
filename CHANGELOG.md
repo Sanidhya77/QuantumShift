@@ -13,9 +13,6 @@
 ### Changed
 
 - **Test logins are as long as real ones.** They were short, so an app that keeps logins in a cookie could be Ready when its real logins would not fit. Such an app is now Not ready with ML-DSA-44 by default. The report says how long a login may be, so you can check yours.
-
-### Changed
-
 - **The Switch page plays its own test.** "Will it hold?" now runs the plan test by itself when it scrolls into view, instead of showing three empty boxes until you press the button.
 - **Tidier on a phone.** The page menu is one row you can swipe, instead of wrapping onto two lines, and both the menu and the Switch timeline fade at the edge so you can see there is more to swipe to.
 
