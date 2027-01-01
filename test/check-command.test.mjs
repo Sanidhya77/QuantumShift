@@ -55,7 +55,7 @@ test('exit 1 when the check cannot run', async ()=>{
   assert.equal(offline.code,1);
   assert.match(offline.out,/No app answered at this address/);
   for (const [args,message] of [[[],/Add --url/],[['--url','https://example.com/'],/on this computer/],[['--url',closed,'--accept','maybe'],/both or rsa/],
-    [['--url',closed,'--claims','{"iss":"x"}'],/cannot replace iss/],[['--url',closed,'--claims','nope'],/one JSON object/],[['--url',closed,'--issuer-port','99999'],/port number/],[['--wrong'],/--help/],[['--url',closed,'--alg','HS256'],/not supported/],[['--url',closed,'--cookie','a b'],/cookie name/],
+    [['--url',closed,'--claims','{"iss":"x"}'],/cannot replace iss/],[['--url',closed,'--claims','nope'],/one JSON object/],[['--url',closed,'--issuer-port','99999'],/port number/],[['--url',closed,'--login-length','x'],/0 to 8000/],[['--url',closed,'--login-length',''],/0 to 8000/],[['--wrong'],/--help/],[['--url',closed,'--alg','HS256'],/not supported/],[['--url',closed,'--cookie','a b'],/cookie name/],
     [['--url',closed,'--cookie','a','--header','b'],/not both/],[['--url',closed,'--processes','0'],/1 to 32/],[['--url',closed,'--stop','x'],/only work with --start/],[['--url',closed,'--start','x','--env','{keys}'],/NAME=value/]]) {
     const {code,err} = await cli(...args);
     assert.equal(code,1);

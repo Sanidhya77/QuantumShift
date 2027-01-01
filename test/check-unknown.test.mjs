@@ -170,7 +170,7 @@ test('ML-DSA-65 and 87 can join the list, with their real sizes', async t=>{
 });
 
 test('a login with a larger key never fits in a cookie, and the advice says so', async t=>{
-  const run = newAlg => check(t,both,{issuerOptions:{newAlg},options:{cookie:'sid',algorithms:['RS256',newAlg]},carry:{cookie:'sid'},unknownKeys:false});
+  const run = newAlg => check(t,both,{issuerOptions:{newAlg,loginLength:600},options:{cookie:'sid',algorithms:['RS256',newAlg]},carry:{cookie:'sid'},unknownKeys:false});
   assert.equal((await run('ML-DSA-44')).result.verdict,'READY');
   for (const newAlg of ['ML-DSA-65','ML-DSA-87']) {
     const {result} = await run(newAlg), text = explain(result);

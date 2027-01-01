@@ -20,6 +20,12 @@ export const isRsa = alg => /^[RP]S/.test(alg);
 export const inWords = (text, alg='RS256') => isRsa(alg) ? text : text.replace(/\bRSA\b/g,alg);
 export const loginName = (id, alg) => inWords(logins.find(login=>login.id===id).name, alg);
 
+// How long a test login is before its signature, up to its last dot. A real one from authentik, a login server, has 1,145
+// characters with a name, an email and the usual sign-in details. See research/authentik. Shorter test logins are padded,
+// because a short one fits where a real one does not. 0 turns the padding off.
+export const usualLength = 1145, longestLength = 8000;
+export const isLength = value => Number.isInteger(value) && value>=0 && value<=longestLength;
+
 // Browsers drop a cookie when its name and value are longer than this together.
 export const cookieLimit = 4096;
 

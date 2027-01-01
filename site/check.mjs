@@ -1,6 +1,6 @@
 // The Check screen. Rows, scanner and log follow the real events of a run.
 import { $, el, icon, results, verdicts } from './dom.mjs';
-import { expectation, isRsa, loginName, logins, newSigners, reportPath, usualNew } from './decide.mjs';
+import { expectation, isLength, isRsa, loginName, logins, longestLength, newSigners, reportPath, usualNew } from './decide.mjs';
 import { COL, field, still } from './motion.mjs';
 import { blocks, pqBlock } from './blocks.mjs';
 import { pqBytes } from './keys.mjs';
@@ -219,8 +219,8 @@ function invalid(input, message) {
   return null;
 }
 function readForm() {
-  const { name, url, audience, claims, type, alg, newAlg, place, carrier, container, attack, unknownKeys, processes, subject } = form.elements, count = Number(processes.value);
-  for (const input of [name, url, audience, claims, carrier, processes]) input.removeAttribute('aria-invalid');
+  const { name, url, audience, claims, type, alg, newAlg, place, carrier, container, attack, unknownKeys, processes, subject, loginLength } = form.elements, count = Number(processes.value), length = Number(loginLength.value || NaN);
+  for (const input of [name, url, audience, claims, carrier, processes, loginLength]) input.removeAttribute('aria-invalid');
   if (!name.value.trim()) return invalid(name, 'Give your app a name. It appears on the report.');
   if (!url.value.trim()) return invalid(url, 'Enter the address of a page in your test copy that only works after sign-in.');
   if (!audience.value.trim()) return invalid(audience, 'Enter an audience. my-app is fine if your app uses the settings shown.');
@@ -228,8 +228,9 @@ function readForm() {
   try { if (claims.value.trim()) extra = JSON.parse(claims.value); } catch { return invalid(claims, 'The extra details are not valid JSON. Example: {"role":"admin"}'); }
   if (place.value && !carrier.value.trim()) return invalid(carrier, 'Enter the name of the ' + place.value + ' that holds the login.');
   if (!Number.isInteger(count) || count < 1 || count > 32) return invalid(processes, 'Enter a number of processes from 1 to 32.');
+  if (!isLength(length)) return invalid(loginLength, 'Enter a login length from 0 to ' + longestLength.toLocaleString('en') + '.');
   return { name: name.value.trim(), url: url.value.trim(), mode: mode(), audience: audience.value.trim(), claims: extra, type: type.value,
-    alg: alg.value, subject: subject.value.trim(), container: Boolean(container.value), newAlg: newAlg.value, attack: Boolean(attack.value), unknownKeys: Boolean(unknownKeys.value), processes: count, ...(place.value && { [place.value]: carrier.value.trim() }) };
+    alg: alg.value, subject: subject.value.trim(), container: Boolean(container.value), newAlg: newAlg.value, attack: Boolean(attack.value), unknownKeys: Boolean(unknownKeys.value), loginLength: length, processes: count, ...(place.value && { [place.value]: carrier.value.trim() }) };
 }
 
 // The app often answers in a few milliseconds. The page then shows each event for a moment, so people can follow it.
@@ -328,14 +329,14 @@ const setName = name => { $('#check-name').textContent = name || 'Your app'; };
 // Never persist a request URL, audience, subject or claims, including in older saved forms.
 const memory = 'quantumshift-form';
 function remember({ name, mode, type }) {
-  const { alg, newAlg, place, carrier, container, processes } = form.elements;
-  try { localStorage.setItem(memory, JSON.stringify({ name, mode, type, alg: alg.value, newAlg: newAlg.value, place: place.value, carrier: carrier.value.trim(), container: container.value, processes: processes.value })); } catch { /* A private window may refuse. */ }
+  const { alg, newAlg, place, carrier, container, processes, loginLength } = form.elements;
+  try { localStorage.setItem(memory, JSON.stringify({ name, mode, type, alg: alg.value, newAlg: newAlg.value, place: place.value, carrier: carrier.value.trim(), container: container.value, processes: processes.value, loginLength: loginLength.value })); } catch { /* A private window may refuse. */ }
 }
 function recall() {
   try {
     const saved = JSON.parse(localStorage.getItem(memory));
     if (!saved) return;
-    for (const key of ['name','mode','type','alg','newAlg','place','carrier','container','processes']) {
+    for (const key of ['name','mode','type','alg','newAlg','place','carrier','container','processes','loginLength']) {
       if (typeof saved[key] === 'string') form.elements[key].value = saved[key];
     }
     remember(saved);

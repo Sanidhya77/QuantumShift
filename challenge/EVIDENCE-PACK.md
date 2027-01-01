@@ -31,6 +31,7 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | Forged logins, the key attack and the 27-library attack test | Claude, not Codex · effort not shown to the owner | [Milestone 25](MILESTONE-25.md), [26](MILESTONE-26.md) and [27](MILESTONE-27.md) |
 | Docs page, new NIST dates, attacks in the live demo and the 0.2.0 release | Claude, not Codex · effort not shown to the owner | [Milestone 28](MILESTONE-28.md), [29](MILESTONE-29.md) and [30](MILESTONE-30.md) |
 | Made-up keys, ML-DSA-65 and ML-DSA-87 | Claude, not Codex · effort not shown to the owner | [Milestone 31](MILESTONE-31.md) |
+| Test with the authentik login server, test logins of a real length | Claude, not Codex · effort not shown to the owner | [Milestone 33](MILESTONE-33.md) |
 
 The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 

@@ -89,6 +89,7 @@ node cli.mjs check-app --url http://localhost:3000/api/me --start "npm --prefix 
 | Signs logins with ES256, ES384, EdDSA, PS256, RS384 or RS512 today | `--alg ES256` |
 | Reads the login from a cookie | `--cookie session` |
 | Reads it from another header | `--header X-Access-Token` |
+| Keeps logins in a cookie, and yours are shorter or longer than usual | `--cookie session --login-length 800` |
 | Looks the user up, or needs a role | `--subject test-user --claims '{"role":"admin"}'` |
 | Runs in Docker | `--container` |
 | Runs several processes | `--processes 4` |
@@ -140,7 +141,7 @@ node cli.mjs check-app --new-alg ML-DSA-65 --env "ALGORITHMS=RS256,ML-DSA-65" --
 
 | Key | Signature | In a login | Fits in one cookie (4,096 bytes) |
 |---|---:|---:|---|
-| ML-DSA-44 | 2,420 bytes | 3,227 characters | Yes, if the login stays small |
+| ML-DSA-44 | 2,420 bytes | 3,227 characters | Only if the login is small |
 | ML-DSA-65 | 3,309 bytes | 4,412 characters | Never |
 | ML-DSA-87 | 4,627 bytes | 6,170 characters | Never |
 
@@ -163,7 +164,7 @@ If interrupted, use `docker ps -a --filter "name=^/$name$"` in the same session.
 
 ### Reading the result
 
-**Cookies.** Browsers drop a cookie of more than 4,096 bytes. A quantum-safe login takes about 3,400 before you add details, so QuantumShift fails a login that would not fit, even if the app accepts it.
+**Cookies.** Browsers drop a cookie of more than 4,096 bytes. The signature of an ML-DSA-44 login alone takes 3,227, so QuantumShift fails a login that would not fit, even if the app accepts it. The test logins are as long as a real one from [authentik](research/authentik/README.md), a login server: 1,145 characters before the last dot, and 4,373 with the signature. That does not fit. Yours may be shorter. Count the characters before the last dot of one of your logins and pass the number with `--login-length`. Up to about 860 fit.
 
 The app check exits with 0 if the app is ready, 2 if it is not ready or not proven, and 1 if the check could not run. Add `--accept rsa` if the app should not accept quantum-safe logins yet, and `--json` for a result a script can read.
 

@@ -1,7 +1,7 @@
 // Plain words for a result. The page, the command line and the saved report all use this text.
 import { attacks } from './attacks.mjs';
 import { unknownKinds } from './unknown.mjs';
-import { cookieLimit, inLogin, inWords, isRsa, newSigners, signers, usualNew } from './decide.mjs';
+import { cookieLimit, inLogin, inWords, isRsa, newSigners, signers, usualLength, usualNew } from './decide.mjs';
 
 // Stands for ML-DSA-44 where the text means that one and not the new key of this run.
 const smaller = '{smaller}';
@@ -68,13 +68,21 @@ const fixes = {
     steps:[['Decide what you want','If this is fine, choose “Yes, accept both” and run again.'],['Or list the allowed algorithms','Allow only RS256 until you are ready to switch.'],['Run the same six checks','The quantum-safe login should match your choice.']]}
 };
 
-function cookieText({alg='RS256',newAlg=usualNew}) {
-  const size = inLogin(newSigners[newAlg]), never = size>cookieLimit;
-  return {headline:'Quantum-safe logins are too big for a cookie', summary:'Browsers drop a cookie of more than 4,096 bytes. People would sign in and still be signed out.',
+// How many characters before the signature still fit in the cookie.
+const fits = ({newAlg=usualNew,carry}) => cookieLimit-carry.cookie.length-1-inLogin(newSigners[newAlg]);
+// What the test assumed about the length of a login, so that a person can correct it.
+const assumed = result => result.loginLength===undefined || result.loginLength===usualLength ? 'The test login is as long as one from a real login server, '+number(usualLength)+' characters before its last dot.'
+  : result.loginLength ? 'You set the length of a login to '+number(result.loginLength)+' characters before its last dot.' : 'The test login was not padded, so real logins are probably longer.';
+function cookieText(result) {
+  const {alg='RS256',newAlg=usualNew,loginLength=usualLength} = result;
+  const size = inLogin(newSigners[newAlg]), never = size>cookieLimit, guessed = !never && loginLength===usualLength;
+  return {headline:'Quantum-safe logins are too big for a cookie', summary:'Browsers drop a cookie of more than 4,096 bytes. People would sign in and still be signed out.'+(never ? '' : ' '+assumed(result)),
     warning:'The new key in the list may be fine, but do not sign logins with it until they fit.',
     cause:never ? 'an ML-DSA-44 signature alone takes '+number(size)+' characters, so no login signed with it fits in one cookie.'
       : 'a quantum-safe signature adds about '+number(Math.round((size-inLogin(signers[alg]))/100)*100)+' characters, and the details in the login take the rest of the space.',
-    steps:[never ? ['Keep the login on the server','Put a short session ID in the cookie.'] : ['Make the login smaller','Move roles and profile details out of it.'],
+    steps:guessed ? [['Measure one of your real logins','Count the characters before its last dot. Up to about '+number(fits(result))+' fit. If yours is shorter, set the login length and run again.'],
+      ['Or keep the login on the server','Put a short session ID in the cookie. Moving roles and profile details out of the login can help too.'],['Run the same six checks','The larger login should then fit.']]
+      : [never ? ['Keep the login on the server','Put a short session ID in the cookie.'] : ['Make the login smaller','Move roles and profile details out of it.'],
       never ? ['Or use '+smaller,'Its signature takes '+number(inLogin(newSigners[usualNew]))+' characters, so a small login fits.'] : ['Or keep the login on the server','Put a short session ID in the cookie.'],
       ['Run the same six checks','The larger login should then fit.']]};
 }
@@ -116,24 +124,25 @@ const goodText = {
   fake:['Fake logins are refused','The app refused a login signed by a stranger, while a good login still worked.']
 };
 
-function one(check, {mode, alg='RS256', newAlg=usualNew, carry={}}) {
+function one(check, result) {
+  const {mode, alg='RS256', newAlg=usualNew, carry={}} = result;
   if (check.reason==='RECOVERED') return ['Key change unconfirmed','The original login recovered, but the spare key never worked consistently.','restart the app and check again.'];
-  const {id,result} = check, answer = said(check);
+  const {id,result:outcome} = check, answer = said(check);
   if (check.reason==='NOT_USED') return ['Not tested','The app fetched the new list but still used the old one, so an answer here could be misleading.','restart your test copy when the run asks for it, then run again.'];
   if (check.reason==='SOME_OLD') return ['Not tested','Some copies of the app used the new list and others still used the old one, so one answer could be misleading.','restart every process of your test copy, then run again.'];
   if (check.reason) return ['Not tested','The app never fetched the new list, so an answer here could be misleading.','restart your test copy when the run asks for it, then run again.'];
-  if (result==='pass') {
+  if (outcome==='pass') {
     if (id==='quantum') return mode==='both' ? ['It reads the new kind of login','The app accepted a login signed with the quantum-safe key.','nothing to do here.'] : ['It refuses the new kind of login, as you asked','RSA logins still work, so this refusal comes from the app’s own rules.','nothing to do here until you are ready to switch.'];
     if (id==='larger' && check.meaning==='refused') return ['The bigger request gets through','This login was padded to the size of a quantum-safe one. The server did not call it too large.','nothing to do here. The refusal comes from the key list, not the size.'];
     if (id==='larger') return ['The bigger request gets through','A quantum-safe signature is '+number(newSigners[newAlg])+' bytes, against '+signers[alg]+' for RSA. This login was padded to that size and got the same answer as a normal one.'+
-      (carry.cookie ? ' With its name, the cookie takes '+number(carry.cookie.length+check.size)+' of the '+number(cookieLimit)+' bytes that browsers keep. Your real logins may hold more details than this one.' : ''),'nothing to do here.'];
+      (carry.cookie ? ' With its name, the cookie takes '+number(carry.cookie.length+check.size)+' of the '+number(cookieLimit)+' bytes that browsers keep. '+assumed(result) : ''),'nothing to do here.'];
     return [...goodText[id], id==='before' ? 'compare it with the next login, which is the same kind.' : 'nothing to do here.'];
   }
-  if (result==='unproven') return id==='quantum' ? ['Refused, but for the wrong reason','You said this app should not accept quantum-safe logins yet. It refused this one, but it now refuses good logins too.','fix the second login, then run this one again.']
+  if (outcome==='unproven') return id==='quantum' ? ['Refused, but for the wrong reason','You said this app should not accept quantum-safe logins yet. It refused this one, but it now refuses good logins too.','fix the second login, then run this one again.']
     : ['Refused, but this proves nothing yet', (id==='expired' ? 'An expired login' : 'A login signed by a stranger')+' should be refused. The app now refuses good logins too, so this result does not show that it checks the '+(id==='expired' ? 'time.' : 'signature.'),'fix the second login, then run this one again.'];
   // Failures from here on.
   if (check.mixed) return ['The answers were not the same each time','The same login was accepted by some copies of the app and not by others.','restart every process of your test copy, then run again.'];
-  if (check.dropped) return ['Too big for a cookie','With its name, this cookie takes '+number(carry.cookie.length+check.size)+' bytes. Browsers drop it above '+number(cookieLimit)+', whatever the app answers.',inLogin(newSigners[newAlg])>cookieLimit ? 'keep the login on the server, or use '+smaller+'.' : 'make the login smaller, or keep it on the server.'];
+  if (check.dropped) return ['Too big for a cookie','With its name, this cookie takes '+number(carry.cookie.length+check.size)+' bytes. Browsers drop it above '+number(cookieLimit)+', whatever the app answers.'+(inLogin(newSigners[newAlg])>cookieLimit ? '' : ' '+assumed(result)),inLogin(newSigners[newAlg])>cookieLimit ? 'keep the login on the server, or use '+smaller+'.' : 'make the login smaller, or keep it on the server.'];
   if (check.meaning==='unexpected') return ['The app did not give a clear answer','The answer was '+answer+'. That is neither accepted nor refused, so it cannot pass.','look at the app’s own log for the time of this request.'];
   if (id==='before') return ['A normal login was refused','The answer was '+answer+'.','fix this one first. The other results depend on it.'];
   if (id==='after') return ['The same kind of login is now refused','The only difference is the new key list. The answer was '+answer+'.','fix this one first. It would lock out people who are already signed in.'];

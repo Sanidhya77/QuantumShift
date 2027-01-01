@@ -308,6 +308,21 @@ try {
     if (pictures) await page.screenshot({path:pictures+'/ways.png',fullPage:true});
     await $('#idle button').click();
     await finish($);
+    // A login of normal length does not fit in a cookie. The report says how long it may be.
+    assert.match(await $('#over-note').innerText(),/^Not ready\./);
+    await $('#open-report').click();
+    await $('#first').waitFor();
+    assert.match(await $('main[data-view=fix]').innerText(),/Measure one of your real logins[^]*Up to about 86\d fit/);
+    if (pictures) { await page.waitForTimeout(1000); await page.screenshot({path:pictures+'/length-fix.png',fullPage:true}); }
+    await page.goto(site.origin+'/#/check');
+    await $('#login-length').fill('9000');
+    await $('#idle button').click();
+    assert.match(await $('#problem').innerText(),/from 0 to 8,000/);
+    await $('#login-length').fill('600');
+    if (pictures) await $('#login-length').locator('..').screenshot({path:pictures+'/length.png'});
+    await $('#idle button').click();
+    await $('#over').waitFor({state:'hidden'});
+    await finish($);
     assert.match(await $('#over-note').innerText(),/^Ready\./);
     await $('#open-report').click();
     await $('#fix-body').waitFor();
@@ -316,6 +331,7 @@ try {
     await page.reload();
     await page.goto(site.origin+'/#/check');
     assert.equal(await $('#carrier').inputValue(),'sid');
+    assert.equal(await $('#login-length').inputValue(),'600');
     await app.close();
     await page.goto(site.origin+'/#/libraries');
     const choose = (...files) => $('#own-files').setInputFiles(files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));

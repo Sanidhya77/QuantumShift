@@ -7,6 +7,12 @@
 - **Made-up keys.** `check-app --unknown-keys` adds a key type, an algorithm and an elliptic curve that do not exist, and says if normal logins stop. It finds a [fault in joserfc 1.8.0](research/unknown-keys/README.md), a library that passes the six switch checks.
 - **Stronger quantum-safe keys.** `--new-alg ML-DSA-65` or `ML-DSA-87` runs the checks with a larger key. The report says that a login signed with either never fits in one cookie.
 - Both are also under **More settings** on the Check screen.
+- **A test with a real login server.** We ran QuantumShift against [authentik 2026.11.1](research/authentik/README.md), which signs logins with ML-DSA. Changing its signing key locks people out at once, unless both keys are published first.
+- **Your own login length.** `--login-length` and **More settings** set how long your real logins are.
+
+### Changed
+
+- **Test logins are as long as real ones.** They were short, so an app that keeps logins in a cookie could be Ready when its real logins would not fit. Such an app is now Not ready with ML-DSA-44 by default. The report says how long a login may be, so you can check yours.
 
 ### Changed
 

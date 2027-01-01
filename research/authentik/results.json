@@ -1,0 +1,645 @@
+{
+ "version": 1,
+ "date": "2027-01-01",
+ "node": "v24.24.0",
+ "authentik": "2026.11.1",
+ "sizes": [
+  {
+   "alg": "RS256",
+   "signedWith": "RS256",
+   "keysInList": 1,
+   "kty": "RSA",
+   "checkKey": "CLASSICAL",
+   "checkKeyKind": "RSA",
+   "accessToken": 1808,
+   "idToken": 1670,
+   "keyListBytes": 2790,
+   "fitsInCookie": true
+  },
+  {
+   "alg": "ML-DSA-44",
+   "signedWith": "ML-DSA-44",
+   "keysInList": 1,
+   "kty": "AKP",
+   "checkKey": "QUANTUM_SAFE",
+   "checkKeyKind": "ML-DSA-44",
+   "accessToken": 4373,
+   "idToken": 4229,
+   "keyListBytes": 7444,
+   "fitsInCookie": false
+  },
+  {
+   "alg": "ML-DSA-65",
+   "signedWith": "ML-DSA-65",
+   "keysInList": 1,
+   "kty": "AKP",
+   "checkKey": "QUANTUM_SAFE",
+   "checkKeyKind": "ML-DSA-65",
+   "accessToken": 5558,
+   "idToken": 5414,
+   "keyListBytes": 10337,
+   "fitsInCookie": false
+  },
+  {
+   "alg": "ML-DSA-87",
+   "signedWith": "ML-DSA-87",
+   "keysInList": 1,
+   "kty": "AKP",
+   "checkKey": "QUANTUM_SAFE",
+   "checkKeyKind": "ML-DSA-87",
+   "accessToken": 7316,
+   "idToken": 7172,
+   "keyListBytes": 13802,
+   "fitsInCookie": false
+  }
+ ],
+ "switch": [
+  {
+   "name": "before the switch",
+   "list": [
+    "RS256"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted"
+    },
+    "Stops at an unknown key": {
+     "old": "accepted"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "accepted"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted"
+    }
+   }
+  },
+  {
+   "name": "authentik signs with ML-DSA-44",
+   "list": [
+    "ML-DSA-44"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "refused",
+     "new": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Stops at an unknown key": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "refused",
+     "new": "refused"
+    }
+   }
+  },
+  {
+   "name": "switched back to RSA",
+   "list": [
+    "RS256"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted",
+     "new": "refused"
+    },
+    "Accepts RSA only": {
+     "old": "accepted",
+     "new": "refused"
+    },
+    "Stops at an unknown key": {
+     "old": "accepted",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "accepted",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted",
+     "new": "refused"
+    }
+   }
+  }
+ ],
+ "switchWithBothKeysNewLast": [
+  {
+   "name": "before the switch",
+   "list": [
+    "RS256"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted"
+    },
+    "Stops at an unknown key": {
+     "old": "accepted"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "accepted"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted"
+    }
+   }
+  },
+  {
+   "name": "new key published, RSA still signs",
+   "list": [
+    "RS256",
+    "ML-DSA-44"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted"
+    },
+    "Stops at an unknown key": {
+     "old": "refused"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "refused"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted"
+    }
+   }
+  },
+  {
+   "name": "authentik signs with ML-DSA-44",
+   "list": [
+    "RS256",
+    "ML-DSA-44"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted",
+     "new": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted",
+     "new": "refused"
+    },
+    "Stops at an unknown key": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted",
+     "new": "refused"
+    }
+   }
+  },
+  {
+   "name": "switched back to RSA",
+   "list": [
+    "RS256",
+    "ML-DSA-44"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted",
+     "new": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted",
+     "new": "refused"
+    },
+    "Stops at an unknown key": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted",
+     "new": "refused"
+    }
+   }
+  }
+ ],
+ "switchWithBothKeysNewFirst": [
+  {
+   "name": "before the switch",
+   "list": [
+    "RS256"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted"
+    },
+    "Stops at an unknown key": {
+     "old": "accepted"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "accepted"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted"
+    }
+   }
+  },
+  {
+   "name": "new key published, RSA still signs",
+   "list": [
+    "ML-DSA-44",
+    "RS256"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted"
+    },
+    "Stops at an unknown key": {
+     "old": "refused"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "refused"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted"
+    }
+   }
+  },
+  {
+   "name": "authentik signs with ML-DSA-44",
+   "list": [
+    "ML-DSA-44",
+    "RS256"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted",
+     "new": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted",
+     "new": "refused"
+    },
+    "Stops at an unknown key": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted",
+     "new": "refused"
+    }
+   }
+  },
+  {
+   "name": "switched back to RSA",
+   "list": [
+    "ML-DSA-44",
+    "RS256"
+   ],
+   "answers": {
+    "Accepts both keys": {
+     "old": "accepted",
+     "new": "accepted"
+    },
+    "Accepts RSA only": {
+     "old": "accepted",
+     "new": "refused"
+    },
+    "Stops at an unknown key": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.4.0": {
+     "old": "refused",
+     "new": "refused"
+    },
+    "Python, PyJWT 2.15.1": {
+     "old": "accepted",
+     "new": "refused"
+    }
+   }
+  }
+ ],
+ "cookie": {
+  "asShortAsPossible": {
+   "verdict": "READY",
+   "quantumLogin": 3443,
+   "checks": [
+    {
+     "id": "before",
+     "result": "pass"
+    },
+    {
+     "id": "after",
+     "result": "pass"
+    },
+    {
+     "id": "quantum",
+     "result": "pass"
+    },
+    {
+     "id": "larger",
+     "result": "pass"
+    },
+    {
+     "id": "expired",
+     "result": "pass"
+    },
+    {
+     "id": "fake",
+     "result": "pass"
+    }
+   ]
+  },
+  "withAuthentikDetails": {
+   "verdict": "NOT_READY",
+   "quantumLogin": 4143,
+   "checks": [
+    {
+     "id": "before",
+     "result": "pass"
+    },
+    {
+     "id": "after",
+     "result": "pass"
+    },
+    {
+     "id": "quantum",
+     "result": "fail"
+    },
+    {
+     "id": "larger",
+     "result": "fail"
+    },
+    {
+     "id": "expired",
+     "result": "pass"
+    },
+    {
+     "id": "fake",
+     "result": "pass"
+    }
+   ]
+  },
+  "normal": {
+   "verdict": "NOT_READY",
+   "quantumLogin": 4374,
+   "checks": [
+    {
+     "id": "before",
+     "result": "pass"
+    },
+    {
+     "id": "after",
+     "result": "pass"
+    },
+    {
+     "id": "quantum",
+     "result": "fail"
+    },
+    {
+     "id": "larger",
+     "result": "fail"
+    },
+    {
+     "id": "expired",
+     "result": "pass"
+    },
+    {
+     "id": "fake",
+     "result": "pass"
+    }
+   ]
+  },
+  "detailNames": [
+   "auth_time",
+   "acr",
+   "amr",
+   "nonce",
+   "sid",
+   "jti",
+   "email",
+   "email_verified",
+   "name",
+   "given_name",
+   "preferred_username",
+   "nickname",
+   "groups",
+   "azp",
+   "uid",
+   "scope"
+  ]
+ },
+ "asApp": {
+  "asInstalled": {
+   "verdict": "NOT_READY",
+   "checks": [
+    {
+     "id": "before",
+     "result": "pass",
+     "status": 200
+    },
+    {
+     "id": "after",
+     "result": "pass",
+     "status": 200
+    },
+    {
+     "id": "quantum",
+     "result": "pass",
+     "status": 200
+    },
+    {
+     "id": "larger",
+     "result": "pass",
+     "status": 200
+    },
+    {
+     "id": "expired",
+     "result": "pass",
+     "status": 401
+    },
+    {
+     "id": "fake",
+     "result": "pass",
+     "status": 401
+    }
+   ],
+   "attacks": {
+    "verdict": "LETS_IN",
+    "checks": [
+     {
+      "id": "unsigned",
+      "result": "pass",
+      "tried": 5,
+      "accepted": []
+     },
+     {
+      "id": "changed",
+      "result": "pass",
+      "tried": 2,
+      "accepted": []
+     },
+     {
+      "id": "public-secret",
+      "result": "pass",
+      "tried": 6,
+      "accepted": []
+     },
+     {
+      "id": "own-key",
+      "result": "pass",
+      "tried": 2,
+      "accepted": []
+     },
+     {
+      "id": "own-list",
+      "result": "pass",
+      "tried": 1,
+      "accepted": []
+     },
+     {
+      "id": "other-app",
+      "result": "fail",
+      "tried": 2,
+      "accepted": [
+       "RS256",
+       "ML-DSA-44"
+      ]
+     },
+     {
+      "id": "other-issuer",
+      "result": "fail",
+      "tried": 2,
+      "accepted": [
+       "RS256",
+       "ML-DSA-44"
+      ]
+     },
+     {
+      "id": "too-early",
+      "result": "pass",
+      "tried": 2,
+      "accepted": []
+     }
+    ]
+   }
+  },
+  "withClaimRule": {
+   "verdict": "READY",
+   "checks": [
+    {
+     "id": "before",
+     "result": "pass",
+     "status": 200
+    },
+    {
+     "id": "after",
+     "result": "pass",
+     "status": 200
+    },
+    {
+     "id": "quantum",
+     "result": "pass",
+     "status": 200
+    },
+    {
+     "id": "larger",
+     "result": "pass",
+     "status": 200
+    },
+    {
+     "id": "expired",
+     "result": "pass",
+     "status": 401
+    },
+    {
+     "id": "fake",
+     "result": "pass",
+     "status": 401
+    }
+   ],
+   "attacks": {
+    "verdict": "HELD",
+    "checks": [
+     {
+      "id": "unsigned",
+      "result": "pass",
+      "tried": 5,
+      "accepted": []
+     },
+     {
+      "id": "changed",
+      "result": "pass",
+      "tried": 2,
+      "accepted": []
+     },
+     {
+      "id": "public-secret",
+      "result": "pass",
+      "tried": 6,
+      "accepted": []
+     },
+     {
+      "id": "own-key",
+      "result": "pass",
+      "tried": 2,
+      "accepted": []
+     },
+     {
+      "id": "own-list",
+      "result": "pass",
+      "tried": 1,
+      "accepted": []
+     },
+     {
+      "id": "other-app",
+      "result": "pass",
+      "tried": 2,
+      "accepted": []
+     },
+     {
+      "id": "other-issuer",
+      "result": "pass",
+      "tried": 2,
+      "accepted": []
+     },
+     {
+      "id": "too-early",
+      "result": "pass",
+      "tried": 2,
+      "accepted": []
+     }
+    ]
+   }
+  }
+ }
+}

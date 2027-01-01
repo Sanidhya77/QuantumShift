@@ -5,7 +5,7 @@ import { checkApp } from './run.mjs';
 import { attacks } from './attacks.mjs';
 import { unknownKinds } from './unknown.mjs';
 import { explain, explainAttacks, explainUnknown, setupHelp } from './advice.mjs';
-import { loginName, newSigners, reportPath, signers, usualNew } from './decide.mjs';
+import { isLength, loginName, longestLength, newSigners, reportPath, signers, usualLength, usualNew } from './decide.mjs';
 import { environment, manage } from './start.mjs';
 import { program } from '../program.mjs';
 
@@ -31,6 +31,8 @@ How your app checks logins
   --audience my-app      The audience in the login.
   --subject USER         The user in the login, for apps that look the user up. Use a made-up test user.
   --claims JSON          More details in the login, such as '{"role":"admin"}'.
+  --login-length 1145    How long your real logins are, in characters before their last dot. Shorter test logins are padded to it.
+                         Default ${usualLength}, as from a real login server. 0 turns the padding off.
   --type JWT|at+jwt      The type in the login.
 
 How your app runs
@@ -54,24 +56,25 @@ const text = {type:'string'}, flag = {type:'boolean',default:false};
 export async function command(args) {
   let values;
   try {
-    ({values} = parseArgs({args, options:{url:text,accept:{...text,default:'both'},audience:{...text,default:'my-app'},claims:{...text,default:'{}'},
+    ({values} = parseArgs({args, options:{url:text,accept:{...text,default:'both'},audience:{...text,default:'my-app'},claims:{...text,default:'{}'},'login-length':{...text,default:String(usualLength)},
       alg:{...text,default:'RS256'},cookie:text,header:text,subject:text,type:{...text,default:'JWT'},container:flag,attacks:flag,'new-alg':{...text,default:usualNew},'unknown-keys':flag,processes:{...text,default:'1'},
       start:text,stop:text,env:{...text,multiple:true,default:[]},'issuer-port':{...text,default:'4310'},json:flag,help:flag}}));
   } catch (error) { throw Error(error.message+'\n'+wrong); }
   if (values.help) return console.log(usage);
-  const port = Number(values['issuer-port']), processes = Number(values.processes);
+  const port = Number(values['issuer-port']), processes = Number(values.processes), loginLength = Number(values['login-length'] || NaN);
   const refuse = message => { throw Error(message+'\n'+wrong); };
   if (!values.url) refuse('Add --url with a page that only works after sign-in.');
   if (!['both','rsa'].includes(values.accept)) refuse('--accept must be both or rsa.');
   if (!['JWT','at+jwt'].includes(values.type)) refuse('--type must be JWT or at+jwt.');
   if (!Number.isInteger(port) || port<0 || port>65535) refuse('--issuer-port must be a port number.');
   if (!Number.isInteger(processes) || processes<1 || processes>32) refuse('--processes must be from 1 to 32.');
+  if (!isLength(loginLength)) refuse('--login-length must be from 0 to '+longestLength+'.');
   if (!values.start && (values.stop || values.env.length)) refuse('--stop and --env only work with --start.');
   let claims;
   try { claims = JSON.parse(values.claims); } catch { throw Error('Extra claims must be one JSON object.'); }
   const target = parseTarget(values.url), carry = carrier(values);
   const { createIssuer } = await import('./issuer.mjs');
-  const issuer = await createIssuer({port, audience:values.audience, claims, type:values.type, alg:values.alg, newAlg:values['new-alg'], container:values.container, ...(values.subject && {subject:values.subject})});
+  const issuer = await createIssuer({port, audience:values.audience, claims, type:values.type, alg:values.alg, newAlg:values['new-alg'], loginLength, container:values.container, ...(values.subject && {subject:values.subject})});
   const say = values.json ? ()=>{} : line=>console.log(line);
   // With --json, only the result goes to standard output.
   const tell = values.json ? line=>console.error(line) : say;

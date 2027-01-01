@@ -6,7 +6,7 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
-import { isRsa, newSigners, signers, usualNew } from './decide.mjs';
+import { inLogin, isLength, isRsa, longestLength, newSigners, signers, usualLength, usualNew } from './decide.mjs';
 import { forge, strangerList } from './attacks.mjs';
 import { makeUnknown } from './unknown.mjs';
 
@@ -20,6 +20,10 @@ function checkClaims(claims) {
   if (used.length) throw Error('Extra claims cannot replace '+used.join(', ')+'.');
   if (Buffer.byteLength(JSON.stringify(claims))>2048) throw Error('Extra claims can be up to 2 KB.');
   return structuredClone(claims);
+}
+function checkLength(length) {
+  if (!isLength(length)) throw Error('The login length must be from 0 to '+longestLength+'.');
+  return length;
 }
 async function makeKey(alg, prefix) {
   const pair = await generateKeyPair(alg);
@@ -46,8 +50,8 @@ function checkNew(alg) {
 }
 const prefix = alg => isRsa(alg) ? 'rsa' : alg.toLowerCase();
 
-export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT', alg='RS256', newAlg=usualNew, subject='quantumshift-test-user', container=false, loopbackOnly=false}={}) {
-  let extra = checkClaims(claims), typ = type, sub = subject, signer = alg, newSigner = checkNew(newAlg), reader = null;
+export async function createIssuer({port=4310, audience='my-app', claims={}, type='JWT', alg='RS256', newAlg=usualNew, subject='quantumshift-test-user', container=false, loopbackOnly=false, loginLength=usualLength}={}) {
+  let extra = checkClaims(claims), typ = type, sub = subject, signer = alg, newSigner = checkNew(newAlg), wanted = checkLength(loginLength), reader = null;
   const readers = new Set();
   // The key that signs logins today, and a stranger's key of the same kind. Made once for each kind.
   const pairs = new Map();
@@ -98,10 +102,12 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
   try { await serveTo(container); }
   catch (error) { server.close(); throw error; }
 
-  // kid null leaves the key name out.
-  async function sign(key, {kid=key.kid, issued=now(), claims:more={}, header={}}={}) {
-    const token = await new SignJWT({...extra, iss:settings.issuer, aud:settings.audience, sub, iat:issued, exp:issued+lifetime, ...more})
-      .setProtectedHeader({alg:key.alg, ...(kid!==null && {kid}), typ, ...header}).sign(key.privateKey);
+  // kid null leaves the key name out. length is the least number of characters before the signature.
+  async function sign(key, {kid=key.kid, issued=now(), claims:more={}, header={}, length=wanted}={}) {
+    const claims = {...extra, iss:settings.issuer, aud:settings.audience, sub, iat:issued, exp:issued+lifetime, ...more}, head = {alg:key.alg, ...(kid!==null && {kid}), typ, ...header};
+    // One neutral detail fills the gap, so that an app does not act on it. Base64 turns three bytes into four characters.
+    const gap = length-1-inLogin(Buffer.byteLength(JSON.stringify(head)))-inLogin(Buffer.byteLength(JSON.stringify({...claims,pad:''})));
+    const token = await new SignJWT({...claims, ...(gap>0 && {pad:'x'.repeat(Math.round(gap*3/4))})}).setProtectedHeader(head).sign(key.privateKey);
     return {token, alg:key.alg, kid, signature:Buffer.from(token.split('.')[2],'base64url').length};
   }
   async function login(kind) {
@@ -118,9 +124,8 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
         return sign(otherQuantum,{kid:quantum.kid});
       case 'unlisted': return sign(usual,{kid:prefix(signer)+'-'+randomBytes(3).toString('hex')});
       case 'padded': {
-        // Base64 turns three bytes into four characters, so the added claim is three quarters of the gap.
-        const gap = (await sign(quantum)).token.length-(await sign(usual,{claims:{pad:''}})).token.length;
-        return sign(usual,{claims:{pad:'x'.repeat(Math.max(0,Math.round(gap*3/4)))}});
+        // As long as the quantum-safe login, with the short signature of today's key.
+        return sign(usual,{length:(await sign(quantum)).token.length-1-inLogin(signers[signer])});
       }
       default: throw Error('Unknown login kind');
     }
@@ -132,12 +137,13 @@ export async function createIssuer({port=4310, audience='my-app', claims={}, typ
     strangerList:()=>strangerList(stranger.jwk,{host:new URL(settings.issuer).hostname, inside:inside?.address().address}),
     get alg() { return signer; },
     get newAlg() { return newSigner; },
+    get loginLength() { return wanted; },
     async configure(next) {
-      const claims = checkClaims(next.claims), fresh = checkNew(next.newAlg ?? usualNew), pair = await pairFor(next.alg ?? 'RS256');
+      const claims = checkClaims(next.claims), fresh = checkNew(next.newAlg ?? usualNew), length = checkLength(next.loginLength ?? usualLength), pair = await pairFor(next.alg ?? 'RS256');
       await serveTo(Boolean(next.container));
       extra = claims; settings.audience = next.audience; typ = next.type; sub = next.subject || subject;
       signer = next.alg ?? 'RS256'; [usual,stranger] = pair;
-      newSigner = fresh; otherQuantum = null;
+      newSigner = fresh; wanted = length; otherQuantum = null;
     },
     async begin(app) {
       [quantum,spare] = await Promise.all([makeKey(newSigner,'pq'),makeKey(signer,'spare')]);

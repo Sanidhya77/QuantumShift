@@ -30,7 +30,7 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
   let forged = null;
   // The same for unknownKeys.
   let unknown = null;
-  const rounds = roundsFor(processes), {alg, newAlg} = issuer;
+  const rounds = roundsFor(processes), {alg, newAlg, loginLength} = issuer;
   const event = (type,data) => ({type, at:round(started), ...data});
   const active = () => { if (signal?.aborted) throw new Stopped(); };
   const ask = async token => { active(); const answer = await send(target, token, {signal, carry}); active(); return answer; };
@@ -41,7 +41,7 @@ export async function* checkApp({target, issuer, mode='both', carry={}, processe
     return answers;
   };
   const pause = async () => { try { await sleep(wait.every, undefined, {signal}); } catch { throw new Stopped(); } };
-  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, newAlg, carry, processes, verdict:outcome, setup, checks, ...(attack && {attacks:forged}), ...(unknownKeys && {unknown}), newKeyLast, usedAfter, restarted, ms:round(started), node:process.version}});
+  const done = (outcome,setup) => event('done',{result:{version:1, at, path, mode, alg, newAlg, loginLength, carry, processes, verdict:outcome, setup, checks, ...(attack && {attacks:forged}), ...(unknownKeys && {unknown}), newKeyLast, usedAfter, restarted, ms:round(started), node:process.version}});
   const failed = (code,status) => done('SETUP',{code, status:status ?? null});
 
   try {

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { get } from 'node:http';
 import { once } from 'node:events';
-import { createLocalJWKSet, jwtVerify, decodeProtectedHeader } from 'jose';
+import { createLocalJWKSet, jwtVerify, decodeJwt, decodeProtectedHeader } from 'jose';
 import { createIssuer } from '../src/check/issuer.mjs';
 
 async function open(t, options={}) {
@@ -49,6 +49,20 @@ test('each kind of login differs from a good one in exactly one way', async t=>{
   assert.ok(Math.abs(sizes[0]-sizes[1])<=4, sizes.join());
 });
 
+test('test logins are as long as real ones, and the length can be set', async t=>{
+  const before = async (issuer,kind) => (await issuer.login(kind)).token.lastIndexOf('.');
+  for (const [loginLength,alg] of [[undefined,'RS256'],[undefined,'ES256'],[2000,'RS256'],[2000,'EdDSA']]) {
+    const issuer = await open(t,{...(loginLength && {loginLength}), alg, claims:{role:'admin'}});
+    await issuer.begin('x'); issuer.publishNew();
+    for (const kind of ['rsa','quantum','spare','expired','fake']) assert.ok(Math.abs(await before(issuer,kind)-(loginLength ?? 1145))<=3, kind+' '+await before(issuer,kind));
+    assert.ok(Math.abs((await issuer.login('padded')).token.length-(await issuer.login('quantum')).token.length)<=4);
+  }
+  // Details that the person gives count towards the length, and longer ones are never cut.
+  const long = await open(t,{loginLength:600, claims:{about:'y'.repeat(900)}}), plain = await open(t,{loginLength:0});
+  assert.ok(await before(long,'rsa')>1200);
+  for (const issuer of [long,plain]) assert.ok(!('pad' in decodeJwt((await issuer.login('rsa')).token)));
+  for (const loginLength of [-1,1.5,8001,'9',NaN]) await assert.rejects(createIssuer({port:0,loginLength}),/login length/);
+});
 test('extra claims are added but cannot replace the standard ones', async t=>{
   const issuer = await open(t, {audience:'orders', claims:{role:'admin', email:'test@example.com'}});
   await issuer.begin('app');

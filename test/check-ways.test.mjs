@@ -65,11 +65,11 @@ test('an app that only allows another kind of key never gets past the setup', as
 });
 
 test('a login in a cookie or another header is found there and nowhere else', async t=>{
-  const issuer = await issuerFor(t);
+  const issuer = await issuerFor(t,{loginLength:600});
   const app = await appFor(t,both,issuer,{cookie:'session'});
   const good = await finish(app.url,issuer,{carry:carrier({cookie:'session'})});
   assert.equal(good.verdict,'READY');
-  assert.match(explain(good).checks[3].text,/the cookie takes 3,\d\d\d of the 4,096 bytes/);
+  assert.match(explain(good).checks[3].text,/the cookie takes 3,\d\d\d of the 4,096 bytes that browsers keep\. You set the length of a login to 600/);
   assert.equal((await finish(app.url,issuer)).verdict,'SETUP');
   const inner = await appFor(t,both,issuer);
   const server = createServer(async (req,res)=>{
@@ -82,12 +82,22 @@ test('a login in a cookie or another header is found there and nowhere else', as
 });
 
 test('a cookie that browsers would drop fails, even when the app accepts it', async t=>{
-  const issuer = await issuerFor(t,{claims:{about:'x'.repeat(600)}});
+  const issuer = await issuerFor(t);
   const app = await appFor(t,both,issuer,{cookie:'session'});
   const result = await finish(app.url,issuer,{carry:{cookie:'session'}});
   assert.deepEqual(result.checks.map(check=>check.status),[200,200,200,200,401,401]);
   assert.deepEqual(results(result),['pass','pass','fail','fail','pass','pass']);
   assert.match(explain(result).headline,/too big for a cookie/);
+  const text = explain(result), most = Number(/Up to about ([\d,]+) fit/.exec(text.steps[0][1])[1].replace(',',''));
+  assert.match(text.summary,/as long as one from a real login server, 1,145/);
+  // The length that the advice gives is right: that fits, and a little more does not.
+  for (const [loginLength,verdict] of [[most-4,'READY'],[most+4,'NOT_READY']]) {
+    const other = await issuerFor(t,{loginLength});
+    assert.equal((await finish((await appFor(t,both,other,{cookie:'session'})).url,other,{carry:{cookie:'session'}})).verdict,verdict,String(loginLength));
+  }
+  const given = await issuerFor(t,{loginLength:1000}), own = explain(await finish((await appFor(t,both,given,{cookie:'session'})).url,given,{carry:{cookie:'session'}}));
+  assert.match(own.summary,/You set the length/);
+  assert.match(own.steps[0][0],/Make the login smaller/);
   // The same login fits in a header.
   assert.equal((await finish((await appFor(t,both,issuer)).url,issuer)).verdict,'READY');
 });
