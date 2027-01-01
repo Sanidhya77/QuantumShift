@@ -1,16 +1,20 @@
 // Public API. Each request owns its listeners, signer, verifier and report.
 // Never route public requests to the local server or accept an app address.
 import { resolve } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { createIssuer } from '../../src/check/issuer.mjs';
 import { checkApp } from '../../src/check/run.mjs';
 import { parseTarget } from '../../src/check/target.mjs';
-import { explain } from '../../src/check/advice.mjs';
+import { explain, explainAttacks } from '../../src/check/advice.mjs';
 import { reportPage } from '../../src/check/report.mjs';
+import { examine } from '../../src/key/examine.mjs';
 import { rehearse } from '../../src/plan/rehearsal.mjs';
 import { cacheTimes, loginTimes } from '../../site/plan.mjs';
 import { start as strict } from '../../examples/apps/strict.mjs';
 import { start as both } from '../../examples/apps/both.mjs';
 import { start as cached } from '../../examples/apps/keeps-old.mjs';
+import { start as fooled } from '../../examples/apps/easy-to-fool.mjs';
 
 export const config = {
   path: '/api/*',
@@ -19,7 +23,17 @@ export const config = {
 const samples = new Map([
   ['breaks',['Report service (sample)',strict]],
   ['passes',['Updated app (sample)',both]],
-  ['quiet',['Billing app (sample)',cached]]
+  ['quiet',['Billing app (sample)',cached]],
+  ['fooled',['Old login service (sample)',fooled]]
+]);
+// Samples that also receive the eight forged logins after the six checks.
+const withAttacks = new Set(['fooled']);
+// Public sample keys, examined on the server because the bytes travel with the site.
+// A visitor's own key is never sent here: the page offers the local edition for that.
+const keyFile = name => fileURLToPath(new URL('../../examples/keys/'+name,import.meta.url));
+const sampleKeys = new Map([
+  ['weak',keyFile('weak-close-primes.jwks.json')],
+  ['pq',keyFile('ml-dsa-44.jwk.json')]
 ]);
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const error = (status,message)=>Response.json({error:message},{status,headers});
@@ -41,11 +55,11 @@ async function sampleEvents(id,signal) {
     };
     const events = [];
     for await (const event of checkApp({target,issuer,signal,wait:{every:150,limit:1800},
-      restart:id==='quiet' ? restart : undefined})) {
+      attack:withAttacks.has(id), restart:id==='quiet' ? restart : undefined})) {
       if (event.type==='done') {
         if (event.result.verdict==='SETUP') throw Error('Sample setup');
         event.result.name = name;
-        event.text = explain(event.result);
+        event.text = {...explain(event.result), ...(event.result.attacks && {attacks:explainAttacks(event.result.attacks)})};
         event.html = reportPage(event.result);
       }
       events.push(event);
@@ -83,11 +97,19 @@ let running = 0;
 export default async function handler(request) {
   const url = new URL(request.url);
   const check = url.pathname==='/api/check';
-  if (url.search || (!check && url.pathname!=='/api/test-plan')) return error(404,'Unknown route.');
+  const examineReq = url.pathname==='/api/examine-key';
+  if (url.search || (!check && !examineReq && url.pathname!=='/api/test-plan')) return error(404,'Unknown route.');
   if (request.method!=='POST') return error(405,'POST required.');
   if (request.headers.get('origin')!==url.origin) return error(403,'Open the demo on its own site.');
   if (request.headers.get('content-type')?.split(';')[0]!=='application/json') return error(415,'Expected JSON.');
   const body = await inputOf(request).catch(()=>null);
+  // The key examine takes only a built-in sample id. A visitor's own key is never sent here.
+  if (examineReq) {
+    if (!body || Array.isArray(body) || typeof body!=='object' || Object.keys(body).length!==1 || !sampleKeys.has(body.sample))
+      return error(400,'Choose a sample key.');
+    try { return Response.json(examine(await readFile(sampleKeys.get(body.sample),'utf8')),{headers}); }
+    catch { return error(503,'The sample key could not be read.'); }
+  }
   if (!body || Array.isArray(body) || typeof body!=='object' || (check
       ? Object.keys(body).length!==1 || !samples.has(body.sample)
       : Object.keys(body).length!==2 || !cacheTimes.includes(body.cache) || !loginTimes.includes(body.life)))

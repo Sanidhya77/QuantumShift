@@ -22,7 +22,7 @@ const signatures = (id, size, alg) => ({
   fake: size + ' bytes signed by a stranger'
 })[id];
 const emptyScan = { size: 0, pad: 0, key: 'rsa', on: false, at: 0 };
-const samples = { breaks: 'Report service (sample)', passes: 'Updated app (sample)', quiet: 'Billing app (sample)' };
+const samples = { breaks: 'Report service (sample)', passes: 'Updated app (sample)', quiet: 'Billing app (sample)', fooled: 'Old login service (sample)' };
 let scan = emptyScan, scanner = null, block = null, run = null, lastInput = null;
 
 const attackNames = { unsigned: 'No signature', changed: 'Changed after signing', 'public-secret': 'Public key used as a password', 'own-key': 'Brings its own key', 'own-list': 'Points to another key list', 'other-app': 'Made for another app', 'other-issuer': 'From another issuer', 'too-early': 'Not valid yet' };

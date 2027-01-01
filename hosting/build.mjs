@@ -59,6 +59,8 @@ insert('QuantumShift tests your own app on your computer. It shows what would fa
 insert('Check my app','Try the live demo');
 insert('See what can go wrong</a>','See what can go wrong</a><a class="button" href="/quantumshift-local.zip" download>Download for local use</a>');
 insert('Check your app</h1>','Test a sample app</h1>');
+insert('Paste the public half of the key that signs your logins. QuantumShift tries to break it, and tells you whether it is quantum-safe. It never needs your private key.',
+  'Break a sample key and watch a forged admin login appear. To attack your own key, download the local edition — it never leaves your computer.');
 insert('Test copy on this computer','Hosted demo');
 insert('Use a test copy that runs on this computer. Never point this at your live app.','See what happens to existing logins when an ML-DSA-44 key joins the list. No account or private app details needed.');
 insert('What it touches, and what it leaves alone','What the local edition touches');

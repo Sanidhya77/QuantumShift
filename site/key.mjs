@@ -5,7 +5,7 @@
 import { $, el, icon, mark } from './dom.mjs';
 import { COL, field } from './motion.mjs';
 import { blocks } from './blocks.mjs';
-import { examineKey, hosted } from './store.mjs';
+import { examineKey, examineSample, hosted } from './store.mjs';
 
 const view = () => $('[data-view=key]');
 const samples = {
@@ -69,14 +69,19 @@ function forgedBox(token) {
   return box;
 }
 
-async function run(text) {
+const run = text => display(examineKey(text), 'Attacking the key on this computer…');
+
+// Runs one of the built-in sample keys on the hosted demo, where a visitor's own key stays on their computer.
+function runSample(id) { display(examineSample(id), 'Attacking the sample key…'); }
+
+async function display(pending, busy) {
   const result = $('#key-result'), status = $('#key-status'), button = $('#key-go');
   clearDrawings();
-  status.textContent = 'Attacking the key on this computer…';
+  status.textContent = busy;
   button.disabled = true;
   result.replaceChildren();
   try {
-    const { verdict, keys } = await examineKey(text);
+    const { verdict, keys } = await pending;
     status.textContent = { BROKEN: 'Broken. A login signed with this key can be forged.', WEAK: 'Weak. This key should be replaced.', CLASSICAL: 'Sound today, but not quantum-safe.', QUANTUM_SAFE: 'Quantum-safe.' }[verdict];
     result.append(...keys.map(renderKey));
     if (keys.some(k => k.quantum === 'classical' && k.verdict !== 'BROKEN' && k.verdict !== 'WEAK')) {
@@ -111,17 +116,19 @@ export function open() {
       const text = $('#key-text').value.trim();
       if (text) run(text);
     });
-    // The samples read files from the local server, so they belong to the local edition only.
-    if (!hosted) for (const [, [label, path]] of Object.entries(samples)) {
+    // The samples work everywhere. Locally they fill the box from a file; on the hosted
+    // demo the server attacks the same built-in key, so a visitor can try it without the download.
+    for (const [id, [label, path]] of Object.entries(samples)) {
       const button = el('button', 'more', label);
       button.type = 'button';
-      button.addEventListener('click', () => fillSample(path));
+      button.addEventListener('click', () => hosted ? runSample(id) : fillSample(path));
       $('#key-samples').append(button);
     }
     if (hosted) {
       $('#key-go').disabled = true;
       $('#key-text').disabled = true;
-      $('#key-status').textContent = 'The hosted demo cannot read your key. Download the local edition — your key never leaves your computer.';
+      $('#key-text').placeholder = 'Your own key is read only in the local edition, on your own computer.';
+      $('#key-status').textContent = 'Pick a sample key to see it attacked. To test your own key, download the local edition — it never leaves your computer.';
     }
   }
 }

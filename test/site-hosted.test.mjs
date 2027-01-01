@@ -49,3 +49,28 @@ test('the hosted switch uses the real isolated model worker',async ()=>{
   assert.equal(events.filter(e=>e.type==='row').length,36);
   assert.deepEqual(events.at(-1).result.scenarios.map(s=>s.verdict),['HOLDS','BREAKS','BREAKS']);
 });
+
+test('the hosted forged-login sample runs the eight attacks and reports them',async ()=>{
+  const events = await run('/api/check',{sample:'fooled'});
+  const {result,text} = events.at(-1);
+  assert.equal(result.name,'Old login service (sample)');
+  assert.ok(result.attacks,'the result carries an attacks section');
+  assert.equal(text.attacks.length,8);
+  assert.ok(text.attacks.some(a=>a.result==='fail'),'at least one forged login gets in');
+  assert.ok(events.some(e=>e.type==='attack'));
+});
+
+test('the hosted key check attacks only a built-in sample key, never an arbitrary one',async ()=>{
+  const weak = await (await send('/api/examine-key',{sample:'weak'})).json();
+  assert.equal(weak.verdict,'BROKEN');
+  assert.ok(weak.keys[0].forged,'a forged login is returned for the weak key');
+  const pq = await (await send('/api/examine-key',{sample:'pq'})).json();
+  assert.equal(pq.verdict,'QUANTUM_SAFE');
+  // An own key, junk, or an unknown sample id is refused: the server never reads a visitor's key.
+  for (const body of [{sample:'nope'},{text:'-----BEGIN PUBLIC KEY-----'},{sample:'weak',text:'x'},{}])
+    assert.equal((await send('/api/examine-key',body)).status,400);
+  assert.equal((await send('/api/examine-key',{sample:'weak'},'https://elsewhere.example')).status,403);
+  // No private key material leaves the server.
+  const body = await (await send('/api/examine-key',{sample:'weak'})).text();
+  assert.doesNotMatch(body,/PRIVATE KEY|"d":|"p":|"q":/);
+});

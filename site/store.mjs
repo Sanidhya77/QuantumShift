@@ -58,6 +58,17 @@ export async function examineKey(text) {
   return data;
 }
 
+// The hosted demo attacks a built-in sample key, whose bytes travel with the site.
+// It never reads a visitor's own key: only the sample id goes to the server.
+export async function examineSample(id) {
+  let response;
+  try { response = await fetch('/api/examine-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sample: id }) }); }
+  catch { throw Error(offline); }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw Error(data?.error || offline);
+  return data;
+}
+
 // Stops the sample app that is being checked and starts it again, as an update or a crash would.
 export async function restartSample() {
   const response = await fetch('/api/restart-sample', { method: 'POST' });
