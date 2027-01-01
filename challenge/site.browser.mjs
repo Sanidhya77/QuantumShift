@@ -366,8 +366,24 @@ try {
     assert.ok(await wide(page));
   });
 
+  await visit('the Docs page compares sizes, moves between its parts and opens at the plan',{reducedMotion:'reduce'},async(page,$)=>{
+    await page.goto(site.origin+'/#/home');
+    await $('header .links a[href="#/docs"]').click();
+    await $('#docs-tabs button').nth(2).click();
+    assert.equal(await $('#docs-pq').innerText(),'3,459 characters');
+    await $('[data-jump=docs-papers]').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),'The papers behind it');
+    assert.equal(await $('#docs-papers .papers li').count(),18);
+    assert.equal(await page.evaluate(()=>location.hash),'#/docs');
+    await page.goto(site.origin+'/#/future');
+    await page.reload();
+    await $('#docs-future h2').waitFor();
+    assert.ok(await page.evaluate(()=>Math.abs(document.querySelector('#docs-future').getBoundingClientRect().top)<40));
+    assert.ok(await wide(page));
+  });
+
   await visit('nothing runs off a phone screen',{viewport:{width:390,height:844},reducedMotion:'reduce'},async(page,$)=>{
-    for (const screen of ['home','check','sample','switch','key']) {
+    for (const screen of ['home','check','sample','switch','key','docs']) {
       await page.goto(site.origin+'/#/'+screen);
       if (screen==='sample') await $('#fix-body').waitFor();
       await page.waitForTimeout(300);
@@ -375,7 +391,7 @@ try {
       if (pictures) await page.screenshot({path:pictures+'/'+screen+'-phone.png',fullPage:true});
     }
     await page.setViewportSize({width:320,height:700});
-    for (const screen of ['home','check','sample','switch','key']) { await page.goto(site.origin+'/#/'+screen); await page.waitForTimeout(200); assert.ok(await wide(page),screen+' at 320'); }
+    for (const screen of ['home','check','sample','switch','key','docs']) { await page.goto(site.origin+'/#/'+screen); await page.waitForTimeout(200); assert.ok(await wide(page),screen+' at 320'); }
   });
   console.log(done+' browser checks passed');
 } finally {

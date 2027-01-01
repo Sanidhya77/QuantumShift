@@ -9,11 +9,13 @@ import * as check from './check.mjs';
 import * as fix from './fix.mjs';
 import * as plan from './switch.mjs';
 import * as key from './key.mjs';
+import * as docs from './docs.mjs';
 
 const screens = {
   home: ['home', home, 'QuantumShift'], check: ['check', check, 'Check your app'], fix: ['fix', fix, 'Report'],
   sample: ['fix', fix, 'Sample report'], switch: ['switch', plan, 'Plan a switch'],
   key: ['key', key, 'Attack a key'],
+  docs: ['docs', docs, 'Docs'], future: ['docs', docs, 'Future plan'], papers: ['docs', docs, 'Papers'],
   libraries: ['home', home, 'QuantumShift'],
   // A shortcut from the story: opens Check and starts the sample that hides the lockout.
   lockout: ['check', check, 'Check your app']

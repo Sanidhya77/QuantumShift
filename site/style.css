@@ -634,3 +634,36 @@ main:has(#more[open]) .six{align-self:start}
 .forged-actions{display:flex;flex-wrap:wrap;gap:8px 20px}
 .key-note{padding-top:4px}
 @media (max-width:620px){.key-finding{grid-template-columns:minmax(0,1fr)}}
+
+/* Docs */
+.jumps{display:flex;flex-wrap:wrap;gap:10px;padding-top:28px}
+.jumps button{min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:3px;background:var(--ground);font-size:16px;font-weight:600;cursor:pointer}
+.jumps button:hover{border-color:var(--ink)}
+.docs-plan h2:focus,.band h2:focus{outline:none}
+.scale-head{display:flex;flex-wrap:wrap;gap:12px 56px;padding:22px var(--inset) 18px}
+.scale-head b{display:block;font-size:19px}
+.scale-head span{color:var(--soft)}
+.scale{padding:0 var(--inset)}
+#docs-sizes{width:100%}
+.scale-note{padding:16px var(--inset) 22px;min-height:5em}
+.facts dd b{color:var(--ink)}
+.roles,.roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(28px,4vw,56px)}
+.roles>div{display:flex;flex-direction:column;gap:12px;border-top:3px solid var(--pq);padding-top:20px}
+.roles .more{margin-top:auto}
+.docs-plan{position:relative;margin-top:60px;background:var(--pq);color:var(--ground)}
+.docs-plan>.wrap{padding-top:9vh;padding-bottom:11vh;display:flex;flex-direction:column;gap:52px}
+.docs-plan h2{font-size:clamp(44px,min(8vw,15vh),124px);line-height:.96;letter-spacing:-.035em;font-stretch:118%}
+.docs-plan .intro p{font-size:18px;font-weight:500}
+.docs-plan a,.docs-plan a:hover{color:inherit}
+.roadmap h3{font-size:34px;padding-bottom:14px}
+.roadmap li{border-top:2px solid var(--ground);padding:16px 0 24px}
+.roadmap li b{font-size:19px}
+.roadmap li p{padding-top:6px;font-weight:500}
+.not-planned{border-top:2px solid var(--ground);padding-top:18px;font-weight:500}
+.papers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,4vw,64px)}
+.papers li{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding:20px 0 26px;min-width:0}
+.papers a{font-size:18px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.more-papers summary{min-height:44px;font-weight:600;cursor:pointer;color:#b4c0ff}
+.more-papers[open] summary{padding-bottom:14px}
+@media (max-width:900px){.roles,.roadmap,.papers{grid-template-columns:minmax(0,1fr)}.roadmap{gap:20px}}
+.foot-link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}

@@ -21,13 +21,14 @@
 <canvas id="wipe" aria-hidden="true"></canvas>
 <noscript><p class="wrap">QuantumShift needs JavaScript. Every script on this page comes from your own computer.</p></noscript>
 
-<header class="bar" data-view="home key"><div class="wrap">
+<header class="bar" data-view="home key docs"><div class="wrap">
 <a class="brand" href="#/home"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</a>
 <nav class="links" aria-label="On this page">
 <a href="#story">The lockout</a>
 <a href="#risk">Why change</a>
 <a href="#how">How it works</a>
 <a href="#/key">Attack a key</a>
+<a href="#/docs">Docs</a>
 <a href="#need">Do I need this?</a>
 <a href="#touch">Safety</a>
 <a class="github" href="https://github.com/Sanidhya77" target="_blank" rel="noopener" aria-label="Sanidhya77 on GitHub, opens in a new tab"><svg class="brand-icon" aria-hidden="true"><use href="#github"/></svg></a>
@@ -175,13 +176,13 @@
 
 <section class="band" id="dates"><div class="wrap stack">
 <div class="intro" data-r="0">
-<h2>These dates may move closer</h2>
-<p class="quiet">NIST, the US standards body, set these dates for RSA‑2048 in October: <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf" target="_blank" rel="noopener">IR 8547</a>. In December it said a <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" target="_blank" rel="noopener">stricter timeline is coming soon</a>. Your country or customers may set their own.</p>
+<h2>The dates just moved closer</h2>
+<p class="quiet">NIST, the US standards body, <a href="https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition" target="_blank" rel="noopener">moved its dates forward</a> on 30 December 2026. The <a href="https://csrc.nist.gov/projects/crypto-transitions/timelines" target="_blank" rel="noopener">new timeline</a> replaces the years 2030 and 2035. Your country or customers may set their own.</p>
 </div>
 <div class="dates">
-<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="4"><strong>Today</strong><p class="soft">RSA-2048 is still allowed. Find out which apps would break.</p></div></div>
-<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="13"><strong>After 2030</strong><p class="soft">RSA-2048 is deprecated. Avoid it in anything new.</p></div></div>
-<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="22"><strong>After 2035</strong><p class="soft">RSA-2048 is disallowed under NIST standards.</p></div></div>
+<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="4"><strong>Today</strong><p class="soft">RSA-2048 is still allowed. P‑256 and Ed25519 keys may not sign after 2027.</p></div></div>
+<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="13"><strong>After 2028</strong><p class="soft">RSA-2048 is deprecated. Avoid it in anything new.</p></div></div>
+<div><canvas class="erode" aria-hidden="true"></canvas><div data-r="22"><strong>After 2032</strong><p class="soft">RSA-2048 may no longer sign logins under NIST standards.</p></div></div>
 </div>
 </div></section>
 
@@ -397,9 +398,117 @@
 </div>
 </main>
 
+<main data-view="docs" hidden>
+<section class="hero"><canvas class="field" aria-hidden="true"></canvas><div class="wrap"><div>
+<p class="context" data-r="0"><b>Docs</b><span>Sources checked on 1 January 2027</span></p>
+<h1 tabindex="-1" data-r="1" class="short">What is inside, and what comes next</h1>
+<p class="lead" data-r="2">The cryptography QuantumShift uses, who it helps, the papers behind it and the plan.</p>
+<div class="jumps" data-r="3" role="group" aria-label="Parts of this page">
+<button type="button" data-jump="docs-crypto">Cryptography</button><button type="button" data-jump="docs-help">Who it helps</button><button type="button" data-jump="docs-world">What others are building</button><button type="button" data-jump="docs-future">Future plan</button><button type="button" data-jump="docs-papers">Papers</button>
+</div>
+</div></div></section>
+
+<section class="band" id="docs-crypto"><div class="wrap stack">
+<div class="intro" data-r="0">
+<h2 tabindex="-1">It signs. It doesn’t encrypt.</h2>
+<p class="soft">Encryption hides a message. A signature proves who made it and that nobody changed it. Your app needs a signature to know that a login is real.</p>
+</div>
+<div class="panel clip" data-r="1">
+<div class="tabs" id="docs-tabs" role="group" aria-label="What to compare"></div>
+<div class="scale-head"><div><b class="rsa">RSA, used today</b><span id="docs-rsa" class="mono"></span></div><div><b class="pq">ML‑DSA‑44, quantum‑safe</b><span id="docs-pq" class="mono"></span></div></div>
+<div class="scale"><canvas id="docs-sizes" role="img" aria-label="Squares drawn to scale. The quantum-safe key, signature and login are several times larger than the RSA ones."></canvas></div>
+<p class="small scale-note" id="docs-note" aria-live="polite"></p>
+</div>
+<dl class="facts" data-r="0">
+<div><dt>Today’s logins</dt><dd><b>RS256.</b> An RSA signature over a SHA‑256 hash, with a 2,048‑bit key. The check can also start from RS384, RS512, PS256, ES256, ES384 or EdDSA.</dd></div>
+<div><dt>Quantum‑safe logins</dt><dd><b>ML‑DSA‑44.</b> A public standard from NIST, <a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">FIPS 204</a>. <a href="https://www.rfc-editor.org/rfc/rfc9964.html" target="_blank" rel="noopener">RFC 9964</a> says how to use it in a login token.</dd></div>
+<div><dt>Why the smallest size</dt><dd>NIST recommends the stronger ML‑DSA‑65 by default. The same sample login takes 4,644 characters with it, too many for one cookie. With ML‑DSA‑44 it takes 3,459 and fits.</dd></div>
+<div><dt>Login format</dt><dd>A signed token, called a JWT. Apps check it against a public list of keys, called a JWKS. That list is where the lockout starts.</dd></div>
+<div><dt>Who does the maths</dt><dd>Node.js signs and verifies, through the <a href="https://github.com/panva/jose" target="_blank" rel="noopener">jose</a> library. We did not invent any signature method. Node.js still calls its ML‑DSA support experimental, so QuantumShift uses it for test keys only.</dd></div>
+<div><dt>What it leaves out</dt><dd>HTTPS encrypts the connection to your app, and its quantum‑safe part is a different standard, ML‑KEM. QuantumShift does not test that.</dd></div>
+</dl>
+</div></section>
+
+<section class="band" id="docs-help"><div class="wrap stack">
+<h2 tabindex="-1" data-r="0">Who it helps</h2>
+<div class="roles">
+<div data-r="1"><h3>You wrote your own login</h3><p class="soft">Find the lockout on a test copy before your users do. With versions from December 2024, 12 of 27 login libraries refused a normal login after the new key joined. Two of them did so only when it came first.</p><a class="more" href="#/check">Check my app</a></div>
+<div data-r="4"><h3>A provider signs your logins</h3><p class="soft">Your provider will add the new key one day, and your app has to read that list. See now if your library is a version that breaks.</p><a class="more" href="#/libraries">Look up my library</a></div>
+<div data-r="7"><h3>You maintain a login library</h3><p class="soft">Every failure we list names a version and can be run again. Use the same test keys to confirm your fix.</p><a class="more" href="https://github.com/Sanidhya77/QuantumShift/tree/main/research/libraries" target="_blank" rel="noopener">See the library tests</a></div>
+</div>
+</div></section>
+
+<section class="band" id="docs-world"><div class="wrap stack">
+<div class="intro" data-r="0">
+<h2 tabindex="-1">What others are building</h2>
+<p class="soft">Post‑quantum work moved fast at the end of 2026. These are the parts that touch logins.</p>
+</div>
+<dl class="facts" data-r="0">
+<div><dt>Closer deadlines</dt><dd>On 30 December NIST <a href="https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition" target="_blank" rel="noopener">moved its dates forward</a>. RSA is deprecated after 2028 and no longer allowed for signing after 2032. P‑256 and Ed25519 keys stop sooner, after 2027.</dd></div>
+<div><dt>Key lists that don’t break</dt><dd>The OpenID Foundation now <a href="https://openid.net/post-quantum-openid-connect/" target="_blank" rel="noopener">tests if clients skip unknown keys</a>, and a <a href="https://datatracker.ietf.org/doc/draft-laxsharma-jose-jwk-set-processing/" target="_blank" rel="noopener">December proposal</a> would make skipping them a firm rule. The <a href="https://github.com/dickhardt/oskan" target="_blank" rel="noopener">OSKAN project</a> tested 28 libraries and found the same kind of failure we did.</dd></div>
+<div><dt>Login servers</dt><dd><a href="https://goauthentik.io/blog/2026-12-04-authentik-version-2026-11/" target="_blank" rel="noopener">authentik 2026.11</a> can sign logins with ML‑DSA. Keycloak has an <a href="https://github.com/keycloak/keycloak/pull/50358" target="_blank" rel="noopener">open proposal</a> to add it.</dd></div>
+<div><dt>Two signatures in one</dt><dd>An <a href="https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/" target="_blank" rel="noopener">IETF draft</a> joins ML‑DSA with an older signature, so a login stays safe if either one holds. It is not final.</dd></div>
+<div><dt>Websites</dt><dd>Cloudflare wants to be <a href="https://blog.cloudflare.com/project-quantum-leap/" target="_blank" rel="noopener">fully post‑quantum in 2027</a>, with quantum‑safe login tokens on its own interfaces by the middle of the year.</dd></div>
+<div><dt>Passkeys</dt><dd>ML‑DSA for passkeys is <a href="https://datatracker.ietf.org/doc/draft-vitap-ml-dsa-webauthn/" target="_blank" rel="noopener">still a draft</a>.</dd></div>
+</dl>
+</div></section>
+
+<section class="docs-plan" id="docs-future"><canvas class="edge" id="docs-edge" aria-hidden="true"></canvas><div class="wrap">
+<div class="intro" data-r="0"><h2 tabindex="-1">The future plan</h2><p>None of this is built yet. The order follows what would help the most people soonest.</p></div>
+<div class="roadmap">
+<div data-r="1"><h3>Next</h3><ol>
+<li><b>Try harder key lists</b><p>Add made‑up key types as well as ML‑DSA. OSKAN saw 6 of 28 libraries fail on its full list of test keys, though none failed on ML‑DSA alone.</p></li>
+<li><b>Test the larger key sizes</b><p>Add ML‑DSA‑65 and ML‑DSA‑87, and show when a login no longer fits in a cookie.</p></li>
+<li><b>Test with a real login server</b><p>Run the check against authentik’s own quantum‑safe logins, not only ours.</p></li>
+</ol></div>
+<div data-r="4"><h3>Then</h3><ol>
+<li><b>Export a list of your cryptography</b><p>Save the project scan as a <a href="https://cyclonedx.org/capabilities/cbom" target="_blank" rel="noopener">CBOM</a>, a standard file that other security tools read.</p></li>
+<li><b>Install with one short command</b><p>Publish QuantumShift on npm.</p></li>
+</ol></div>
+<div data-r="7"><h3>Later</h3><ol>
+<li><b>Two signatures in one</b><p>Check joined signatures once the IETF draft is final.</p></li>
+<li><b>Passkeys</b><p>Look at these once the standard settles.</p></li>
+</ol></div>
+</div>
+<p class="not-planned" data-r="0"><b>Not planned:</b> scanning websites for HTTPS, or letting AI rewrite your code. Other tools already do both.</p>
+</div></section>
+
+<section class="band" id="docs-papers"><div class="wrap stack">
+<div class="intro" data-r="0">
+<h2 tabindex="-1">The papers behind it</h2>
+<p class="soft">We reviewed 15 papers before building, with the help of AI tools, and read three more later. We read the parts that mattered closely, not every page. Some need a paid login to open.</p>
+</div>
+<ol class="papers" id="papers-main">
+<li><a href="https://doi.org/10.1109/CCAI69603.2026.11642104" target="_blank" rel="noopener">Secure Enhanced JWT Framework with Post‑Quantum Cryptography</a><span class="small">Sunera et al., 2026</span><p class="soft">A login system built on ML‑DSA‑44. It does not test whether existing apps survive the change. QuantumShift tests that part.</p></li>
+<li><a href="https://doi.org/10.1109/UBMK71847.2026.11745105" target="_blank" rel="noopener">Post‑Quantum Security: A Performance Comparison of Classical and Quantum‑Resistant JWT Signature Algorithms</a><span class="small">Özetci and Demir, 2026</span><p class="soft">Speed and size of six signature types. It also picks ML‑DSA‑44 for logins.</p></li>
+<li><a href="https://doi.org/10.1007/978-3-031-20974-1_20" target="_blank" rel="noopener">Post‑Quantum Electronic Identity: Adapting OpenID Connect and OAuth 2.0 to the Post‑Quantum Era</a><span class="small">Schardong et al., 2022</span><p class="soft">Follows one sign‑in step by step, with two fetches of the key list.</p></li>
+<li><a href="https://doi.org/10.23919/TMA66427.2025.11097002" target="_blank" rel="noopener">Measuring the Impact of Post‑Quantum Cryptography on Complex Applications: A Case Study on Federated Identity Management</a><span class="small">Fabrizio et al., 2025</span><p class="soft">Real university sign‑in traffic. Our campus example follows its structure.</p></li>
+<li><a href="https://doi.org/10.1007/978-3-642-10445-9_18" target="_blank" rel="noopener">Why Do Upgrades Fail and What Can We Do about It?</a><span class="small">Dumitraş and Narasimhan, 2009</span><p class="soft">An app can answer and still be broken. So we test the login itself.</p></li>
+<li><a href="https://doi.org/10.3390/computers15090625" target="_blank" rel="noopener">Agentic Cryptographic Debt</a><span class="small">Campbell, 2026</span><p class="soft">Checks of a migration can be wrong too. So we test our checks against good and bad apps.</p></li>
+<li><a href="https://arxiv.org/abs/2612.40065" target="_blank" rel="noopener">Post‑Quantum OpenID Connect: Measuring the Performance Overhead of ML‑DSA Token Signatures and Hybrid TLS</a><span class="small">Fujie and Suzuki, 2026, preprint</span><p class="soft">Finds that size is a bigger risk than speed, and that ML‑DSA‑65 logins can outgrow a cookie.</p></li>
+<li><a href="https://doi.org/10.14722/ndss.2026.240697" target="_blank" rel="noopener">Token Time Bomb: Evaluating JWT Implementations for Vulnerability Discovery</a><span class="small">Yang et al., 2026</span><p class="soft">Found 31 new flaws in login libraries. It shows which attacks we don’t test yet.</p></li>
+</ol>
+<details class="more-papers"><summary>Ten more papers</summary>
+<ol class="papers">
+<li><a href="https://doi.org/10.1109/ISDFS69419.2026.11459000" target="_blank" rel="noopener">Post‑Quantum Cryptography for Web Authentication Protocols: A Systematic Review</a><span class="small">Dissanayake et al., 2026</span></li>
+<li><a href="https://doi.org/10.1109/ICAISET66439.2026.11541993" target="_blank" rel="noopener">Dependency‑Aware Post‑Quantum Cryptography Migration Planning</a><span class="small">Sharma et al., 2026</span></li>
+<li><a href="https://doi.org/10.1109/INSECT68872.2026.11663812" target="_blank" rel="noopener">Policy‑Governed Post‑Quantum Migration for Legacy Microservices</a><span class="small">Ahmed, 2026</span></li>
+<li><a href="https://doi.org/10.1109/ICOSICS70095.2026.11746759" target="_blank" rel="noopener">CryptoLineage‑PQ: Evidence‑Gated Prioritization of Post‑Quantum Migration</a><span class="small">Das, 2026</span></li>
+<li><a href="https://doi.org/10.3390/electronics15184338" target="_blank" rel="noopener">PQReach‑OT: Preserving Post‑Quantum Security During Recovery and Failover</a><span class="small">Alwash et al., 2026</span></li>
+<li><a href="https://doi.org/10.1109/MCNA69896.2026.11574227" target="_blank" rel="noopener">Predictive Security Analytics for Post Quantum Migration Using Digital Twin Simulations</a><span class="small">Mittal and Gupta, 2026</span></li>
+<li><a href="https://doi.org/10.1109/MCNA69896.2026.11574236" target="_blank" rel="noopener">AI Driven Crypto Agility Framework for Automated Post Quantum Migration</a><span class="small">Gupta and Mittal, 2026</span></li>
+<li><a href="https://doi.org/10.26782/jmcms.2026.09.00002" target="_blank" rel="noopener">Digital Twin‑Driven Post‑Quantum Cryptographic Migration for Smart Grid Critical Infrastructure</a><span class="small">Mondal et al., 2026</span></li>
+<li><a href="https://doi.org/10.1007/978-981-95-8034-7_7" target="_blank" rel="noopener">Zero‑Downtime Post‑quantum TLS 1.3 Migration: A Bridge‑Server‑Based Approach</a><span class="small">Sim et al., 2026</span></li>
+<li><a href="https://doi.org/10.1007/978-3-031-51479-1_14" target="_blank" rel="noopener">JWTKey: Automatic Cryptographic Vulnerability Detection in JWT Applications</a><span class="small">Xu et al., 2024. We read the summary only.</span></li>
+</ol></details>
+</div></section>
+</main>
+
 <footer><div class="sign" data-view="home"><canvas id="sign" aria-hidden="true"></canvas></div><div class="wrap foot">
 <span class="brand"><img src="/mark.svg" alt="" width="28" height="28">QuantumShift</span>
 <span>Built for the GeeksforGeeks Build with Codex challenge</span>
+<a class="foot-link" href="#/papers">Papers</a>
+<a class="foot-link" href="#/future">Future plan</a>
 <a class="maker" href="https://github.com/Sanidhya77" target="_blank" rel="noopener"><svg class="brand-icon" aria-hidden="true"><use href="#github"/></svg>Made by Sanidhya77</a>
 </div></footer>
 </body>

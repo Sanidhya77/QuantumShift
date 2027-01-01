@@ -9,7 +9,7 @@ const read = file=>readFile(join(root,file));
 const output = resolve(root,'tmp/qs-netlify');
 const staged = new Map();
 const archive = new Map();
-const modules = 'app dom store motion scenes keys home libraries library-help story iso gl blocks film squares pictures check fix switch key plan trial packages'.split(' ').map(x=>x+'.mjs');
+const modules = 'app dom store motion scenes keys home libraries library-help story iso gl blocks film squares pictures check fix switch key docs plan trial packages'.split(' ').map(x=>x+'.mjs');
 const site = ['index.html','style.css','mark.svg','archivo.woff2','jetbrains-mono.woff2','Archivo-LICENSE.txt',
   'JetBrains-Mono-LICENSE.txt','octicons-license.txt',...modules];
 const shared = ['package.json','package-lock.json','LICENSE','NOTICE',

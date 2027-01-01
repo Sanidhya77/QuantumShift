@@ -10,6 +10,8 @@ Run the six checks on **Report service**, open its report, then select **Test th
 
 ![A scene from the site: a quantum-safe key joined the key list, the app now trusts no key, and people who log in are turned away.](challenge/site-story.jpg)
 
+The **Docs** page on the site shows the cryptography QuantumShift uses, the papers behind it and the future plan. Start the site with `npm start` and open `#/docs`.
+
 ## Is your project at risk?
 
 The scan reads package files and reports versions that refused an existing login when a quantum-safe key joined the key list. It runs no project code. With Node.js 24.13.0 or newer and a full checkout of QuantumShift, you can scan offline before installing dependencies. From the QuantumShift folder, replace the quoted path with your project's folder.
