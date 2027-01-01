@@ -1,6 +1,6 @@
 # QuantumShift · Evidence pack
 
-[Two-minute walkthrough](WALKTHROUGH.md) · [0.1.0 release draft](../CHANGELOG.md)
+[Two-minute walkthrough](WALKTHROUGH.md) · [0.1.0 release notes](../CHANGELOG.md)
 
 **The problem.** Publishing a quantum-safe key can interrupt existing RSA logins before anyone switches signers. In the December 2024 snapshot, [12 of 27 integrations refused a normal login in at least one key order](../research/libraries/README.md). Ten refused both orders and two depended on order. In the December 2026 snapshot four were affected. A [separate Windows implementation](MILESTONE-18.md) repeated six integrations across both snapshots and matched all 12 outcomes.
 

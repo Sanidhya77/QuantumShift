@@ -369,7 +369,7 @@ The migration assumes an approved overlap with separate keys for each algorithm.
 
 ## Challenge evidence
 
-Read the [0.1.0 release draft](CHANGELOG.md) or follow the [two-minute walkthrough](challenge/WALKTHROUGH.md) alongside the [evidence pack](challenge/EVIDENCE-PACK.md).
+Read the [changelog](CHANGELOG.md) or follow the [two-minute walkthrough](challenge/WALKTHROUGH.md) alongside the [evidence pack](challenge/EVIDENCE-PACK.md).
 
 See the [build plan](BUILD_PLAN.md), [Codex evidence tracker](challenge/EVIDENCE.md) and [rollback research](research/rollback/README.md). The research experiments use separate isolated fixtures. The regression suite does not depend on those external checkouts or private papers.
 
