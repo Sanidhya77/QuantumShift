@@ -33,10 +33,11 @@ Open the printed address and press **Break a sample app yourself**. Then open **
 | Made-up keys, ML-DSA-65 and ML-DSA-87 | Claude, not Codex · effort not shown to the owner | [Milestone 31](MILESTONE-31.md) |
 | Test with the authentik login server, test logins of a real length | Claude, not Codex · effort not shown to the owner | [Milestone 33](MILESTONE-33.md) |
 | Switch page that tests itself and the phone menu | Claude, not Codex · effort not shown to the owner | [Milestone 32](MILESTONE-32.md) |
+| Link preview: title, description and picture for shared links | Codex · [recorded settings](codex-usage.json) | [Milestone 34](MILESTONE-34.md) · `9057e2f` |
 
 The [usage script](codex-usage.mjs) reads Codex session metadata. Its [output](codex-usage.json) records each of the 27 requests in the initial build and subsequent requests separately. An open request can leave recent commits in `otherCommits`. The milestone logs link the changes to the work. The export contains no prompt or answer text.
 
-**What the record also shows.** All 36 recorded requests used the same model at high effort, including small tasks. The [suggested effort levels](../design/CODEX_TASKS.md) are planning notes. Milestone 18 ran at high effort despite the medium recommendation.
+**What the record also shows.** All 37 recorded requests used the same model at high effort, including small tasks. The [suggested effort levels](../design/CODEX_TASKS.md) are planning notes. Milestone 18 ran at high effort despite the medium recommendation.
 
 ## The eight stages
 
